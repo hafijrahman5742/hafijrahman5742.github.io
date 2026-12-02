@@ -81,7 +81,7 @@
                    radial-gradient(320px 210px at -5% 115%,rgba(64,190,150,.45) 0,transparent 60%)}
       .hero-info-grid{display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"prof clock side";align-items:center;gap:12px;position:relative;z-index:1}
       .hero-clock-wrap{grid-area:clock;text-align:center}
-      .hero-side{grid-area:side;display:flex;gap:14px;align-items:center;justify-content:flex-end}
+      .hero-side{grid-area:side;display:flex;flex-direction:column;gap:6px;align-items:flex-end;justify-content:center}
       .hero-dates{margin-top:2px;line-height:1.4;text-align:center}
       .hero-date{opacity:.92;font-size:.92rem;font-weight:600}
       .hero-hijri{opacity:.78;font-size:.84rem}
@@ -314,7 +314,7 @@
 
       /* Forms */
       label.f{display:block;font-size:.9rem;font-weight:600;color:var(--ink2);margin:10px 0 4px}
-      input[type="text"],input[type="number"],input[type="date"],input[type="time"],input[type="url"],input[type="email"],
+      input[type="text"],input[type="number"],input[type="date"],input[type="time"],input[type="url"],input[type="email"],input[type="password"],
       select,textarea{width:100%;border:1.5px solid var(--line);border-radius:var(--r-sm);background:var(--card);
         color:var(--ink);font:inherit;padding:9px 11px;min-height:2.6rem}
       textarea{resize:vertical}
@@ -915,6 +915,42 @@
       .rules-box.no{background:var(--red-soft);border-color:var(--red)}
       .rules-box .rb-t{font-weight:700;margin-bottom:4px}
       .rules-box ul{margin:0;padding-left:20px;font-size:.93rem;line-height:1.65}
+
+      /* Accounts — small login/logout pill in the header, above the next-prayer box */
+      .auth-pill{display:flex}
+      .auth-pill button{border:1px solid rgba(255,216,115,.55);background:rgba(255,255,255,.14);color:#fff;
+        font:inherit;font-size:.78rem;font-weight:700;border-radius:999px;padding:2px 13px;min-height:1.65rem;
+        cursor:pointer;line-height:1.3;white-space:nowrap}
+      .auth-pill button:hover{background:rgba(255,255,255,.26)}
+
+      /* Start / login screen — full-screen welcome overlay shown before the
+         app UI whenever no account is signed in (guest-dismissible per session) */
+      .auth-back{position:fixed;inset:0;z-index:108;overflow:auto;display:flex;padding:20px 13px 28px;
+        background:linear-gradient(150deg,var(--hero-a) 0%,var(--hero-b) 52%,var(--hero-c) 100%)}
+      .auth-card{margin:auto;background:var(--card);color:var(--ink);border-radius:22px;max-width:430px;width:100%;
+        padding:26px 22px 18px;box-shadow:0 24px 60px rgba(0,0,0,.42);text-align:center;position:relative}
+      .auth-card::before{content:"";position:absolute;inset:0;border-radius:22px;pointer-events:none;opacity:.10;
+        background-image:radial-gradient(rgba(120,100,40,.7) 1.2px,transparent 1.4px);background-size:22px 22px}
+      .auth-card>*{position:relative}
+      .auth-logo{width:74px;height:74px;border-radius:19px;box-shadow:var(--shadow);border:1px solid var(--line2)}
+      .auth-name{font-size:1.65rem;font-weight:800;line-height:1.25;margin-top:8px}
+      .auth-tag{color:var(--ink2);font-size:.94rem;margin:2px 0 18px}
+      .g-btn{width:100%;background:#fff;color:#1f2937;border:1.5px solid #dadce0;box-shadow:0 1px 3px rgba(20,20,20,.14)}
+      .g-btn:hover{filter:brightness(.985)}
+      .auth-div{display:flex;align-items:center;gap:11px;color:var(--ink3);font-size:.88rem;font-weight:600;margin:15px 0 3px}
+      .auth-div::before,.auth-div::after{content:"";flex:1;border-top:1.5px solid var(--line)}
+      .auth-tabs{display:flex;gap:5px;background:var(--card2);border:1px solid var(--line2);border-radius:999px;padding:4px;margin-top:11px}
+      .auth-tabs button{flex:1;border:none;background:transparent;border-radius:999px;padding:7px 6px;font:inherit;
+        font-weight:700;font-size:.95rem;color:var(--ink2);cursor:pointer;min-height:2.4rem}
+      .auth-tabs button.on{background:var(--brand);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+      @media (prefers-color-scheme: dark){ .auth-tabs button.on{color:#0d1512} }
+      .auth-form{text-align:left}
+      .auth-form .btn{width:100%;margin-top:15px}
+      .auth-err{display:none;background:var(--red-soft);color:var(--red);border:1.5px solid var(--red);
+        border-radius:var(--r-sm);padding:8px 11px;font-size:.92rem;margin-top:12px;text-align:left;line-height:1.45}
+      .auth-err.show{display:block}
+      .auth-guest{margin-top:15px;background:none;border:none;color:var(--ink2);font:inherit;font-size:.92rem;
+        text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:2.25rem;padding:4px 8px}
     </style>
   </head>
   <body>
@@ -946,6 +982,7 @@
               </div>
             </div>
             <div class="hero-side">
+              <div class="auth-pill" id="authPill"></div>
               <div class="next-prayer" id="nextPrayerBox">
                 <div class="np-label">পরের নামাজ</div>
                 <div class="np-name" id="npName">—</div>
@@ -968,6 +1005,7 @@
           <button class="tab-btn" data-tab="vault">ভল্ট</button>
           <button class="tab-btn" data-tab="tools">টুলস</button>
           <button class="tab-btn" data-tab="links">লিংক</button>
+          <button class="tab-btn" data-act="app-install">📲 অ্যাপ ইনস্টল</button>
           <button class="tab-btn set-btn prof-btn" data-act="open-section" data-sec="profile" aria-label="প্রোফাইল" title="প্রোফাইল">👤</button>
           <button class="tab-btn set-btn" data-act="open-section" data-sec="settings" aria-label="সেটিংস" title="সেটিংস">⚙️</button>
         </div>
@@ -1030,6 +1068,7 @@
     </div>
 
     <div id="modalRoot"></div>
+    <div id="loginRoot"></div>
     <div id="toastRoot"></div>
     <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
     <script>
@@ -1168,6 +1207,9 @@
     }
     function renderAd(){
       var slot = document.getElementById("adSlot"); if(!slot) return;
+      // Settings page: NO ads at all (owner's order) — hide the global top strip too
+      if(typeof currentTab!=="undefined" && currentTab==="section" && typeof currentSection!=="undefined" && currentSection==="settings"){ slot.innerHTML=""; slot.style.display="none"; return; }
+      slot.style.display="";
       var h = slimAdHtml(0);
       var dots = '<div class="dots">'+ADS.map(function(_,i){ return '<i class="'+(i===adIdx%ADS.length? "on" : "")+'"></i>'; }).join("")+'</div>';
       slot.innerHTML = h.replace(/<\/div>$/, dots + "</div>");
@@ -1223,6 +1265,7 @@
     function defaultState(){
       return {
         settings:{ name:"", currency:"EGP", budget:0, cashStart:0, city:"Cairo", country:"Egypt", theme:"green", photo:"" },
+        account:{ signedIn:false, provider:"", name:"", email:"", uid:"" },
         expenses:[], cashAdds:[], debts:[], todos:[], routine:[], habits:[],
         dayLogs:{}, reminders:[], countdowns:[], documents:[],
         sadaqah:{ plan:null, entries:[], ticked:[] },
@@ -1421,6 +1464,7 @@
       var pb = document.querySelector(".prof-btn");
       if(pb) pb.classList.toggle("active", name==="section" && typeof currentSection!=="undefined" && currentSection==="profile");
       renderAll();
+      renderAd();
       if(!sameTab) window.scrollTo({top:0, behavior:"smooth"});
     }
     function renderAll(){
@@ -1642,20 +1686,10 @@
     window.addEventListener("appinstalled", function(){
       deferredInstallPrompt = null;
       window._justInstalled = true;
+      try{ localStorage.setItem("tb_install_popup_count", "2"); }catch(e){} /* never offer again once installed */
       refreshInstallUI();
       toast("আলহামদুলিল্লাহ, অ্যাপটি ইনস্টল হয়েছে ✅");
     });
-    function installCardHtml(){
-      if(appInstalled())
-        return '<div class="install-card"><h2>✅ অ্যাপটি ইতিমধ্যে ইনস্টল করা আছে</h2>'
-          + '<div class="inst-line">হোম স্ক্রিনের TaskBuddy আইকন থেকে অ্যাপটি খুলুন।</div></div>';
-      if(window._justInstalled)
-        return '<div class="install-card"><h2>✅ অ্যাপটি ইনস্টল করা আছে</h2>'
-          + '<div class="inst-line">হোম স্ক্রিনে TaskBuddy আইকন যোগ হয়েছে — এখন থেকে সেখান থেকেই খুলুন।</div></div>';
-      return '<div class="install-card"><h2>📲 অ্যাপটি ডাউনলোড / ইনস্টল করুন</h2>'
-        + '<div class="inst-line">একবার ইনস্টল করলেই হোম স্ক্রিন থেকে এক ট্যাপে অ্যাপ খুলবে — দ্রুত চলবে, ইন্টারনেট ছাড়াও অনেক কিছু কাজ করবে।</div>'
-        + '<button class="btn inst-btn" data-act="app-install">📲 অ্যাপটি ডাউনলোড / ইনস্টল করুন</button></div>';
-    }
     function installSettingsHtml(){
       if(appInstalled() || window._justInstalled)
         return '<p class="sub">✅ অ্যাপটি ইতিমধ্যে ইনস্টল করা আছে — হোম স্ক্রিনের TaskBuddy আইকন থেকে খুলুন।</p>';
@@ -1757,9 +1791,6 @@
                  : '<div class="small">এখনো পরিকল্পনা সেট করা হয়নি</div>')
         + (pending.length ? '<div class="small"><b style="color:var(--red)">আজসহ বকেয়া '+bn(pending.length)+' দিনের সাদাকা বাকি!</b></div>' : '<div class="small">আলহামদুলিল্লাহ, বকেয়া নেই।</div>')
         + '<button class="btn gold small" data-act="goto-money">সাদাকা সেকশন খুলুন</button></div>';
-
-      // App install / download card — prominent, right under the top row
-      html += installCardHtml();
 
       // Today's most important task — bright highlight card, right under the score row
       var tt = (S.topTask && S.topTask.date===ds) ? S.topTask : null;
@@ -2413,7 +2444,6 @@
         + '<div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tf-id">'+esc(S.tf.userId)+'</span><button class="btn gold small" data-act="tf-copy">📋 কপি করুন</button><span class="badge lock">🔒 অটো-তৈরি — বদলানো যায় না</span></div>'
         + (pp.username ? '<div style="margin-top:7px">👤 আমার ইউজারনেম: <b>'+esc(pp.username)+'</b> <span class="badge ok">✏️ বদলানো যায়</span></div>' : '<div style="margin-top:7px;color:var(--ink2);font-size:.92rem">👤 এখনো ইউজারনেম সেট করা হয়নি — নিচে এডিট করে নিজের পছন্দের ইউজারনেম দিন (ইংরেজি অক্ষর + সংখ্যা মিলিয়ে)।</div>')
         + '</div></div>'
-        + tfGoogleHTML()
         + '<div class="ad-incard" style="margin-top:12px"></div>'
         + '<div style="margin-top:8px">'
         + '<div class="pf-row"><div class="pf-k"><div class="k">🖼 প্রোফাইল ছবি</div><div class="v">'+(S.settings.photo ? "ছবি দেওয়া আছে — হেডারে ও টাস্ক ফ্রেন্ডে দেখায়" : "এখনো ছবি দেওয়া হয়নি")+'</div></div>'
@@ -2445,6 +2475,7 @@
       html += '<div class="card"><h2>👤 আমার প্রোফাইল</h2>'
         + '<p class="sub">ছবি, নাম, TF-আইডি, ইউজারনেম, জন্ম তারিখ ও ঠিকানা — সব প্রোফাইল তথ্য এখন আলাদা প্রোফাইল পেজে।</p>'
         + '<button class="btn" data-act="open-section" data-sec="profile">👤 প্রোফাইল খুলুন</button></div>'
+        + '<div class="card"><h2>🔐 আমার অ্যাকাউন্ট</h2>' + accountCardHtml() + '</div>'
         + '<div class="card"><h2>⚙ অ্যাপ সেটিংস</h2>'
         + settingsExtraHtml()
         + '<div class="row"><div><label class="f">মুদ্রার নাম (যেমন EGP, BDT, USD)</label><input type="text" id="setCurrency" value="'+esc(S.settings.currency)+'"></div>'
@@ -2465,6 +2496,10 @@
         // Profile page: profile at the very top, slim ads inside/below it, back button at the very bottom
         html = sectionHtml(currentSection)
           + '<div style="margin-top:14px"><button class="btn ghost" data-act="back-home">← হোমে ফিরুন</button></div>';
+      } else if(currentSection === "settings"){
+        // Settings page: NO ad strips at all — just the back button and the cards
+        html = '<div style="margin-top:14px"><button class="btn ghost small" data-act="back-home">← হোমে ফিরুন</button></div>'
+          + sectionHtml(currentSection);
       } else {
         html = '<div style="margin-top:14px"><button class="btn ghost small" data-act="back-home">← হোমে ফিরুন</button></div>'
           + '<div class="ad-mid"></div>'
@@ -2537,28 +2572,6 @@
       if(m.self && S.settings.photo) return '<img class="tf-av'+(big?" big":"")+'" src="'+S.settings.photo+'" alt="">';
       var initial = esc((m.name||"?").trim().charAt(0) || "?");
       return '<span class="tf-av'+(big?" big":"")+'" style="background:'+tfColor(m)+'">'+initial+'</span>';
-    }
-    /* Google "G" mark (inline SVG) */
-    function tfGSvg(){
-      return '<svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
-    }
-    /* Google sign-in row — shown in the Task Friend profile and on the
-       Profile page. State lives in window._tfGoogle (maintained by the
-       Firebase module); the buttons delegate to window.TFB, so with
-       Firebase unavailable the row simply shows the login button and the
-       click explains that a connection is needed. */
-    function tfGoogleHTML(){
-      var g = window._tfGoogle || {};
-      if(g.signedIn){
-        return '<div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
-          + '<span style="background:rgba(255,255,255,.94);color:#12352a;border-radius:999px;padding:4px 12px 4px 5px;font-size:.88rem;display:inline-flex;align-items:center;gap:7px">'
-          + (g.photo ? '<img src="'+esc(g.photo)+'" alt="" style="width:22px;height:22px;border-radius:50%">' : tfGSvg())
-          + 'Google অ্যাকাউন্ট: <b>'+esc(g.name || g.email || "")+'</b></span>'
-          + '<button class="btn small" data-act="tf-glogout" style="background:#fff;color:#12352a">লগআউট</button></div>';
-      }
-      return '<div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
-        + '<button class="btn small" data-act="tf-glogin" style="background:#fff;color:#1f2937;border:1px solid #dadce0;display:inline-flex;align-items:center;gap:7px">'+tfGSvg()+'Google দিয়ে লগইন করুন</button>'
-        + '<span style="font-size:.85rem;opacity:.85">লগইন করলে নাম ও ছবি অটো চলে আসবে</span></div>';
     }
     /* Today's completion fraction (0–1) across the active challenges */
     function tfFrac(m, ds){
@@ -2776,7 +2789,6 @@
           + (prof.username ? '<div class="tf-prof-user">👤 ইউজারনেম: <b>'+esc(prof.username)+'</b></div>' : "")
           + '</div>'
           + '<button class="btn small" data-act="tf-profile-edit" style="background:#fff;color:#12352a;align-self:flex-start;flex:none">✏️ এডিট</button></div>')
-        + tfGoogleHTML()
         + '<div class="tf-prof-meta">'
         + (prof.bio ? '<span>✍️ '+esc(prof.bio)+'</span>' : "")
         + (prof.dob ? '<span>🎂 জন্ম: '+shortDateBn(prof.dob)+'</span>' : "")
@@ -3152,6 +3164,7 @@
       }
       var q = collectPopups();
       if(q.length) showPopup(q[0]);
+      else maybeInstallPopup();
     }
     function showAnnouncement(a){
       popupOpen = true;
@@ -3233,6 +3246,130 @@
       if(el){ e.preventDefault(); el.click(); }
     });
 
+    /* ================= Accounts — login screen, header pill, settings card =================
+       Sign-in is OPTIONAL: the app always works locally as a guest. The
+       login screen appears on open only while NO account is signed in
+       (Google or email/password); dismissing it as a guest is per-session
+       (sessionStorage), so it returns on the next visit until sign-in.
+       Auth itself lives in the Firebase module (window.TFB); this block is
+       only the UI. The signed-in snapshot is kept in S.account (persisted)
+       and mirrored live in window._tfAccount by the module. */
+    var authMode = "login"; /* "login" | "create" */
+    var authGuestSession = false;
+    try{ authGuestSession = sessionStorage.getItem("tb_guest") === "1"; }catch(e){}
+    function authState(){
+      if(window._tfAccount) return window._tfAccount;
+      if(window._tfGoogle && window._tfGoogle.signedIn)
+        return { signedIn:true, provider:"google", name:window._tfGoogle.name || "", email:window._tfGoogle.email || "", uid:window._tfGoogle.uid || "" };
+      if(S.account && S.account.signedIn) return S.account;
+      return { signedIn:false, provider:"", name:"", email:"", uid:"" };
+    }
+    /* Google "G" mark (inline SVG) — used by the login screen's Google button */
+    function authGSvg(){
+      return '<svg width="17" height="17" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
+    }
+    /* Small state-aware pill in the header, above the next-prayer box */
+    function updateAuthPill(){
+      var el = document.getElementById("authPill"); if(!el) return;
+      el.innerHTML = authState().signedIn
+        ? '<button type="button" data-act="auth-logout">লগআউট</button>'
+        : '<button type="button" data-act="auth-open">লগইন</button>';
+    }
+    function loginOpen(){
+      var r = document.getElementById("loginRoot");
+      return !!(r && r.firstChild);
+    }
+    function showLogin(){ renderLogin(); }
+    function hideLogin(){
+      var r = document.getElementById("loginRoot");
+      if(r) r.innerHTML = "";
+      document.body.style.overflow = "";
+    }
+    function renderLogin(){
+      var r = document.getElementById("loginRoot"); if(!r) return;
+      var create = authMode === "create";
+      r.innerHTML = '<div class="auth-back"><div class="auth-card" role="dialog" aria-modal="true" aria-label="লগইন">'
+        + '<img class="auth-logo" src="icon-192.png" alt="TaskBuddy">'
+        + '<div class="auth-name">TaskBuddy</div>'
+        + '<div class="auth-tag">আপনার ব্যক্তিগত ড্যাশবোর্ড — খরচ, সময়, ইবাদত আর টাস্ক ফ্রেন্ড, সব একসাথে</div>'
+        + '<button class="btn g-btn" data-act="auth-google">'+authGSvg()+'Google দিয়ে লগইন করুন</button>'
+        + '<div class="auth-div"><span>অথবা</span></div>'
+        + '<div class="auth-tabs" role="tablist"><button type="button" data-act="auth-mode" data-mode="login" class="'+(create ? "" : "on")+'">লগইন</button><button type="button" data-act="auth-mode" data-mode="create" class="'+(create ? "on" : "")+'">একাউন্ট তৈরি করুন</button></div>'
+        + '<div class="auth-err" id="authErr" role="alert"></div>'
+        + (create
+          ? '<div class="auth-form">'
+            + '<label class="f">আপনার নাম</label><input type="text" id="lgName" autocomplete="name" placeholder="নাম">'
+            + '<label class="f">জিমেইল / ইমেইল</label><input type="email" id="lgEmail" autocomplete="email" placeholder="you@gmail.com">'
+            + '<label class="f">ইউজারনেম (ইংরেজি অক্ষর + সংখ্যা, ৫–১০)</label><input type="text" id="lgUser" autocomplete="off" placeholder="যেমন: hafij2026">'
+            + '<label class="f">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input type="password" id="lgPass" autocomplete="new-password" placeholder="পাসওয়ার্ড">'
+            + '<button class="btn" data-act="auth-create">একাউন্ট তৈরি করুন</button></div>'
+          : '<div class="auth-form">'
+            + '<label class="f">জিমেইল / ইমেইল</label><input type="email" id="liEmail" autocomplete="email" placeholder="you@gmail.com">'
+            + '<label class="f">পাসওয়ার্ড</label><input type="password" id="liPass" autocomplete="current-password" placeholder="পাসওয়ার্ড">'
+            + '<button class="btn" data-act="auth-login">লগইন করুন</button></div>')
+        + '<button class="auth-guest" data-act="auth-guest">পরে করব — অতিথি হিসেবে চালিয়ে যান</button>'
+        + '</div></div>';
+      document.body.style.overflow = "hidden";
+      r.onkeydown = function(e){
+        if(e.key !== "Enter") return;
+        var b = r.querySelector(authMode === "create" ? '[data-act="auth-create"]' : '[data-act="auth-login"]');
+        if(b){ e.preventDefault(); b.click(); }
+      };
+    }
+    function authErr(msg){
+      var e = document.getElementById("authErr");
+      if(e){ e.textContent = msg || ""; e.classList.toggle("show", !!msg); }
+      else if(msg) toast(msg);
+    }
+    function maybeShowLogin(){
+      if(loginOpen() || authGuestSession) return;
+      if(authState().signedIn) return;
+      showLogin();
+    }
+    /* Called by the Firebase module whenever the auth state changes */
+    window.tfAuthChanged = function(){
+      updateAuthPill();
+      if(authState().signedIn) hideLogin();
+      renderAll();
+    };
+    /* Compact account card for the Settings page (top area, by the profile card) */
+    function accountCardHtml(){
+      var a = authState();
+      if(a.signedIn){
+        return '<p class="sub" style="margin:0 0 5px">লগইন করা আছে'+(a.provider === "google" ? " — Google অ্যাকাউন্ট" : " — ইমেইল অ্যাকাউন্ট")+'</p>'
+          + (a.name ? '<div style="font-weight:700;font-size:1.05rem">'+esc(a.name)+'</div>' : '')
+          + (a.email ? '<div style="color:var(--ink2);font-size:.93rem;overflow-wrap:anywhere">'+esc(a.email)+'</div>' : '')
+          + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:11px"><button class="btn small" data-act="auth-logout">লগআউট</button><button class="btn ghost small" data-act="auth-switch">অন্য অ্যাকাউন্ট দিয়ে লগইন</button></div>'
+          + '<p class="sub" style="margin:10px 0 0">অন্য Gmail দিয়ে লগইন করলে সেই অ্যাকাউন্টের আলাদা আইডি ও তথ্য আসবে — প্রতিটি অ্যাকাউন্টের তথ্য সম্পূর্ণ আলাদা থাকে।</p>';
+      }
+      return '<p class="sub">লগইন করা নেই — লগইন করলে আপনার অ্যাকাউন্ট সব ডিভাইসে একই থাকবে; নাম, ছবি, বন্ধু আর প্রোগ্রেস হারাবে না।</p>'
+        + '<button class="btn" data-act="auth-open">লগইন / একাউন্ট তৈরি করুন</button>';
+    }
+
+    /* ================= Install offer pop-up (at most twice, ever) =================
+       Persisted counter in localStorage; never when the app is installed /
+       running standalone, never over the login screen or another modal. */
+    function installPopupCount(){
+      try{ return parseInt(localStorage.getItem("tb_install_popup_count") || "0", 10) || 0; }catch(e){ return 2; }
+    }
+    function maybeInstallPopup(){
+      if(appInstalled() || window._justInstalled) return;
+      if(installPopupCount() >= 2) return;
+      if(popupOpen || loginOpen() || document.hidden) return;
+      try{ localStorage.setItem("tb_install_popup_count", String(installPopupCount() + 1)); }catch(e){}
+      popupOpen = true;
+      var root = document.getElementById("modalRoot");
+      root.innerHTML = '<div class="modal-back"><div class="modal" role="dialog" aria-modal="true">'
+        + '<button class="m-x" id="ipX" aria-label="বন্ধ করুন">✕</button>'
+        + '<div class="m-emoji">📲</div><h2>অ্যাপটি ডাউনলোড করুন</h2>'
+        + '<p>অ্যাপটি ডাউনলোড করুন — আরও স্মুথলি চালান 📲<br>হোম স্ক্রিনে যোগ করলে এক ট্যাপেই খুলবে, ঠিক ডাউনলোড করা অ্যাপের মতো।</p>'
+        + '<div class="m-btns"><button class="btn gold" id="ipGo">📲 ইনস্টল করুন</button><button class="btn ghost" id="ipLater">এখন নয়</button></div></div></div>';
+      var closeIp = function(){ closePopup(); setTimeout(checkPopups, 400); };
+      document.getElementById("ipLater").addEventListener("click", closeIp);
+      document.getElementById("ipX").addEventListener("click", closeIp);
+      document.getElementById("ipGo").addEventListener("click", function(){ closePopup(); setTimeout(doAppInstall, 80); });
+    }
+
     /* ================= Global click/change delegation ================= */
     function val(id){ var el=document.getElementById(id); return el? el.value.trim() : ""; }
     function num(id){ var v=parseFloat(val(id)); return isNaN(v)? 0 : v; }
@@ -3262,8 +3399,37 @@
         case "tf-copy": { var tid = S.tf.userId;
             if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(tid).then(function(){ toast("আইডি কপি হয়েছে: " + tid); }, function(){ toast("আপনার আইডি: " + tid); }); }
             else toast("আপনার আইডি: " + tid); break; }
-        case "tf-glogin": if(window.TFB && TFB.googleLogin) TFB.googleLogin(); else toast("Google লগইনের জন্য ইন্টারনেট সংযোগ লাগবে — সংযোগ দিয়ে আবার চেষ্টা করুন"); break;
-        case "tf-glogout": if(window.TFB && TFB.googleLogout) TFB.googleLogout(); else toast("এই মুহূর্তে লগআউট করা যাচ্ছে না — একটু পরে আবার চেষ্টা করুন"); break;
+        /* accounts — login screen, header pill, settings card */
+        case "auth-open": authMode = "login"; showLogin(); break;
+        case "auth-guest": authGuestSession = true; try{ sessionStorage.setItem("tb_guest", "1"); }catch(e){} hideLogin(); break;
+        case "auth-mode": authMode = b.getAttribute("data-mode") || "login"; renderLogin(); break;
+        case "auth-google": if(window.TFB && TFB.googleLogin) TFB.googleLogin(); else toast("লগইনের জন্য ইন্টারনেট সংযোগ লাগবে — সংযোগ দিয়ে আবার চেষ্টা করুন"); break;
+        case "auth-create": { authErr("");
+            var an = val("lgName"), ae = val("lgEmail"), au = val("lgUser"), ap = val("lgPass");
+            if(!an){ authErr("আপনার নাম লিখুন"); break; }
+            if(!ae || ae.indexOf("@") < 1){ authErr("সঠিক ইমেইল ঠিকানা দিন"); break; }
+            if(!validUsername(au)){ authErr("ইউজারনেমে ইংরেজি অক্ষর ও সংখ্যা দুটোই থাকতে হবে — শুধু A–Z ও 0–9, মোট ৫–১০ ক্যারেক্টার"); break; }
+            if(!ap || ap.length < 6){ authErr("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে"); break; }
+            if(!(window.TFB && TFB.emailSignup)){ authErr("অ্যাকাউন্ট তৈরির জন্য ইন্টারনেট সংযোগ লাগবে — সংযোগ দিয়ে আবার চেষ্টা করুন"); break; }
+            toast("অ্যাকাউন্ট তৈরি হচ্ছে…");
+            TFB.emailSignup(an, ae, au, ap).then(function(res){
+              if(res && res.ok){ hideLogin(); toast("অ্যাকাউন্ট তৈরি হয়েছে — স্বাগতম! ✅"); }
+              else authErr((res && res.msg) || "অ্যাকাউন্ট তৈরি করা যায়নি — আবার চেষ্টা করুন");
+            });
+            break; }
+        case "auth-login": { authErr("");
+            var le = val("liEmail"), lp = val("liPass");
+            if(!le || le.indexOf("@") < 1){ authErr("সঠিক ইমেইল ঠিকানা দিন"); break; }
+            if(!lp){ authErr("পাসওয়ার্ড দিন"); break; }
+            if(!(window.TFB && TFB.emailLogin)){ authErr("লগইনের জন্য ইন্টারনেট সংযোগ লাগবে — সংযোগ দিয়ে আবার চেষ্টা করুন"); break; }
+            toast("লগইন হচ্ছে…");
+            TFB.emailLogin(le, lp).then(function(res){
+              if(res && res.ok){ hideLogin(); toast("লগইন হয়েছে ✅"); }
+              else authErr((res && res.msg) || "লগইন করা যায়নি — আবার চেষ্টা করুন");
+            });
+            break; }
+        case "auth-logout": if(window.TFB && TFB.signOutAccount) TFB.signOutAccount(); else if(window.TFB && TFB.googleLogout) TFB.googleLogout(); else toast("এই মুহূর্তে লগআউট করা যাচ্ছে না — একটু পরে আবার চেষ্টা করুন"); break;
+        case "auth-switch": if(window.TFB && TFB.signOutAccount){ TFB.signOutAccount().then(function(){ authMode = "login"; showLogin(); }); } else { authMode = "login"; showLogin(); } break;
         case "pf-edit": window._pfEdit = true; renderAll(); break;
         case "pf-cancel": window._pfEdit = false; renderAll(); break;
         case "pf-save": { var pun = val("pfUser");
@@ -3680,10 +3846,12 @@
       window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
     }
     updateGreeting();
+    updateAuthPill();
     renderHome();
     fillAds();
     loadPrayers();
     tickClock();
+    setTimeout(maybeShowLogin, 900);
     setInterval(tickClock, 1000);
     setInterval(checkPopups, 15000);
     setTimeout(checkPopups, 1200);
@@ -3809,6 +3977,8 @@
   };
   var fs = null, db = null, ready = false, myTf = "";
   var auth = null, authModRef = null, gUser = null; /* Google sign-in state */
+  var acctUser = null, acctProvider = ""; /* any signed-in account: "google" | "password" */
+  var listenerUnsubs = []; /* Firestore listener unsubscribes (for identity adoption) */
   var lastPubJson = "", pubTimer = null, renderTimer = null;
   var friendUnsubs = {}; /* friend tfId -> scoreboard unsubscribe fn */
 
@@ -3841,9 +4011,9 @@
       public: mySummary(),
       updatedAt: fs.serverTimestamp()
     };
-    /* Google identity (only while signed in with Google) — email/uid are
+    /* Signed-in account identity (Google or email/password) — email/uid are
        account fields on the user's own doc; friends keep using the TF-ID. */
-    if(gUser){ doc.email = gUser.email || ""; doc.uid = gUser.uid || ""; doc.authProvider = "google"; }
+    if(acctUser){ doc.email = acctUser.email || ""; doc.uid = acctUser.uid || ""; doc.authProvider = acctProvider || ""; }
     var j = JSON.stringify([doc.username, doc.name, doc.photo, doc.public, doc.email || "", doc.uid || ""]);
     if(j === lastPubJson) return; /* nothing changed — skip the write */
     lastPubJson = j;
@@ -3986,9 +4156,14 @@
   }
 
   /* ---------- realtime listeners: inbox, outgoing, friends ---------- */
+  function stopListeners(){
+    listenerUnsubs.forEach(function(u){ try { u(); } catch(e){} });
+    listenerUnsubs = [];
+    Object.keys(friendUnsubs).forEach(function(k){ try { friendUnsubs[k](); } catch(e){} delete friendUnsubs[k]; });
+  }
   function startListeners(){
     var qIn = fs.query(fs.collection(db, "requests"), fs.where("toTfId", "==", myTf), fs.where("status", "==", "pending"));
-    fs.onSnapshot(qIn, function(snap){
+    listenerUnsubs.push(fs.onSnapshot(qIn, function(snap){
       var changed = false, seen = {};
       if(pruneSelfRequests()) changed = true;
       snap.forEach(function(d){
@@ -4006,10 +4181,10 @@
       S.tf.requests = (S.tf.requests || []).filter(function(x){ return !isSelfRef(x) && (!x.fbId || seen[x.fbId]); });
       if(S.tf.requests.length !== before) changed = true;
       if(changed){ save(); scheduleRender(); }
-    }, function(){});
+    }, function(){}));
 
     var qOut = fs.query(fs.collection(db, "requests"), fs.where("fromTfId", "==", myTf));
-    fs.onSnapshot(qOut, function(snap){
+    listenerUnsubs.push(fs.onSnapshot(qOut, function(snap){
       var changed = false;
       if(pruneSelfRequests()) changed = true;
       snap.forEach(function(d){
@@ -4031,9 +4206,9 @@
         }
       });
       if(changed){ save(); scheduleRender(); syncFriendListeners(); }
-    }, function(){});
+    }, function(){}));
 
-    fs.onSnapshot(fs.collection(db, "users", myTf, "friends"), function(snap){
+    listenerUnsubs.push(fs.onSnapshot(fs.collection(db, "users", myTf, "friends"), function(snap){
       var changed = false;
       snap.forEach(function(d){
         var f = d.data();
@@ -4045,17 +4220,65 @@
       });
       if(changed){ save(); scheduleRender(); }
       syncFriendListeners();
-    }, function(){});
+    }, function(){}));
+  }
+
+  /* ---------- account state (Google OR email/password) ----------
+     The classic script's account UI (login screen, header pill, Settings
+     card) reads S.account / window._tfAccount; every change also fires
+     window.tfAuthChanged so the UI refreshes at once. */
+  function setAccountState(user, provider){
+    acctUser = user || null;
+    acctProvider = user ? (provider || "") : "";
+    if(!window.S) return;
+    S.account = { signedIn: !!user, provider: acctProvider, name: user ? (user.displayName || "") : "", email: user ? (user.email || "") : "", uid: user ? (user.uid || "") : "" };
+    window._tfAccount = S.account;
+  }
+  function clearAccountState(){ setAccountState(null, ""); }
+  function notifyAuth(){ if(typeof window.tfAuthChanged === "function"){ try { window.tfAuthChanged(); } catch(e){} } }
+  /* Friendly Bengali messages for Firebase Auth errors */
+  function authErrMsg(e, mode){
+    var code = (e && e.code) || "";
+    switch(code){
+      case "auth/email-already-in-use": return "এই ইমেইল দিয়ে ইতিমধ্যে অ্যাকাউন্ট আছে — লগইন করুন";
+      case "auth/invalid-email": return "সঠিক ইমেইল ঠিকানা দিন";
+      case "auth/weak-password": return "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে";
+      case "auth/operation-not-allowed": return mode === "google" ? "Google লগইন এখনো চালু হয়নি — কিছুক্ষণ পরে আবার চেষ্টা করুন" : "ইমেইল লগইন এখনো চালু হয়নি — কিছুক্ষণ পরে আবার চেষ্টা করুন";
+      case "auth/wrong-password": case "auth/user-not-found": case "auth/invalid-credential": case "auth/invalid-login-credentials": return "ইমেইল বা পাসওয়ার্ড ভুল হয়েছে";
+      case "auth/too-many-requests": return "অনেকবার চেষ্টা করা হয়েছে — কিছুক্ষণ পরে আবার চেষ্টা করুন";
+      case "auth/network-request-failed": return "ইন্টারনেট সংযোগ নেই — চেক করে আবার চেষ্টা করুন";
+      case "auth/user-disabled": return "এই অ্যাকাউন্টটি বন্ধ আছে";
+      default: return "কাজটি করা যায়নি — আবার চেষ্টা করুন";
+    }
+  }
+  /* An email/password session: same identity treatment as Google, minus
+     the Google-only profile fields. Name auto-fills only while empty. */
+  function applyPasswordUser(user){
+    if(!user) return;
+    setAccountState(user, "password");
+    if(!S.tf.profile) S.tf.profile = { dob: "", address: "", username: "", bio: "" };
+    if(!(S.settings.name || "").trim() && user.displayName) S.settings.name = user.displayName;
+    lastPubJson = ""; /* force the next publish to carry the identity fields */
+    save();
+    publishUidMap();
+    if(typeof updateGreeting === "function") updateGreeting();
+    notifyAuth();
   }
 
   /* ---------- Google sign-in ---------- */
   function isGoogleUser(u){
     return !!u && !u.isAnonymous && (u.providerData || []).some(function(p){ return p.providerId === "google.com"; });
   }
-  /* uid -> TF-ID mapping so an account can be traced back to its TF-ID */
+  /* uid -> TF-ID mapping so an account can be traced back to its TF-ID.
+     First writer wins: an account already anchored to a TF-ID is never
+     re-anchored (an email login adopts that TF-ID instead — see emailLogin). */
   function publishUidMap(){
-    if(!gUser || !myTf) return;
-    fs.setDoc(fs.doc(db, "uidmap", gUser.uid), { tfId: myTf }, { merge: true }).catch(function(){});
+    if(!acctUser || !myTf) return;
+    var ref = fs.doc(db, "uidmap", acctUser.uid);
+    fs.getDoc(ref).then(function(snap){
+      if(snap.exists() && (snap.data() || {}).tfId && snap.data().tfId !== myTf) return;
+      return fs.setDoc(ref, { tfId: myTf }, { merge: true });
+    }).catch(function(){});
   }
   /* After a first Google login with no username yet, open the profile
      form and focus the username field (username stays user-chosen —
@@ -4072,6 +4295,7 @@
   function applyGoogleUser(user, fresh){
     if(!user) return;
     gUser = user;
+    setAccountState(user, "google");
     if(!S.tf.profile) S.tf.profile = { dob: "", address: "", username: "", bio: "" };
     var pr = S.tf.profile;
     var firstLink = !pr.googleEmail;
@@ -4090,6 +4314,7 @@
     publishUidMap();
     if(typeof updateGreeting === "function") updateGreeting();
     renderAll();
+    notifyAuth();
     if((fresh || firstLink) && !pr.username) promptUsername();
   }
   async function googleLogin(){
@@ -4121,17 +4346,99 @@
       toast("লগইন করা যায়নি — ইন্টারনেট চেক করে আবার চেষ্টা করুন");
     }
   }
-  async function googleLogout(){
+  /* Sign out of the account (any provider), then fall back to anonymous
+     so online sync keeps working signed-out. Local data stays untouched. */
+  async function doSignOut(){
     if(auth && authModRef){
       try { await authModRef.signOut(auth); } catch(e){}
-      /* Fall back to anonymous so online sync keeps working signed-out */
       try { await authModRef.signInAnonymously(auth); } catch(e){}
     }
     gUser = null;
     window._tfGoogle = { signedIn: false };
+    clearAccountState();
     lastPubJson = "";
-    renderAll();
+    save();
+    notifyAuth();
+  }
+  async function googleLogout(){
+    await doSignOut();
     toast("Google থেকে লগআউট হয়েছে — আপনার সব তথ্য এই ডিভাইসেই আছে");
+  }
+  async function signOutAccount(){
+    await doSignOut();
+    toast("লগআউট হয়েছে — আপনার সব তথ্য এই ডিভাইসেই আছে");
+  }
+
+  /* ---------- email / password accounts ---------- */
+  async function emailSignup(name, email, username, password){
+    if(!auth || !authModRef || !ready) return { ok: false, msg: "অ্যাকাউন্ট তৈরির জন্য ইন্টারনেট সংযোগ লাগবে — সংযোগ দিয়ে আবার চেষ্টা করুন" };
+    var un = (username || "").trim();
+    if(!/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{5,10}$/.test(un))
+      return { ok: false, msg: "ইউজারনেমে ইংরেজি অক্ষর ও সংখ্যা দুটোই থাকতে হবে — শুধু A–Z ও 0–9, মোট ৫–১০ ক্যারেক্টার" };
+    /* Username must be free across the whole directory (case-insensitive),
+       checked BEFORE the account is created. */
+    try {
+      var qs = await fs.getDocs(fs.query(fs.collection(db, "users"), fs.where("usernameUpper", "==", un.toUpperCase()), fs.limit(1)));
+      if(!qs.empty && qs.docs[0].id !== myTf) return { ok: false, msg: "এই ইউজারনেমটি অন্য কেউ নিয়েছে — আরেকটা দিন" };
+    } catch(e){ /* directory unreachable — proceed; Auth still guards the email itself */ }
+    try {
+      var cred = await authModRef.createUserWithEmailAndPassword(auth, (email || "").trim(), password);
+      var user = cred.user;
+      try { await authModRef.updateProfile(user, { displayName: name }); user.displayName = name; } catch(e){}
+      if(!S.tf.profile) S.tf.profile = { dob: "", address: "", username: "", bio: "" };
+      S.tf.profile.username = un;
+      if(name) S.settings.name = name;
+      setAccountState(user, "password");
+      lastPubJson = "";
+      save();
+      publishUidMap();
+      publish();
+      if(typeof updateGreeting === "function") updateGreeting();
+      notifyAuth();
+      return { ok: true };
+    } catch(e){
+      return { ok: false, msg: authErrMsg(e, "password") };
+    }
+  }
+  async function emailLogin(email, password){
+    if(!auth || !authModRef || !ready) return { ok: false, msg: "লগইনের জন্য ইন্টারনেট সংযোগ লাগবে — সংযোগ দিয়ে আবার চেষ্টা করুন" };
+    try {
+      var cred = await authModRef.signInWithEmailAndPassword(auth, (email || "").trim(), password);
+      var user = cred.user;
+      /* Adopt this account's TF identity (via uidmap) so the same person
+         gets the same TF-ID, username and friends on a new device. */
+      var adopted = false;
+      try {
+        var um = await fs.getDoc(fs.doc(db, "uidmap", user.uid));
+        var tfId = um.exists() ? ((um.data() || {}).tfId || "") : "";
+        if(tfId && tfId !== myTf){
+          var ud = await fs.getDoc(fs.doc(db, "users", tfId));
+          if(ud.exists()){
+            var d = ud.data() || {};
+            stopListeners();
+            myTf = tfId;
+            S.tf.userId = tfId;
+            if(!S.tf.profile) S.tf.profile = { dob: "", address: "", username: "", bio: "" };
+            if(d.username) S.tf.profile.username = d.username;
+            if(d.name) S.settings.name = d.name;
+            if(d.photo && !S.settings.photo) S.settings.photo = d.photo;
+            adopted = true;
+          }
+        }
+      } catch(e){}
+      setAccountState(user, "password");
+      if(!(S.settings.name || "").trim() && user.displayName) S.settings.name = user.displayName;
+      lastPubJson = "";
+      save();
+      publishUidMap();
+      publish();
+      if(adopted){ startListeners(); syncFriendListeners(); }
+      if(typeof updateGreeting === "function") updateGreeting();
+      notifyAuth();
+      return { ok: true };
+    } catch(e){
+      return { ok: false, msg: authErrMsg(e, "password") };
+    }
   }
 
   /* ---------- boot ---------- */
@@ -4163,7 +4470,11 @@
       removeFriend: removeFriend,
       googleLogin: googleLogin,
       googleLogout: googleLogout,
-      googleState: function(){ return window._tfGoogle || { signedIn: false }; }
+      emailSignup: emailSignup,
+      emailLogin: emailLogin,
+      signOutAccount: signOutAccount,
+      googleState: function(){ return window._tfGoogle || { signedIn: false }; },
+      accountState: function(){ return window._tfAccount || { signedIn: false }; }
     };
     if(pruneSelfRequests()) save(); /* clear any stuck self-request from local state on load */
     publish();
@@ -4171,8 +4482,28 @@
     syncFriendListeners();
     var bootUser = redirectUser || (isGoogleUser(auth.currentUser) ? auth.currentUser : null);
     if(bootUser) applyGoogleUser(bootUser, !!redirectUser);
+    else if(auth.currentUser && !auth.currentUser.isAnonymous) applyPasswordUser(auth.currentUser);
+    else if(S.account && S.account.signedIn){ /* persisted account, but the session is gone */
+      clearAccountState(); save(); notifyAuth();
+    }
     authMod.onAuthStateChanged(auth, function(u){
-      if(isGoogleUser(u) && (!gUser || gUser.uid !== u.uid)) applyGoogleUser(u, false);
+      if(isGoogleUser(u)){
+        if(!gUser || gUser.uid !== u.uid) applyGoogleUser(u, false);
+        return;
+      }
+      if(u && !u.isAnonymous){ /* email/password session */
+        if(!acctUser || acctUser.uid !== u.uid || acctProvider !== "password") applyPasswordUser(u);
+        return;
+      }
+      /* anonymous or signed out — drop any stale account state */
+      if(acctUser){
+        acctUser = null; acctProvider = ""; gUser = null;
+        window._tfGoogle = { signedIn: false };
+        clearAccountState();
+        lastPubJson = "";
+        save();
+        notifyAuth();
+      }
     });
   } catch(e){
     /* Firebase unavailable — the app continues in local-only mode. */
