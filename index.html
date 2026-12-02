@@ -1062,6 +1062,7 @@
       .auth-err.show{display:block}
       .auth-guest{margin-top:15px;background:none;border:none;color:var(--ink2);font:inherit;font-size:.92rem;
         text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:2.25rem;padding:4px 8px}
+      .auth-guest-btn{width:100%;margin-top:16px}
     </style>
   </head>
   <body>
@@ -3646,14 +3647,50 @@
     /* ================= Accounts — login screen, header pill, settings card =================
        Sign-in is OPTIONAL: the app always works locally as a guest. The
        login screen appears on open only while NO account is signed in
-       (Google or email/password); dismissing it as a guest is per-session
-       (sessionStorage), so it returns on the next visit until sign-in.
+       (Google or email/password). Dismissing it as a guest is remembered
+       for 3 days (localStorage tb_guest_until, plus a per-session flag),
+       so the gate does not nag on every open — the user can still sign in
+       any time from the header pill or the Settings account card. A real
+       sign-in clears the guest timestamp.
        Auth itself lives in the Firebase module (window.TFB); this block is
        only the UI. The signed-in snapshot is kept in S.account (persisted)
        and mirrored live in window._tfAccount by the module. */
     var authMode = "login"; /* "login" | "create" */
     var authGuestSession = false;
     try{ authGuestSession = sessionStorage.getItem("tb_guest") === "1"; }catch(e){}
+    var GUEST_MS = 3 * 24 * 3600 * 1000; /* guest dismissal lasts 3 days */
+    function authGuestUntil(){
+      try{ return parseInt(localStorage.getItem("tb_guest_until") || "0", 10) || 0; }catch(e){ return 0; }
+    }
+    function authGuestActive(){
+      return authGuestSession || Date.now() < authGuestUntil();
+    }
+    function authMarkGuest(){
+      authGuestSession = true;
+      try{ sessionStorage.setItem("tb_guest", "1"); }catch(e){}
+      try{ localStorage.setItem("tb_guest_until", String(Date.now() + GUEST_MS)); }catch(e){}
+    }
+    function authClearGuest(){
+      try{ localStorage.removeItem("tb_guest_until"); }catch(e){}
+    }
+    /* Slow-network message shown by the auth watchdog (~25s). It never
+       force-closes anything: the in-flight call may still finish and
+       close the screen normally. */
+    var AUTH_SLOW_MSG = "অনেক সময় লাগছে — ইন্টারনেট ধীর হতে পারে। নিচের বাটনে অতিথি হিসেবে ঢুকে যান, পরে হেডারের লগইন বাটন বা সেটিংস থেকে যেকোনো সময় লগইন করতে পারবেন।";
+    /* In-flight treatment for the auth buttons: disable the tapped button
+       with a progress label and arm the watchdog. Returns a done()
+       function that restores the button (if it is still on screen). */
+    function authBusy(btn){
+      if(!btn) return function(){};
+      var old = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = "⏳ অপেক্ষা করুন…";
+      var timer = setTimeout(function(){ if(loginOpen()) authErr(AUTH_SLOW_MSG); }, 25000);
+      return function(){
+        clearTimeout(timer);
+        if(btn.isConnected){ btn.disabled = false; btn.innerHTML = old; }
+      };
+    }
     function authState(){
       if(window._tfAccount) return window._tfAccount;
       if(window._tfGoogle && window._tfGoogle.signedIn)
@@ -3704,7 +3741,7 @@
             + '<label class="f">জিমেইল / ইমেইল</label><input type="email" id="liEmail" autocomplete="email" placeholder="you@gmail.com">'
             + '<label class="f">পাসওয়ার্ড</label><input type="password" id="liPass" autocomplete="current-password" placeholder="পাসওয়ার্ড">'
             + '<button class="btn" data-act="auth-login">লগইন করুন</button></div>')
-        + '<button class="auth-guest" data-act="auth-guest">পরে করব — অতিথি হিসেবে চালিয়ে যান</button>'
+        + '<button class="btn ghost auth-guest-btn" data-act="auth-guest">অতিথি হিসেবে অ্যাপে ঢুকুন — পরে লগইন করা যাবে</button>'
         + '</div></div>';
       document.body.style.overflow = "hidden";
       r.onkeydown = function(e){
@@ -3719,14 +3756,14 @@
       else if(msg) toast(msg);
     }
     function maybeShowLogin(){
-      if(loginOpen() || authGuestSession) return;
+      if(loginOpen() || authGuestActive()) return;
       if(authState().signedIn) return;
       showLogin();
     }
     /* Called by the Firebase module whenever the auth state changes */
     window.tfAuthChanged = function(){
       updateAuthPill();
-      if(authState().signedIn) hideLogin();
+      if(authState().signedIn){ authClearGuest(); hideLogin(); }
       renderAll();
     };
     /* Called by the Firebase module when its publish-time guard finds my
@@ -3843,9 +3880,14 @@
             else toast("আপনার আইডি: " + tid); break; }
         /* accounts — login screen, header pill, settings card */
         case "auth-open": authMode = "login"; showLogin(); break;
-        case "auth-guest": authGuestSession = true; try{ sessionStorage.setItem("tb_guest", "1"); }catch(e){} hideLogin(); break;
+        case "auth-guest": authMarkGuest(); hideLogin(); break;
         case "auth-mode": authMode = b.getAttribute("data-mode") || "login"; renderLogin(); break;
-        case "auth-google": if(window.TFB && TFB.googleLogin) TFB.googleLogin(); else toast("লগইনের জন্য ইন্টারনেট সংযোগ লাগবে — সংযোগ দিয়ে আবার চেষ্টা করুন"); break;
+        case "auth-google": { authErr("");
+            if(!(window.TFB && TFB.googleLogin)){ toast("লগইনের জন্য ইন্টারনেট সংযোগ লাগবে — সংযোগ দিয়ে আবার চেষ্টা করুন"); break; }
+            var doneG = authBusy(b);
+            try { Promise.resolve(TFB.googleLogin()).then(function(){ doneG(); }, function(){ doneG(); }); }
+            catch(e){ doneG(); }
+            break; }
         case "auth-create": { authErr("");
             var an = val("lgName"), ae = val("lgEmail"), au = val("lgUser"), ap = val("lgPass");
             if(!an){ authErr("আপনার নাম লিখুন"); break; }
@@ -3853,22 +3895,26 @@
             if(!validUsername(au)){ authErr("ইউজারনেমে ইংরেজি অক্ষর ও সংখ্যা দুটোই থাকতে হবে — শুধু A–Z ও 0–9, মোট ৫–১০ ক্যারেক্টার"); break; }
             if(!ap || ap.length < 6){ authErr("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে"); break; }
             if(!(window.TFB && TFB.emailSignup)){ authErr("অ্যাকাউন্ট তৈরির জন্য ইন্টারনেট সংযোগ লাগবে — সংযোগ দিয়ে আবার চেষ্টা করুন"); break; }
+            var doneC = authBusy(b);
             toast("অ্যাকাউন্ট তৈরি হচ্ছে…");
             TFB.emailSignup(an, ae, au, ap).then(function(res){
+              doneC();
               if(res && res.ok){ hideLogin(); toast("অ্যাকাউন্ট তৈরি হয়েছে — স্বাগতম! ✅"); }
               else authErr((res && res.msg) || "অ্যাকাউন্ট তৈরি করা যায়নি — আবার চেষ্টা করুন");
-            });
+            }, function(){ doneC(); authErr("অ্যাকাউন্ট তৈরি করা যায়নি — আবার চেষ্টা করুন"); });
             break; }
         case "auth-login": { authErr("");
             var le = val("liEmail"), lp = val("liPass");
             if(!le || le.indexOf("@") < 1){ authErr("সঠিক ইমেইল ঠিকানা দিন"); break; }
             if(!lp){ authErr("পাসওয়ার্ড দিন"); break; }
             if(!(window.TFB && TFB.emailLogin)){ authErr("লগইনের জন্য ইন্টারনেট সংযোগ লাগবে — সংযোগ দিয়ে আবার চেষ্টা করুন"); break; }
+            var doneL = authBusy(b);
             toast("লগইন হচ্ছে…");
             TFB.emailLogin(le, lp).then(function(res){
+              doneL();
               if(res && res.ok){ hideLogin(); toast("লগইন হয়েছে ✅"); }
               else authErr((res && res.msg) || "লগইন করা যায়নি — আবার চেষ্টা করুন");
-            });
+            }, function(){ doneL(); authErr("লগইন করা যায়নি — আবার চেষ্টা করুন"); });
             break; }
         case "auth-logout": if(window.TFB && TFB.signOutAccount) TFB.signOutAccount(); else if(window.TFB && TFB.googleLogout) TFB.googleLogout(); else toast("এই মুহূর্তে লগআউট করা যাচ্ছে না — একটু পরে আবার চেষ্টা করুন"); break;
         case "auth-switch": if(window.TFB && TFB.signOutAccount){ TFB.signOutAccount().then(function(){ authMode = "login"; showLogin(); }); } else { authMode = "login"; showLogin(); } break;
@@ -4517,6 +4563,48 @@
   var claimUpper = "", claimStatus = "none"; /* my username claim: none|checking|ok|conflict */
   var friendUnsubs = {}; /* friend tfId -> scoreboard unsubscribe fn */
 
+  /* Race a promise against a timeout. NEVER rejects: resolves
+     { timedOut:false, value } / { timedOut:false, error } / { timedOut:true }.
+     Firestore reads on a slow or flaky mobile connection can hang for
+     minutes — sign-in must never wait on them (owner report 2026-12-02:
+     a friend's email login sat on "লগইন হচ্ছে…" forever because the
+     post-auth uidmap/users getDoc calls never settled). */
+  var FS_READ_TIMEOUT = 7000;
+  function withTimeout(p, ms){
+    return Promise.race([
+      Promise.resolve(p).then(
+        function(v){ return { timedOut: false, value: v }; },
+        function(e){ return { timedOut: false, error: e }; }),
+      new Promise(function(res){ setTimeout(function(){ res({ timedOut: true }); }, ms); })
+    ]);
+  }
+  /* Adopt the TF identity anchored to this account in uidmap, if it
+     differs from the local one — so the same person gets the same TF-ID,
+     username and friends on a new device. Every read is timeout-raced:
+     on timeout/error the adoption is simply skipped for this session
+     (the user is still signed in) and retried on a later boot.
+     Returns true when the identity actually changed. Never rejects. */
+  async function adoptIdentityFor(user){
+    try {
+      if(!user || !user.uid || !db || !fs) return false;
+      var umR = await withTimeout(fs.getDoc(fs.doc(db, "uidmap", user.uid)), FS_READ_TIMEOUT);
+      if(umR.timedOut || umR.error || !umR.value || !umR.value.exists()) return false;
+      var tfId = (umR.value.data() || {}).tfId || "";
+      if(!tfId || tfId === myTf) return false;
+      var udR = await withTimeout(fs.getDoc(fs.doc(db, "users", tfId)), FS_READ_TIMEOUT);
+      if(udR.timedOut || udR.error || !udR.value || !udR.value.exists()) return false;
+      var d = udR.value.data() || {};
+      stopListeners();
+      myTf = tfId;
+      S.tf.userId = tfId;
+      if(!S.tf.profile) S.tf.profile = { dob: "", address: "", username: "", bio: "" };
+      if(d.username) S.tf.profile.username = d.username;
+      if(d.name) S.settings.name = d.name;
+      if(d.photo && !S.settings.photo) S.settings.photo = d.photo;
+      return true;
+    } catch(e){ return false; }
+  }
+
   function myProfile(){
     var pr = (window.S && S.tf && S.tf.profile) || {};
     return { name: (window.S && S.settings && S.settings.name) || "আপনি", username: pr.username || "" };
@@ -5159,8 +5247,9 @@
     /* Username must be free across the whole directory (case-insensitive),
        checked BEFORE the account is created. */
     try {
-      var qs = await fs.getDocs(fs.query(fs.collection(db, "users"), fs.where("usernameUpper", "==", un.toUpperCase()), fs.limit(1)));
-      if(!qs.empty && qs.docs[0].id !== myTf) return { ok: false, msg: "এই ইউজারনেমটি অন্য কেউ নিয়েছে — আরেকটা দিন" };
+      var qsR = await withTimeout(fs.getDocs(fs.query(fs.collection(db, "users"), fs.where("usernameUpper", "==", un.toUpperCase()), fs.limit(1))), FS_READ_TIMEOUT);
+      var qs = (!qsR.timedOut && !qsR.error) ? qsR.value : null;
+      if(qs && !qs.empty && qs.docs[0].id !== myTf) return { ok: false, msg: "এই ইউজারনেমটি অন্য কেউ নিয়েছে — আরেকটা দিন" };
     } catch(e){ /* directory unreachable — proceed; Auth still guards the email itself */ }
     try {
       var cred = await authModRef.createUserWithEmailAndPassword(auth, (email || "").trim(), password);
@@ -5187,26 +5276,10 @@
       var cred = await authModRef.signInWithEmailAndPassword(auth, (email || "").trim(), password);
       var user = cred.user;
       /* Adopt this account's TF identity (via uidmap) so the same person
-         gets the same TF-ID, username and friends on a new device. */
-      var adopted = false;
-      try {
-        var um = await fs.getDoc(fs.doc(db, "uidmap", user.uid));
-        var tfId = um.exists() ? ((um.data() || {}).tfId || "") : "";
-        if(tfId && tfId !== myTf){
-          var ud = await fs.getDoc(fs.doc(db, "users", tfId));
-          if(ud.exists()){
-            var d = ud.data() || {};
-            stopListeners();
-            myTf = tfId;
-            S.tf.userId = tfId;
-            if(!S.tf.profile) S.tf.profile = { dob: "", address: "", username: "", bio: "" };
-            if(d.username) S.tf.profile.username = d.username;
-            if(d.name) S.settings.name = d.name;
-            if(d.photo && !S.settings.photo) S.settings.photo = d.photo;
-            adopted = true;
-          }
-        }
-      } catch(e){}
+         gets the same TF-ID, username and friends on a new device. The
+         reads are timeout-bounded — if they hang, sign-in still succeeds
+         and adoption is retried on a later boot. */
+      var adopted = await adoptIdentityFor(user);
       setAccountState(user, "password");
       if(!(S.settings.name || "").trim() && user.displayName) S.settings.name = user.displayName;
       lastPubJson = "";
@@ -5270,6 +5343,24 @@
     var bootUser = redirectUser || (isGoogleUser(auth.currentUser) ? auth.currentUser : null);
     if(bootUser) applyGoogleUser(bootUser, !!redirectUser);
     else if(auth.currentUser && !auth.currentUser.isAnonymous) applyPasswordUser(auth.currentUser);
+    /* Boot-time adoption retry: a persisted real account may be anchored
+       in uidmap to a different TF-ID than the local one — e.g. when the
+       adoption reads timed out during the original login. Run the same
+       timeout-bounded adoption once; on success re-publish and restart
+       the listeners against the adopted identity. */
+    if(auth.currentUser && !auth.currentUser.isAnonymous){
+      adoptIdentityFor(auth.currentUser).then(function(adopted){
+        if(!adopted) return;
+        lastPubJson = "";
+        save();
+        publishUidMap();
+        publish();
+        startListeners();
+        syncFriendListeners();
+        if(typeof updateGreeting === "function") updateGreeting();
+        notifyAuth();
+      }).catch(function(){});
+    }
     else if(S.account && S.account.signedIn){ /* persisted account, but the session is gone */
       clearAccountState(); save(); notifyAuth();
     }
