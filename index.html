@@ -1076,6 +1076,17 @@
       .lang-btn{border:1.5px solid var(--line2);background:var(--card2);color:var(--ink);border-radius:999px;
         padding:5px 16px;font:inherit;font-weight:700;font-size:.92rem;cursor:pointer;min-height:2.1rem}
       .lang-btn.on{background:var(--brand);border-color:var(--brand);color:#fff}
+      /* Compact language pill — header (next to the login/logout pill) + login screen corner */
+      .lang-pill{display:inline-flex;border:1.5px solid var(--line2);border-radius:999px;overflow:hidden;background:var(--card2);vertical-align:middle}
+      .lang-pill-btn{border:none;background:transparent;color:inherit;font:inherit;font-size:.78rem;font-weight:800;padding:3px 10px;min-height:1.65rem;cursor:pointer;line-height:1.3;white-space:nowrap}
+      .lang-pill-btn.on{background:var(--brand);color:#fff}
+      #authPill .lang-pill{border-color:rgba(255,216,115,.55);background:rgba(255,255,255,.14);margin-left:8px}
+      #authPill .lang-pill-btn{color:#fff}
+      #authPill .lang-pill-btn.on{background:rgba(255,216,115,.92);color:#4a2c00}
+      .auth-lang{position:absolute;top:10px;left:12px;z-index:2}
+      /* Joined-type list rows: nav tile + a visible leave button side by side */
+      .tf-jtype-row{display:flex;gap:8px;align-items:center;margin-top:9px}
+      .tf-jtype-row .tf-jtype{flex:1;margin-top:0}
       .tf-missed{display:flex;gap:9px;align-items:center;flex-wrap:wrap;background:var(--amber-soft,#fdf3d7);
         border:1.5px solid var(--gold);border-radius:var(--r-sm);padding:9px 11px;margin-top:10px;font-size:.95rem;line-height:1.5}
       .notify-row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -3095,12 +3106,13 @@
           var isCreator = c.creatorTfId === S.tf.userId;
           var isMember = (c.memberTfIds || []).indexOf(S.tf.userId) >= 0;
           var myReq = (pd.myReqs || {})[c.id];
+          var myJoined = isMember ? (S.tf.joined || []).filter(function(j){ return j.pubId === c.id; })[0] : null;
           html += '<div class="tf-pub-item"><div style="flex:1;min-width:0"><div class="tf-pub-title">' + esc(c.title || (TF_CH_LABEL[c.type] || "চ্যালেঞ্জ")) + '</div>'
             + '<div class="meta">তৈরি করেছেন: <b>' + esc(c.creatorName || "একজন ব্যবহারকারী") + '</b>' + (c.kind === "group" ? ' · 👥 দলীয় চ্যালেঞ্জ' : '') + (c.target ? '<br>🎯 ' + esc(c.target) : '') + '</div>'
             + '<div class="tf-pub-count">👥 ' + bn(c.memberCount || (c.memberTfIds || []).length) + '/' + bn(TF_CH_MAX) + ' জন সদস্য</div></div>'
             + '<div class="tf-pub-side">'
             + (isCreator ? '<span class="chip gold">আপনার তৈরি</span>'
-              : isMember ? '<span class="chip">✓ আপনি সদস্য</span>'
+              : isMember ? '<span class="chip">✓ আপনি সদস্য</span>' + (myJoined ? '<button class="btn danger small shrink" style="margin-top:6px" data-act="tf-joined-del" data-id="' + myJoined.id + '">🚪 ছেড়ে দিন</button>' : '')
               : (myReq && myReq.status === "pending") ? '<span class="chip">⏳ অনুরোধ অপেক্ষমাণ</span>'
               : (myReq && myReq.status === "declined") ? '<span class="chip">Decline হয়েছে</span>'
               : '<button class="btn small shrink" data-act="tf-pub-req" data-id="' + c.id + '">📨 রিকুয়েস্ট পাঠান</button>')
@@ -3174,6 +3186,7 @@
         + '<p class="sub">' + TF_CH_DESC[ct] + '</p>'
         + '<div class="tf-pub-count">' + (tfGroupsOfType(ct).length ? '✅ ' + bn(tfGroupsOfType(ct).length) + 'টি গ্রুপ চালু আছে' : '⏸ এখনো কোনো গ্রুপ তৈরি হয়নি — নিচে নাম দিয়ে গ্রুপ তৈরি করুন') + '</div>'
         + tfGroupSwitcherHtml(ct, (tfGroupSel && tfGroupSel.kind === "own") ? "own" : "", tfGroupSel ? tfGroupSel.id : "", false)
+        + (chOn ? '<div style="margin-top:10px"><button class="btn danger" data-act="tf-chd-off">🗑 এই চ্যালেঞ্জ বন্ধ করুন (সব গ্রুপ মুছে যাবে)</button></div>' : '')
         + '<div class="tf-subhead">👥 আমার গ্রুপসমূহ — ' + TF_CH_LABEL[ct] + '</div>'
         + (tfGroupsOfType(ct).length ? tfGroupsOfType(ct).map(function(g){
             var gm = tfGroupMembers(g);
@@ -3220,7 +3233,7 @@
         html += cres.length ? '<div style="margin-top:6px">' + cres.map(function(r){ return chdResultRow(r, ct); }).join("") + '</div>' : '<div class="empty" style="margin-top:10px">কাউকে পাওয়া যায়নি — বানান ঠিক আছে কিনা দেখে আবার খুঁজুন।</div>';
       }
       html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn gold" data-act="tf-grp-create">➕ নতুন গ্রুপ তৈরি করুন</button><button class="btn" data-act="tf-chd-save">💾 ' + (chOn ? 'সেভ করুন' : 'চ্যালেঞ্জ তৈরি করুন') + '</button>'
-        + (chOn ? '<button class="btn danger" data-act="tf-chd-off">⏸ চ্যালেঞ্জ বন্ধ করুন</button>' : '')
+        + (chOn ? '<button class="btn danger" data-act="tf-chd-off">🗑 চ্যালেঞ্জ বন্ধ করুন</button>' : '')
         + '<button class="btn ghost" data-act="goto-friends">← টাস্ক ফ্রেন্ডে ফিরুন</button></div>'
         + '</div>';
       if(chOn){
@@ -3845,10 +3858,11 @@
         var onl = 1;
         if(doc){ (doc.memberTfIds || []).forEach(function(x){ if(x !== S.tf.userId && tfIsOnline(x)) onl++; }); }
         else if(jf && tfIsOnline(jf.userId)) onl++;
-        html += '<button class="tf-jtype" data-act="tf-open-joined" data-id="' + j.id + '">'
+        html += '<div class="tf-jtype-row"><button class="tf-jtype" data-act="tf-open-joined" data-id="' + j.id + '">'
           + '<span style="font-size:1.5rem">' + TF_CH_ICON[t] + '</span>'
           + '<span style="flex:1;min-width:0"><b>' + esc(name) + '</b><div class="meta">তৈরি করেছেন: ' + esc(doc ? (doc.creatorName || "") : (jf ? tfName(jf) : "")) + ' · 👥 ' + bn(cnt) + ' জন সদস্য · 🟢 ' + bn(onl) + ' জন অনলাইনে</div></span>'
-          + '<span>→</span></button>';
+          + '<span>→</span></button>'
+          + '<button class="btn danger small shrink" data-act="tf-joined-del" data-id="' + j.id + '" aria-label="চ্যালেঞ্জ ছেড়ে দিন" title="চ্যালেঞ্জ ছেড়ে দিন">🚪</button></div>';
       });
       return html + '</div>';
     }
@@ -3866,6 +3880,11 @@
         + '</div>'
         + (ctx.kind === "own" ? tfPubReqsHtml([ctx.docId]) : '')
         + tfGroupSwitcherHtml(type, ctx.kind, ctx.kind === "own" ? ctx.group.id : ctx.joined.id, true)
+        /* Delete/leave right in the header card — unmissable, not only in the
+           settings/leave card at the very bottom (same actions + confirm). */
+        + (ctx.kind === "own"
+            ? '<div style="margin-top:10px"><button class="btn danger" data-act="tf-grp-close">🗑 গ্রুপ ডিলিট করুন</button></div>'
+            : '<div style="margin-top:10px"><button class="btn danger" data-act="tf-joined-del" data-id="' + ctx.joined.id + '">🚪 চ্যালেঞ্জ ছেড়ে দিন</button></div>')
         + '</div>';
       /* Member strip — small avatars + first names, tap to expand below */
       html += '<div class="tf-mstrip">' + ctx.members.map(function(m){
@@ -4527,9 +4546,10 @@
     /* Small state-aware pill in the header, above the next-prayer box */
     function updateAuthPill(){
       var el = document.getElementById("authPill"); if(!el) return;
-      el.innerHTML = authState().signedIn
+      el.innerHTML = (authState().signedIn
         ? '<button type="button" data-act="auth-logout">লগআউট</button>'
-        : '<button type="button" data-act="auth-open">লগইন</button>';
+        : '<button type="button" data-act="auth-open">লগইন</button>')
+        + langPillHtml();
     }
     function loginOpen(){
       var r = document.getElementById("loginRoot");
@@ -4546,6 +4566,7 @@
       var create = authMode === "create";
       r.innerHTML = '<div class="auth-back"><div class="auth-card" role="dialog" aria-modal="true" aria-label="লগইন">'
         + '<button class="auth-x" data-act="auth-guest" aria-label="বন্ধ করুন — অতিথি হিসেবে ঢুকুন">✕</button>'
+        + '<span class="auth-lang">' + langPillHtml() + '</span>'
         + '<img class="auth-logo" src="icon-192.png" alt="TaskBuddy">'
         + '<div class="auth-name">TaskBuddy</div>'
         + '<div class="auth-tag">আপনার ব্যক্তিগত ড্যাশবোর্ড — খরচ, সময়, ইবাদত আর টাস্ক ফ্রেন্ড, সব একসাথে</div>'
@@ -4783,7 +4804,7 @@
         case "auth-guest": authMarkGuest(); hideLogin(); break;
         case "lang-set": { var nl = b.getAttribute("data-lang") || "bn";
             try{ localStorage.setItem("tb_lang", nl); }catch(e){}
-            renderAll(); if(loginOpen()) renderLogin();
+            renderAll(); updateAuthPill(); if(loginOpen()) renderLogin();
             toast(nl === "en" ? "Language set to English" : "ভাষা বাংলায় সেট হয়েছে"); break; }
         case "tf-missed-remind": { var mf = (S.tf.friends || []).filter(function(x){ return x.id === id; })[0];
             if(!mf) break;
@@ -5817,6 +5838,15 @@
       return '<div class="lang-row"><span class="lang-label">🌐 ভাষা / Language:</span>'
         + '<button class="lang-btn' + (l === "bn" ? " on" : "") + '" data-act="lang-set" data-lang="bn">বাংলা</button>'
         + '<button class="lang-btn' + (l === "en" ? " on" : "") + '" data-act="lang-set" data-lang="en">English</button></div>';
+    }
+    /* Compact two-button language toggle — same tb_lang + lang-set action,
+       used in the header (next to the login/logout pill) and on the login
+       screen, so the switcher is findable without opening Profile/Settings. */
+    function langPillHtml(){
+      var l = tbLang();
+      return '<span class="lang-pill" role="group" aria-label="ভাষা / Language">'
+        + '<button type="button" class="lang-pill-btn' + (l === "bn" ? " on" : "") + '" data-act="lang-set" data-lang="bn">বাংলা</button>'
+        + '<button type="button" class="lang-pill-btn' + (l === "en" ? " on" : "") + '" data-act="lang-set" data-lang="en">EN</button></span>';
     }
 
     </script>
