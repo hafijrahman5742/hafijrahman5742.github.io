@@ -2317,6 +2317,7 @@
         + '<div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tf-id">'+esc(S.tf.userId)+'</span><button class="btn gold small" data-act="tf-copy">📋 কপি করুন</button><span class="badge lock">🔒 অটো-তৈরি — বদলানো যায় না</span></div>'
         + (pp.username ? '<div style="margin-top:7px">👤 আমার ইউজারনেম: <b>'+esc(pp.username)+'</b> <span class="badge ok">✏️ বদলানো যায়</span></div>' : '<div style="margin-top:7px;color:var(--ink2);font-size:.92rem">👤 এখনো ইউজারনেম সেট করা হয়নি — নিচে এডিট করে নিজের পছন্দের ইউজারনেম দিন (ইংরেজি অক্ষর + সংখ্যা মিলিয়ে)।</div>')
         + '</div></div>'
+        + tfGoogleHTML()
         + '<div class="ad-incard" style="margin-top:12px"></div>'
         + '<div style="margin-top:8px">'
         + '<div class="pf-row"><div class="pf-k"><div class="k">🖼 প্রোফাইল ছবি</div><div class="v">'+(S.settings.photo ? "ছবি দেওয়া আছে — হেডারে ও টাস্ক ফ্রেন্ডে দেখায়" : "এখনো ছবি দেওয়া হয়নি")+'</div></div>'
@@ -2439,6 +2440,28 @@
       if(m.self && S.settings.photo) return '<img class="tf-av'+(big?" big":"")+'" src="'+S.settings.photo+'" alt="">';
       var initial = esc((m.name||"?").trim().charAt(0) || "?");
       return '<span class="tf-av'+(big?" big":"")+'" style="background:'+tfColor(m)+'">'+initial+'</span>';
+    }
+    /* Google "G" mark (inline SVG) */
+    function tfGSvg(){
+      return '<svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
+    }
+    /* Google sign-in row — shown in the Task Friend profile and on the
+       Profile page. State lives in window._tfGoogle (maintained by the
+       Firebase module); the buttons delegate to window.TFB, so with
+       Firebase unavailable the row simply shows the login button and the
+       click explains that a connection is needed. */
+    function tfGoogleHTML(){
+      var g = window._tfGoogle || {};
+      if(g.signedIn){
+        return '<div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
+          + '<span style="background:rgba(255,255,255,.94);color:#12352a;border-radius:999px;padding:4px 12px 4px 5px;font-size:.88rem;display:inline-flex;align-items:center;gap:7px">'
+          + (g.photo ? '<img src="'+esc(g.photo)+'" alt="" style="width:22px;height:22px;border-radius:50%">' : tfGSvg())
+          + 'Google অ্যাকাউন্ট: <b>'+esc(g.name || g.email || "")+'</b></span>'
+          + '<button class="btn small" data-act="tf-glogout" style="background:#fff;color:#12352a">লগআউট</button></div>';
+      }
+      return '<div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
+        + '<button class="btn small" data-act="tf-glogin" style="background:#fff;color:#1f2937;border:1px solid #dadce0;display:inline-flex;align-items:center;gap:7px">'+tfGSvg()+'Google দিয়ে লগইন করুন</button>'
+        + '<span style="font-size:.85rem;opacity:.85">লগইন করলে নাম ও ছবি অটো চলে আসবে</span></div>';
     }
     /* Today's completion fraction (0–1) across the active challenges */
     function tfFrac(m, ds){
@@ -2656,6 +2679,7 @@
           + (prof.username ? '<div class="tf-prof-user">👤 ইউজারনেম: <b>'+esc(prof.username)+'</b></div>' : "")
           + '</div>'
           + '<button class="btn small" data-act="tf-profile-edit" style="background:#fff;color:#12352a;align-self:flex-start;flex:none">✏️ এডিট</button></div>')
+        + tfGoogleHTML()
         + '<div class="tf-prof-meta">'
         + (prof.bio ? '<span>✍️ '+esc(prof.bio)+'</span>' : "")
         + (prof.dob ? '<span>🎂 জন্ম: '+shortDateBn(prof.dob)+'</span>' : "")
@@ -3140,6 +3164,8 @@
         case "tf-copy": { var tid = S.tf.userId;
             if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(tid).then(function(){ toast("আইডি কপি হয়েছে: " + tid); }, function(){ toast("আপনার আইডি: " + tid); }); }
             else toast("আপনার আইডি: " + tid); break; }
+        case "tf-glogin": if(window.TFB && TFB.googleLogin) TFB.googleLogin(); else toast("Google লগইনের জন্য ইন্টারনেট সংযোগ লাগবে — সংযোগ দিয়ে আবার চেষ্টা করুন"); break;
+        case "tf-glogout": if(window.TFB && TFB.googleLogout) TFB.googleLogout(); else toast("এই মুহূর্তে লগআউট করা যাচ্ছে না — একটু পরে আবার চেষ্টা করুন"); break;
         case "pf-edit": window._pfEdit = true; renderAll(); break;
         case "pf-cancel": window._pfEdit = false; renderAll(); break;
         case "pf-save": { var pun = val("pfUser");
@@ -3684,6 +3710,7 @@
     appId: "1:887974965030:web:b70b23bbd737dc96399be7"
   };
   var fs = null, db = null, ready = false, myTf = "";
+  var auth = null, authModRef = null, gUser = null; /* Google sign-in state */
   var lastPubJson = "", pubTimer = null, renderTimer = null;
   var friendUnsubs = {}; /* friend tfId -> scoreboard unsubscribe fn */
 
@@ -3716,7 +3743,10 @@
       public: mySummary(),
       updatedAt: fs.serverTimestamp()
     };
-    var j = JSON.stringify([doc.username, doc.name, doc.photo, doc.public]);
+    /* Google identity (only while signed in with Google) — email/uid are
+       account fields on the user's own doc; friends keep using the TF-ID. */
+    if(gUser){ doc.email = gUser.email || ""; doc.uid = gUser.uid || ""; doc.authProvider = "google"; }
+    var j = JSON.stringify([doc.username, doc.name, doc.photo, doc.public, doc.email || "", doc.uid || ""]);
     if(j === lastPubJson) return; /* nothing changed — skip the write */
     lastPubJson = j;
     fs.setDoc(fs.doc(db, "users", myTf), doc, { merge: true }).catch(function(){ lastPubJson = ""; });
@@ -3895,15 +3925,107 @@
     }, function(){});
   }
 
+  /* ---------- Google sign-in ---------- */
+  function isGoogleUser(u){
+    return !!u && !u.isAnonymous && (u.providerData || []).some(function(p){ return p.providerId === "google.com"; });
+  }
+  /* uid -> TF-ID mapping so an account can be traced back to its TF-ID */
+  function publishUidMap(){
+    if(!gUser || !myTf) return;
+    fs.setDoc(fs.doc(db, "uidmap", gUser.uid), { tfId: myTf }, { merge: true }).catch(function(){});
+  }
+  /* After a first Google login with no username yet, open the profile
+     form and focus the username field (username stays user-chosen —
+     it is never derived from the email). */
+  function promptUsername(){
+    toast("এবার আপনার ইউজারনেম সেট করুন");
+    window._tfProfEdit = true; window._pfEdit = true;
+    renderAll();
+    setTimeout(function(){
+      var el = document.getElementById("tfpUser") || document.getElementById("pfUser");
+      if(el){ try { el.scrollIntoView({ block: "center" }); } catch(e){} el.focus(); }
+    }, 400);
+  }
+  function applyGoogleUser(user, fresh){
+    if(!user) return;
+    gUser = user;
+    if(!S.tf.profile) S.tf.profile = { dob: "", address: "", username: "", bio: "" };
+    var pr = S.tf.profile;
+    var firstLink = !pr.googleEmail;
+    pr.googleName = user.displayName || "";
+    pr.googleEmail = user.email || "";
+    pr.googlePhoto = user.photoURL || "";
+    /* Auto-fill ONLY what the user has not set themselves: the name only
+       while it is still empty, and the Google photo only while no local
+       photo was uploaded (it then shows everywhere S.settings.photo is
+       used — header, Profile page and the Task Friend avatar). */
+    if(!(S.settings.name || "").trim() && user.displayName) S.settings.name = user.displayName;
+    if(!S.settings.photo && user.photoURL) S.settings.photo = user.photoURL;
+    window._tfGoogle = { signedIn: true, name: user.displayName || "", email: user.email || "", photo: user.photoURL || "", uid: user.uid };
+    lastPubJson = ""; /* force the next publish to carry the identity fields */
+    save();
+    publishUidMap();
+    if(typeof updateGreeting === "function") updateGreeting();
+    renderAll();
+    if((fresh || firstLink) && !pr.username) promptUsername();
+  }
+  async function googleLogin(){
+    if(!auth || !authModRef){ toast("Google লগইনের জন্য ইন্টারনেট সংযোগ লাগবে — সংযোগ দিয়ে আবার চেষ্টা করুন"); return; }
+    var provider = new authModRef.GoogleAuthProvider();
+    try {
+      var cred = null;
+      if(auth.currentUser && auth.currentUser.isAnonymous){
+        /* Upgrade the anonymous account in place where possible, so the
+           Firebase uid (and everything tied to it) stays the same. */
+        try { cred = await authModRef.linkWithPopup(auth.currentUser, provider); }
+        catch(le){
+          if(le && (le.code === "auth/credential-already-in-use" || le.code === "auth/email-already-in-use" || le.code === "auth/provider-already-linked")){
+            cred = await authModRef.signInWithPopup(auth, provider);
+          } else throw le;
+        }
+      } else {
+        cred = await authModRef.signInWithPopup(auth, provider);
+      }
+      if(cred && cred.user){ applyGoogleUser(cred.user, true); toast("Google দিয়ে লগইন হয়েছে ✅"); }
+    } catch(e){
+      var code = e && e.code;
+      if(code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return; /* user backed out — stay quiet */
+      if(code === "auth/operation-not-allowed"){ toast("Google লগইন এখনো চালু হয়নি — কিছুক্ষণ পরে আবার চেষ্টা করুন"); return; }
+      if(code === "auth/popup-blocked"){
+        try { await authModRef.signInWithRedirect(auth, provider); } catch(e2){ toast("লগইন করা যায়নি — আবার চেষ্টা করুন"); }
+        return;
+      }
+      toast("লগইন করা যায়নি — ইন্টারনেট চেক করে আবার চেষ্টা করুন");
+    }
+  }
+  async function googleLogout(){
+    if(auth && authModRef){
+      try { await authModRef.signOut(auth); } catch(e){}
+      /* Fall back to anonymous so online sync keeps working signed-out */
+      try { await authModRef.signInAnonymously(auth); } catch(e){}
+    }
+    gUser = null;
+    window._tfGoogle = { signedIn: false };
+    lastPubJson = "";
+    renderAll();
+    toast("Google থেকে লগআউট হয়েছে — আপনার সব তথ্য এই ডিভাইসেই আছে");
+  }
+
   /* ---------- boot ---------- */
   try {
     var appMod = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js");
     var authMod = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js");
     fs = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js");
     var app = appMod.initializeApp(FB_CFG);
-    var auth = authMod.getAuth(app);
+    auth = authMod.getAuth(app);
+    authModRef = authMod;
     db = fs.getFirestore(app);
-    await authMod.signInAnonymously(auth);
+    /* If an earlier popup was blocked and the login returned via redirect,
+       pick the Google user up here. A returning Google session is kept
+       as-is; only a session-less visit signs in anonymously. */
+    var redirectUser = null;
+    try { var rr = await authMod.getRedirectResult(auth); if(rr && isGoogleUser(rr.user)) redirectUser = rr.user; } catch(e){}
+    if(!auth.currentUser) await authMod.signInAnonymously(auth);
     if(typeof tfEnsureId === "function") tfEnsureId();
     myTf = (window.S && S.tf && S.tf.userId) || "";
     if(!myTf) return;
@@ -3915,11 +4037,19 @@
       acceptRequest: acceptRequest,
       declineRequest: declineRequest,
       cancelRequest: cancelRequest,
-      removeFriend: removeFriend
+      removeFriend: removeFriend,
+      googleLogin: googleLogin,
+      googleLogout: googleLogout,
+      googleState: function(){ return window._tfGoogle || { signedIn: false }; }
     };
     publish();
     startListeners();
     syncFriendListeners();
+    var bootUser = redirectUser || (isGoogleUser(auth.currentUser) ? auth.currentUser : null);
+    if(bootUser) applyGoogleUser(bootUser, !!redirectUser);
+    authMod.onAuthStateChanged(auth, function(u){
+      if(isGoogleUser(u) && (!gUser || gUser.uid !== u.uid)) applyGoogleUser(u, false);
+    });
   } catch(e){
     /* Firebase unavailable — the app continues in local-only mode. */
     ready = false;
