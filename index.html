@@ -1063,6 +1063,39 @@
       .auth-guest{margin-top:15px;background:none;border:none;color:var(--ink2);font:inherit;font-size:.92rem;
         text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:2.25rem;padding:4px 8px}
       .auth-guest-btn{width:100%;margin-top:16px}
+      /* === Stage A: compact Task Friend pass + named groups + cheers === */
+      .tf-hero{padding:16px 13px 12px}
+      .tf-hero h2{font-size:1.28rem}
+      .tf-hero .tf-sub{font-size:.9rem;line-height:1.45}
+      .tf-hero svg{width:180px}
+      #tab-friends .card{padding:13px;margin-top:11px}
+      .tf-mypanel{padding:10px 11px}
+      .tf-mcard{padding:9px 10px}
+      .tf-req{padding:7px 9px;margin-top:7px}
+      .tf-duel{padding:8px 10px}
+      .tf-prog{padding:9px 10px}
+      .tf-block{padding:8px 10px}
+      .tf-chtype{padding:12px}
+      .tf-subhead{margin:12px 0 2px}
+      .tf-mywork{border:2.5px solid var(--gold);border-radius:var(--r-md);padding:13px 14px;margin-top:11px;
+        background:linear-gradient(135deg,#fff7e0 0%,#e8f7ee 55%,#e3f2fd 100%);box-shadow:0 4px 16px rgba(0,0,0,.10)}
+      @media (prefers-color-scheme: dark){ .tf-mywork{background:linear-gradient(135deg,#3a2f10 0%,#12352a 55%,#16283c 100%)} }
+      .tf-mywork .mw-t{font-weight:900;font-size:1.12rem}
+      .tf-gv-member{border:1.5px solid var(--line2);border-radius:var(--r-md);padding:9px 11px;margin-top:8px;background:var(--card2)}
+      .tf-gv-mrow{display:flex;gap:10px;align-items:center;width:100%;background:none;border:none;font:inherit;text-align:left;cursor:pointer;padding:0;color:inherit}
+      .tf-gv-detail{margin-top:9px;border-top:1px dashed var(--line);padding-top:8px}
+      .tf-online-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 2px rgba(46,204,113,.25);vertical-align:1px}
+      .tf-cheer-item{border:1.5px solid var(--line2);border-radius:var(--r-md);padding:8px 11px;margin-top:7px;background:var(--card2)}
+      .tf-cheer-item.unread{border-color:var(--gold);background:linear-gradient(135deg,var(--gold-soft),var(--card2))}
+      .tf-jtype{display:flex;gap:11px;align-items:center;width:100%;text-align:left;font:inherit;cursor:pointer;
+        border:1.5px solid var(--line2);border-radius:var(--r-md);padding:11px 13px;margin-top:9px;background:var(--card2);color:inherit}
+      .tf-grp-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1.5px solid var(--line2);border-radius:var(--r-md);padding:9px 11px;margin-top:8px;background:var(--card2)}
+      .tf-addbox .tf-add-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:6px}
+      @media (max-width:560px){ .tf-addbox .tf-add-fields{grid-template-columns:1fr} }
+      .tf-addbox .tf-add-fields label.f{margin:0 0 3px}
+      .tf-addbox .tf-add-fields input{width:100%}
+      .tf-addbox .tf-add-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+      .tf-addbox .tf-add-btns .btn{flex:1;min-width:160px;font-weight:800}
     </style>
   </head>
   <body>
@@ -1387,6 +1420,7 @@
              challenges:{ salah:true, sadaqah:false, study:false, sadAmt:10, studyH:1, studyP:10 },
              period:{ mode:"unlimited", start:"", end:"", prize:"" },
              requests:[], outgoing:[], blocked:[], duels:[], cheers:[], joined:[], chInvites:[],
+             groups:[], grpV2:false, lastCheerSeenAt:0,
              goals:{}, progress:{}, comments:[], feed:[] }
       };
     }
@@ -1580,6 +1614,7 @@
       if(pb) pb.classList.toggle("active", name==="section" && typeof currentSection!=="undefined" && currentSection==="profile");
       renderAll();
       renderAd();
+      if(name === "friends" && !sameTab && S.tf){ setTimeout(function(){ S.tf.lastCheerSeenAt = Date.now(); save(); }, 400); }
       if(!sameTab) window.scrollTo({top:0, behavior:"smooth"});
     }
     function renderAll(){
@@ -2623,9 +2658,7 @@
         + '</div>';
       // Compact challenge shortcuts — joined/created summary + public browser entry
       var pCreated = [];
-      if(S.tf.challenges.salah) pCreated.push("🕌 নামাজ চ্যালেঞ্জ");
-      if(S.tf.challenges.sadaqah) pCreated.push("💗 সাদাকা চ্যালেঞ্জ");
-      if(S.tf.challenges.study) pCreated.push("📚 পড়াশোনা চ্যালেঞ্জ");
+      (S.tf.groups || []).forEach(function(g){ pCreated.push((TF_CH_LABEL[g.type] || g.type) + " · " + g.name); });
       (S.tf.duels || []).forEach(function(d){ var df = (S.tf.friends || []).filter(function(x){ return x.id === d.friendId; })[0]; pCreated.push((TF_CH_LABEL[d.type] || d.type) + (df ? " · " + tfName(df) : "")); });
       var pJoined = (S.tf.joined || []).map(function(j){ var jf = (S.tf.friends || []).filter(function(x){ return x.id === j.friendId; })[0]; return (TF_CH_LABEL[j.type] || j.type) + (jf ? " · " + tfName(jf) : (j.pubCreatorName ? " · " + j.pubCreatorName : "")); });
       html += '<div class="card" style="padding:12px 14px"><h2 style="font-size:1.03rem">🏆 আমার চ্যালেঞ্জ</h2>'
@@ -2736,7 +2769,14 @@
       var chdMembers = [tfMembers()[0]].concat((S.tf.friends || []).filter(function(f){ return selIds.indexOf(f.id) >= 0; }));
       html += '<div class="card"><h2>' + TF_CH_LABEL[ct] + '</h2>'
         + '<p class="sub">' + TF_CH_DESC[ct] + '</p>'
-        + '<div class="tf-pub-count">' + (chOn ? '✅ চালু আছে · ' + bn(chdMembers.length) + ' জন সদস্য' : '⏸ এখনো শুরু হয়নি — নিচে সেটআপ করে সেভ করলেই শুরু হবে') + '</div>'
+        + '<div class="tf-pub-count">' + (tfGroupsOfType(ct).length ? '✅ ' + bn(tfGroupsOfType(ct).length) + 'টি গ্রুপ চালু আছে' : '⏸ এখনো কোনো গ্রুপ তৈরি হয়নি — নিচে নাম দিয়ে গ্রুপ তৈরি করুন') + '</div>'
+        + '<div class="tf-subhead">👥 আমার গ্রুপসমূহ — ' + TF_CH_LABEL[ct] + '</div>'
+        + (tfGroupsOfType(ct).length ? tfGroupsOfType(ct).map(function(g){
+            var gm = tfGroupMembers(g);
+            return '<div class="tf-grp-row"><span style="font-size:1.25rem">' + TF_CH_ICON[ct] + '</span><div style="flex:1;min-width:0"><b>' + esc(g.name) + '</b><div class="meta">👥 ' + bn(gm.length) + ' জন সদস্য · 🟢 ' + bn(tfOnlineCountOf(gm)) + ' জন অনলাইনে</div></div><button class="btn small shrink" data-act="tf-open-group" data-id="' + g.id + '">খুলুন →</button></div>';
+          }).join("") : '<div class="empty">এখনো এই টাইপের কোনো গ্রুপ নেই — নিচে গ্রুপের নাম, সদস্য আর লক্ষ্য ঠিক করে "➕ নতুন গ্রুপ তৈরি করুন" চাপুন।</div>')
+        + '<div class="tf-subhead">➕ নতুন গ্রুপ</div>'
+        + '<label class="f">গ্রুপের নাম</label><input type="text" id="tfChdGrpName" maxlength="60" placeholder="যেমন: ঢাকার বন্ধুরা / গ্রামের বন্ধুরা">'
         + '<div class="tf-subhead">⚙️ সেটআপ</div>';
       if(ct === "salah"){
         html += '<div class="tf-block ch-green"><b>🎯 লক্ষ্য:</b> প্রতিদিন পাঁচ ওয়াক্ত নামাজ (ফজর, যোহর, আসর, মাগরিব, ইশা) — প্রত্যেকে নিজের নামাজ পড়ে নিচের অগ্রগতি অংশে টিক দেবে।</div>';
@@ -2775,7 +2815,7 @@
         var cres = window._chdResults || [];
         html += cres.length ? '<div style="margin-top:6px">' + cres.map(function(r){ return chdResultRow(r, ct); }).join("") + '</div>' : '<div class="empty" style="margin-top:10px">কাউকে পাওয়া যায়নি — বানান ঠিক আছে কিনা দেখে আবার খুঁজুন।</div>';
       }
-      html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn gold" data-act="tf-chd-save">💾 ' + (chOn ? 'সেভ করুন' : 'চ্যালেঞ্জ তৈরি করুন') + '</button>'
+      html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn gold" data-act="tf-grp-create">➕ নতুন গ্রুপ তৈরি করুন</button><button class="btn" data-act="tf-chd-save">💾 ' + (chOn ? 'সেভ করুন' : 'চ্যালেঞ্জ তৈরি করুন') + '</button>'
         + (chOn ? '<button class="btn ghost" data-act="tf-chd-off">⏸ চ্যালেঞ্জ বন্ধ করুন</button>' : '')
         + '<button class="btn ghost" data-act="goto-friends">← টাস্ক ফ্রেন্ডে ফিরুন</button></div>'
         + '</div>';
@@ -2796,11 +2836,20 @@
               }
               return s + '</div>';
             }).join("")
-          + tfPubReqsHtml(["grp-" + S.tf.userId + "-" + ct])
+          + tfPubReqsHtml(tfGroupsOfType(ct).map(function(g){ return tfGroupDocId(g); }))
           + tfCheerHtml("team")
           + '</div>';
       }
 
+      }
+      if(name==="joinedtype"){
+      html += tfJoinedTypeHtml();
+      }
+      if(name==="groupview"){
+      html += tfGroupViewHtml();
+      }
+      if(name==="groupmembers"){
+      html += tfGroupMembersHtml();
       }
       if(name==="settings"){
       // Settings — app settings only; profile fields live on the Profile page
@@ -2832,7 +2881,11 @@
         // Settings page: NO ad strips at all — just the back button and the cards
         html = '<div style="margin-top:14px"><button class="btn ghost small" data-act="back-home">← হোমে ফিরুন</button></div>'
           + sectionHtml(currentSection);
-      } else if(currentSection === "friendslist" || currentSection === "chdetail"){
+      } else if(currentSection === "groupmembers"){
+        // Members detail: back returns to the open group view
+        html = '<div style="margin-top:14px"><button class="btn ghost small" data-act="tf-back-group">← গ্রুপে ফিরুন</button></div>'
+          + sectionHtml(currentSection);
+      } else if(currentSection === "friendslist" || currentSection === "chdetail" || currentSection === "groupview" || currentSection === "joinedtype"){
         // Task-Friend sub-views: back goes to the Task Friend tab, not Home
         html = '<div style="margin-top:14px"><button class="btn ghost small" data-act="goto-friends">← টাস্ক ফ্রেন্ডে ফিরুন</button></div>'
           + sectionHtml(currentSection);
@@ -2890,10 +2943,12 @@
     var tfFriendsOpen = false, tfMenuFor = "";
     var TF_FREQ_LABEL = { daily:"প্রতিদিন", alt1:"একদিন পরপর", alt2:"দুইদিন পরপর", weekly:"এক সপ্তাহ (৭ দিন)", monthly:"এক মাস (৩০ দিন)", custom:"নিজে লিখুন" };
     function tfEnsureId(){
-      if(S.tf.userId) return;
-      var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", s = "";
-      for(var i=0;i<6;i++) s += chars[Math.floor(Math.random()*chars.length)];
-      S.tf.userId = "TF-" + s; save();
+      if(!S.tf.userId){
+        var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", s = "";
+        for(var i=0;i<6;i++) s += chars[Math.floor(Math.random()*chars.length)];
+        S.tf.userId = "TF-" + s; save();
+      }
+      tfMigrateGroups();
     }
     /* Display name — the nickname the owner chose wins over the real name */
     function tfName(m){ return (m && (m.nickname || m.name)) || "বন্ধু"; }
@@ -3091,11 +3146,11 @@
        duel). Recipient must be picked first (photo + nickname chips), then a
        message, then the send button. Sent cheers are stored per-scope and
        shown only inside that same challenge — never in the group feed. */
-    function tfCheerHtml(scope){
-      var members = tfMembers();
+    function tfCheerHtml(scope, memberList, hideReceived){
+      var members = memberList || tfMembers();
       var sel = tfCheerSel[scope] || {};
       var sent = (S.tf.cheers || []).filter(function(c){ return c.scope === scope; }).slice(-5).reverse();
-      return '<div class="tf-cheer"><div class="tch-head">💛 উৎসাহ পাঠান</div>'
+      return '<div class="tf-cheer">' + (hideReceived ? "" : tfReceivedForScopeHtml([scope])) + '<div class="tch-head">💛 উৎসাহ পাঠান</div>'
         + '<div class="tch-step">১ · কাকে পাঠাবেন বেছে নিন — একজনই:</div>'
         + '<div class="tch-people">'
         + members.map(function(m){
@@ -3126,8 +3181,8 @@
     /* My currently RUNNING challenges — active group challenges + active
        1-to-1 duels (icon list shared by the hero, scoreboard and Home card) */
     function tfRunningList(){
-      var ch = S.tf.challenges, out = [];
-      ["salah","sadaqah","study"].forEach(function(t){ if(ch[t]) out.push({ ic: TF_CH_ICON[t], label: TF_CH_LABEL[t].replace(/^\S+\s/, "") }); });
+      var out = [];
+      tfGroups().forEach(function(g){ out.push({ ic: TF_CH_ICON[g.type] || "🎯", label: g.name }); });
       (S.tf.duels || []).filter(function(d){ return d.status === "active"; }).forEach(function(d){
         var df = (S.tf.friends || []).filter(function(x){ return x.id === d.friendId; })[0];
         out.push({ ic: TF_CH_ICON[d.type] || "🎯", label: (TF_CH_LABEL[d.type] || d.type).replace(/^\S+\s/, "") + (df ? " · " + tfName(df) : "") });
@@ -3171,6 +3226,279 @@
     function tfChMemberCount(type){
       return 1 + tfChMembers(type).length;
     }
+    /* ---------- Named challenge groups (Stage A) ----------
+       S.tf.groups: [{id, type, name, memberIds:[local friend ids], target, createdAt}]
+       A user may run several named groups of the same type; each group is
+       published to Firestore `challenges` as grp-<myTfId>-<groupId>. */
+    function tfGroups(){ return S.tf.groups || []; }
+    function tfGroupsOfType(type){ return tfGroups().filter(function(g){ return g.type === type; }); }
+    function tfGroupById(id){ return tfGroups().filter(function(g){ return g.id === id; })[0] || null; }
+    function tfGroupDocId(g){ return "grp-" + S.tf.userId + "-" + (typeof g === "string" ? g : g.id); }
+    function tfGroupTargetFor(type){
+      var g = tfGoal(tfMembers()[0]);
+      if(type === "sadaqah") return { sadAmt: g.sadAmt, sadFreq: g.sadFreq, sadCustom: g.sadCustom, sadStart: g.sadStart || todayStr() };
+      if(type === "study") return { studyH: g.studyH, studyP: g.studyP };
+      return {};
+    }
+    /* One-time migration: every legacy per-type group challenge (a type
+       toggle with its saved member selection + my targets) becomes a named
+       group, so a running challenge is never lost. */
+    function tfMigrateGroups(){
+      if(!S.tf || S.tf.grpV2) return;
+      if(!Array.isArray(S.tf.groups)) S.tf.groups = [];
+      ["salah","sadaqah","study"].forEach(function(t){
+        if(S.tf.challenges && S.tf.challenges[t]){
+          S.tf.groups.push({ id: uid(), type: t, name: TF_CH_LABEL[t], memberIds: tfChMembers(t), target: tfGroupTargetFor(t), createdAt: Date.now() });
+        }
+      });
+      S.tf.grpV2 = true;
+      save();
+    }
+    function tfGroupMembers(g){
+      var ids = g.memberIds || [];
+      return [tfMembers()[0]].concat((S.tf.friends || []).filter(function(f){ return ids.indexOf(f.id) >= 0; }));
+    }
+    /* Presence — lastSeen is published by the Firebase module in each
+       user's doc; "online" = seen within the last 5 minutes. */
+    function tfPresenceMap(){ return (window.TFB && TFB.presence) ? (TFB.presence() || {}) : {}; }
+    function tfIsOnline(tfId){
+      if(!tfId) return false;
+      if(tfId === S.tf.userId) return true;
+      var ls = tfPresenceMap()[tfId] || 0;
+      return ls > 0 && (Date.now() - ls) < 5 * 60 * 1000;
+    }
+    function tfOnlineCountOf(members){
+      return (members || []).filter(function(m){ return tfIsOnline(m.userId); }).length;
+    }
+    /* Today's completion fraction for ONE challenge type (0–1) */
+    function tfTypeFrac(m, type, ds){
+      var p = tfProgRO(m.id, ds);
+      if(type === "salah") return FIVE.filter(function(k){ return p.salah && p.salah[k]; }).length / 5;
+      if(type === "sadaqah") return tfSadDue(m, ds) ? (p.sadaqah ? 1 : 0) : 1;
+      if(p.studyDone) return 1;
+      var g = tfGoal(m), f = [];
+      if(g.studyH > 0) f.push(Math.min(1, (+p.studyH || 0) / g.studyH));
+      if(g.studyP > 0) f.push(Math.min(1, (+p.studyP || 0) / g.studyP));
+      return f.length ? f.reduce(function(a, b){ return a + b; }, 0) / f.length : ((+p.studyH || 0) > 0 || (+p.studyP || 0) > 0 ? 1 : 0);
+    }
+    /* "Behind" = under half of today's work for this type done, and the
+       day is already past noon — a reminder makes sense. */
+    function tfBehind(m, type, ds){
+      if(m.self) return false;
+      return new Date().getHours() >= 12 && tfTypeFrac(m, type, ds) < 0.5;
+    }
+    function tfRelTime(ts){
+      if(!ts) return "";
+      var d = Date.now() - ts;
+      if(d < 60 * 1000) return "এইমাত্র";
+      if(d < 3600 * 1000) return bn(Math.floor(d / 60000)) + " মিনিট আগে";
+      if(d < 86400 * 1000) return bn(Math.floor(d / 3600000)) + " ঘণ্টা আগে";
+      return bn(Math.floor(d / 86400000)) + " দিন আগে";
+    }
+    /* Received cheers (Firestore `cheers`, via the module) */
+    function tfReceivedCheers(){
+      return (window.TFB && TFB.cheersData) ? (TFB.cheersData().received || []) : [];
+    }
+    function tfCheerRow(c, unread){
+      return '<div class="tf-cheer-item' + (unread ? " unread" : "") + '">💌 <b>' + esc(c.fromName || "বন্ধু") + '</b>'
+        + (c.scopeName ? ' <span class="meta">· ' + esc(c.scopeName) + '</span>' : '')
+        + '<div style="margin-top:2px">' + esc(c.text) + '</div>'
+        + '<div class="meta">' + tfRelTime(c.createdAt) + (unread ? ' · <b>নতুন</b>' : '') + '</div></div>';
+    }
+    function tfReceivedFeedHtml(){
+      var rec = tfReceivedCheers();
+      if(!rec.length) return "";
+      var seenAt = S.tf.lastCheerSeenAt || 0, un = rec.filter(function(c){ return c.createdAt > seenAt; }).length;
+      return '<div class="card"><h2>💌 পাওয়া উৎসাহ' + (un ? '<span class="tf-sec-count">' + bn(un) + 'টি নতুন</span>' : '') + '</h2>'
+        + '<p class="sub">বন্ধুরা আপনাকে যেসব উৎসাহ-বার্তা পাঠিয়েছে — এখানেই সবার উপরে দেখা যাবে।</p>'
+        + rec.slice(0, 8).map(function(c){ return tfCheerRow(c, c.createdAt > seenAt); }).join("") + '</div>';
+    }
+    function tfReceivedForScopeHtml(scopeIds){
+      var rec = tfReceivedCheers().filter(function(c){ return scopeIds.indexOf(c.scope) >= 0; });
+      if(!rec.length) return "";
+      var seenAt = S.tf.lastCheerSeenAt || 0;
+      return '<div class="tf-subhead">💌 পাওয়া উৎসাহ</div>' + rec.slice(0, 6).map(function(c){ return tfCheerRow(c, c.createdAt > seenAt); }).join("");
+    }
+    /* Resolve a cheer scope (group doc id / duel id / joined id / "team")
+       to a display name + challenge type, for the Firestore write. */
+    function tfScopeInfo(scope){
+      if(scope === "team") return { name: "দলীয় চ্যালেঞ্জ", type: tfChDetailType };
+      var og = tfGroups().filter(function(g){ return tfGroupDocId(g) === scope; })[0];
+      if(og) return { name: og.name, type: og.type };
+      var pd = tfPubData();
+      if(pd){ var doc = (pd.list || []).filter(function(c){ return c.id === scope; })[0]; if(doc) return { name: doc.title || "", type: doc.type || "" }; }
+      var du = (S.tf.duels || []).filter(function(d){ return d.id === scope; })[0];
+      if(du){ var df = (S.tf.friends || []).filter(function(x){ return x.id === du.friendId; })[0]; return { name: (TF_CH_LABEL[du.type] || du.type) + (df ? " · " + tfName(df) : ""), type: du.type }; }
+      var jo = (S.tf.joined || []).filter(function(j){ return j.id === scope || j.pubId === scope; })[0];
+      if(jo) return { name: TF_CH_LABEL[jo.type] || jo.type, type: jo.type };
+      return { name: "", type: "" };
+    }
+    /* Group-view context: which group is open, and its resolved shape */
+    var tfGroupSel = null;         /* {kind:"own"|"joined", id} */
+    var tfJoinedType = "salah";    /* which type the joinedtype view lists */
+    var tfGroupExpanded = "";      /* member local id expanded in group view */
+    function tfResolveGroupCtx(){
+      if(!tfGroupSel) return null;
+      if(tfGroupSel.kind === "own"){
+        var g = tfGroupById(tfGroupSel.id); if(!g) return null;
+        return { kind: "own", group: g, type: g.type, name: g.name, docId: tfGroupDocId(g),
+          creatorName: S.settings.name || "আপনি", creatorTfId: S.tf.userId, members: tfGroupMembers(g) };
+      }
+      var j = (S.tf.joined || []).filter(function(x){ return x.id === tfGroupSel.id; })[0]; if(!j) return null;
+      var pd = tfPubData(), doc = null;
+      if(j.pubId && pd) doc = (pd.list || []).filter(function(c){ return c.id === j.pubId; })[0];
+      var members = [tfMembers()[0]], seenM = { me: 1 };
+      if(doc){
+        (doc.memberTfIds || []).forEach(function(t){
+          if(t === S.tf.userId) return;
+          var f = (S.tf.friends || []).filter(function(x){ return x.userId === t; })[0];
+          if(f && !seenM[f.id]){ seenM[f.id] = 1; members.push(f); }
+        });
+      } else {
+        var jf = tfMembers().filter(function(x){ return x.id === j.friendId; })[0];
+        if(jf) members.push(jf);
+      }
+      return { kind: "joined", joined: j, type: j.type,
+        name: doc ? (doc.title || (TF_CH_LABEL[j.type] || j.type)) : ((TF_CH_LABEL[j.type] || j.type) + (members[1] ? " · " + tfName(members[1]) : "")),
+        docId: j.pubId || j.id, creatorName: doc ? (doc.creatorName || "") : (members[1] ? tfName(members[1]) : ""),
+        creatorTfId: doc ? (doc.creatorTfId || "") : (members[1] ? (members[1].userId || "") : ""), members: members };
+    }
+    /* One member's per-type detail lines (group view expansion) */
+    function tfMemberDetailHtml(m, type, ds){
+      var p = tfProgRO(m.id, ds), out = "";
+      if(type === "salah"){
+        out = '<div class="tf-ticks">' + FIVE.map(function(k){
+          return '<span class="tf-tick' + (p.salah && p.salah[k] ? " done" : "") + '" style="cursor:default">' + PRAYER_NAME[k] + (p.salah && p.salah[k] ? " ✓" : " ✗") + '</span>';
+        }).join("") + '</div>';
+      } else if(type === "sadaqah"){
+        out = '<div class="meta" style="margin-top:6px">' + (tfSadDue(m, ds) ? (p.sadaqah ? "✓ আজকের নির্ধারিত দিন — দিয়েছে" : "আজকের নির্ধারিত দিন — এখনো দেয়নি") : "আজ সাদাকার নির্ধারিত দিন নয়") + ' · ' + tfFreqLabel(tfGoal(m)) + '</div>';
+      } else {
+        var g = tfGoal(m);
+        out = '<div class="meta" style="margin-top:6px">আজ পড়েছে: <b>' + bn(Math.round((+p.studyH || 0) * 60)) + ' মিনিট</b> · লক্ষ্য: ' + bn(g.studyH) + ' ঘণ্টা / ' + bn(g.studyP) + ' পৃষ্ঠা' + (p.studyDone ? ' · ✓ সম্পন্ন' : '') + '</div>';
+      }
+      return out;
+    }
+    /* 🤝 জয়েন করা — one type's joined groups list */
+    function tfJoinedTypeHtml(){
+      var t = tfJoinedType, ds = todayStr();
+      var list = (S.tf.joined || []).filter(function(j){ return j.type === t; });
+      var html = '<div class="card"><h2>' + (TF_CH_LABEL[t] || t) + ' — জয়েন করা গ্রুপ</h2>'
+        + '<p class="sub">এই টাইপে আপনি <b>' + bn(list.length) + 'টি</b> গ্রুপে জয়েন করেছেন — যেকোনোটিতে চাপ দিলেই সেই গ্রুপের সবকিছু দেখা যাবে।</p>';
+      if(!list.length) html += '<div class="empty">এই টাইপের কোনো গ্রুপে এখনো জয়েন করেননি।</div>';
+      var pd = tfPubData();
+      list.forEach(function(j){
+        var doc = (j.pubId && pd) ? (pd.list || []).filter(function(c){ return c.id === j.pubId; })[0] : null;
+        var jf = tfMembers().filter(function(x){ return x.id === j.friendId; })[0];
+        var name = doc ? (doc.title || (TF_CH_LABEL[t] || t)) : ((TF_CH_LABEL[t] || t) + (jf ? " · " + tfName(jf) : ""));
+        var cnt = doc ? (doc.memberCount || (doc.memberTfIds || []).length || 2) : 2;
+        var onl = 1;
+        if(doc){ (doc.memberTfIds || []).forEach(function(x){ if(x !== S.tf.userId && tfIsOnline(x)) onl++; }); }
+        else if(jf && tfIsOnline(jf.userId)) onl++;
+        html += '<button class="tf-jtype" data-act="tf-open-joined" data-id="' + j.id + '">'
+          + '<span style="font-size:1.5rem">' + TF_CH_ICON[t] + '</span>'
+          + '<span style="flex:1;min-width:0"><b>' + esc(name) + '</b><div class="meta">তৈরি করেছেন: ' + esc(doc ? (doc.creatorName || "") : (jf ? tfName(jf) : "")) + ' · 👥 ' + bn(cnt) + ' জন সদস্য · 🟢 ' + bn(onl) + ' জন অনলাইনে</div></span>'
+          + '<span>→</span></button>';
+      });
+      return html + '</div>';
+    }
+    /* Group view — one named group (own or joined): my work first,
+       received cheers, members with expandable detail + encourage. */
+    function tfGroupViewHtml(){
+      var ctx = tfResolveGroupCtx(), ds = todayStr();
+      if(!ctx) return '<div class="card"><div class="empty">গ্রুপটি পাওয়া যাচ্ছে না — হয়তো মুছে ফেলা হয়েছে।</div></div>';
+      var me = tfMembers()[0], type = ctx.type, meG = tfGoal(me);
+      var myTargetTxt = type === "salah" ? "প্রতিদিন পাঁচ ওয়াক্ত নামাজ" : type === "sadaqah" ? ("৳" + fmtMoney(meG.sadAmt) + " · " + tfFreqLabel(meG)) : (bn(meG.studyH) + " ঘণ্টা · " + bn(meG.studyP) + " পৃষ্ঠা / দিন");
+      var html = '<div class="card"><h2>' + (TF_CH_ICON[type] || "") + ' ' + esc(ctx.name) + '</h2>'
+        + '<p class="sub">' + (TF_CH_LABEL[type] || type) + ' · তৈরি করেছেন: <b>' + esc(ctx.creatorName || "") + '</b></p>'
+        + '<div class="tf-pub-count">👥 ' + bn(ctx.members.length) + ' জন সদস্য · 🟢 ' + bn(tfOnlineCountOf(ctx.members)) + ' জন অনলাইনে</div>'
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn small" data-act="open-section" data-sec="groupmembers">👥 সদস্যদের বিস্তারিত</button>'
+        + (ctx.kind === "joined" ? '<button class="btn ghost small" data-act="tf-joined-del" data-id="' + ctx.joined.id + '">🚪 চ্যালেঞ্জ ছাড়ুন</button>' : '')
+        + '</div>'
+        + (ctx.kind === "own" ? tfPubReqsHtml([ctx.docId]) : '')
+        + '</div>';
+      /* ⭐ My today's work — highlighted, the first thing in the group */
+      var mp = tfProg("me", ds);
+      html += '<div class="tf-mywork"><div class="mw-t">⭐ আমার আজকের কাজ</div>'
+        + '<div class="meta" style="margin:2px 0 8px">আমার লক্ষ্য: <b>' + myTargetTxt + '</b> · আজ সম্পন্ন: <b>' + bn(Math.round(tfTypeFrac(me, type, ds) * 100)) + '%</b></div>'
+        + '<div class="tf-sum">' + tfBoxFor(me, ds, type) + '</div>';
+      if(type === "salah"){
+        html += '<div class="tf-ticks">' + FIVE.map(function(k){ return '<button class="tf-tick' + (mp.salah[k] ? " done" : "") + '" data-act="tf-salah" data-mid="me" data-k="' + k + '">' + PRAYER_NAME[k] + (mp.salah[k] ? " ✓ পড়েছি" : "") + '</button>'; }).join("") + '</div>';
+      } else if(type === "sadaqah"){
+        html += tfSadStrip(me, ds);
+      } else {
+        html += '<div class="row" style="margin-top:8px;align-items:center"><input type="number" id="tfGvSh" placeholder="আজ কত ঘণ্টা পড়লেন" step="any" min="0" value="' + esc(mp.studyH) + '"><input type="number" id="tfGvSp" placeholder="আজ কত পৃষ্ঠা পড়লেন" step="any" min="0" value="' + esc(mp.studyP) + '"><button class="btn ' + (mp.studyDone ? "ghost" : "") + ' small shrink" data-act="tf-gv-study-done">' + (mp.studyDone ? "✓ আজকের পড়া সম্পন্ন" : "📖 পড়েছি") + '</button></div>';
+      }
+      html += '</div>';
+      /* 💌 cheers received in this group, right under my panel */
+      var scopeIds = [ctx.docId]; if(ctx.kind === "joined") scopeIds.push(ctx.joined.id);
+      var recHtml = tfReceivedForScopeHtml(scopeIds);
+      if(recHtml) html += '<div class="card">' + recHtml + '</div>';
+      /* Members — tap to expand: per-item progress + encourage */
+      html += '<div class="card"><h2>👥 সদস্যরা</h2><p class="sub">যেকোনো সদস্যের নামে চাপ দিলে তার আজকের বিস্তারিত অগ্রগতি আর উৎসাহ দেওয়ার অপশন খুলবে।</p>'
+        + ctx.members.map(function(m){
+            var open = tfGroupExpanded === m.id;
+            var s = '<div class="tf-gv-member"><button class="tf-gv-mrow" data-act="tf-gv-expand" data-mid="' + m.id + '">'
+              + tfAvatar(m)
+              + '<span style="flex:1;min-width:0"><b>' + esc(tfName(m)) + '</b>' + (m.self ? ' <span class="chip">আপনি</span>' : '') + (tfIsOnline(m.userId) ? ' <span class="tf-online-dot" title="অনলাইন"></span>' : '')
+              + '<span class="meta" style="display:block">' + esc(m.userId || "") + (m.username ? ' · 👤 ' + esc(m.username) : '') + ' · আজ ' + bn(Math.round(tfTypeFrac(m, type, ds) * 100)) + '% সম্পন্ন</span></span>'
+              + '<span>' + (open ? "▾" : "▸") + '</span></button>';
+            if(open){
+              s += '<div class="tf-gv-detail"><div class="tf-sum">' + tfBoxFor(m, ds, type) + '</div>' + tfMemberDetailHtml(m, type, ds);
+              if(!m.self){
+                s += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><button class="btn small gold" data-act="tf-gv-cheer" data-mid="' + m.id + '">💌 উৎসাহ দিন</button>'
+                  + (tfBehind(m, type, ds) ? '<button class="btn small" data-act="tf-gv-remind" data-mid="' + m.id + '">⏰ রিমাইন্ডার দিন</button>' : '') + '</div>';
+              }
+              s += '</div>';
+            }
+            return s + '</div>';
+          }).join("")
+        + '</div>';
+      /* Encouragement box for this group (my sent cheers listed inside) */
+      html += '<div class="card" id="tfCheerAnchor"><h2>💌 উৎসাহ</h2>' + tfCheerHtml(ctx.docId, ctx.members, true) + '</div>';
+      /* Own group settings: target, members, deadline/prize, close */
+      if(ctx.kind === "own"){
+        var g = ctx.group, per3 = tfPeriod();
+        html += '<div class="card"><h2>⚙️ গ্রুপ সেটিংস</h2>';
+        if(type === "sadaqah"){
+          html += '<div class="tf-block ch-rose"><b>🎯 আপনার সাদাকার লক্ষ্য</b>'
+            + '<div class="tf-goalrow"><span class="gl">কত টাকা দেবেন (৳):</span><input type="number" id="tfGvSadAmt" min="0" step="any" value="' + meG.sadAmt + '"></div>'
+            + '<div class="tf-goalrow"><span class="gl">কতদিন পরপর:</span><select id="tfGvSadFreq">'
+            + Object.keys(TF_FREQ_LABEL).map(function(k){ return '<option value="' + k + '"' + (meG.sadFreq === k ? " selected" : "") + '>' + TF_FREQ_LABEL[k] + '</option>'; }).join("")
+            + '</select><input type="number" id="tfGvSadCustom" min="1" step="1" value="' + (meG.sadCustom || "") + '" placeholder="নিজে লিখুন (দিন)" style="flex:0 1 140px;min-width:110px"></div></div>';
+        } else if(type === "study"){
+          html += '<div class="tf-block ch-blue"><b>🎯 আপনার পড়াশোনার দৈনিক লক্ষ্য</b>'
+            + '<div class="tf-goalrow"><span class="gl">লক্ষ্য:</span><input type="number" id="tfGvStudyH" min="0" step="any" value="' + meG.studyH + '" placeholder="ঘণ্টা"><input type="number" id="tfGvStudyP" min="0" step="any" value="' + meG.studyP + '" placeholder="পৃষ্ঠা"><span class="gl">/ দিন</span></div></div>';
+        } else {
+          html += '<div class="tf-block ch-green"><b>🎯 লক্ষ্য:</b> প্রতিদিন পাঁচ ওয়াক্ত নামাজ।</div>';
+        }
+        html += '<div class="tf-subhead">👥 সদস্য নির্বাচন</div>'
+          + ((S.tf.friends || []).length ? (S.tf.friends || []).map(function(f){
+              return '<label class="tf-chd-member"><input type="checkbox" class="tf-gv-mem" data-fid="' + f.id + '"' + ((g.memberIds || []).indexOf(f.id) >= 0 ? " checked" : "") + '>' + tfAvatar(f)
+                + '<span class="cm-name">' + esc(tfName(f)) + '<span class="meta" style="display:block;font-weight:500">' + esc(f.userId || "") + (f.username ? ' · 👤 ' + esc(f.username) : '') + '</span></span></label>';
+            }).join("") : '<div class="empty">এখনো কোনো বন্ধু নেই।</div>')
+          + '<div class="tf-period" style="border-top:none;margin-top:10px"><h3 style="margin:0 0 3px;font-size:1.02rem">⏳ সময়সীমা ও 🏆 পুরস্কার <span class="meta">(ঐচ্ছিক — সব চ্যালেঞ্জে একসাথে প্রযোজ্য)</span></h3>'
+          + '<div class="row"><div><label class="f">সময়সীমা</label><select id="tfGvPerMode"><option value="unlimited"' + (per3.mode !== "date" ? " selected" : "") + '>সীমাহীন</option><option value="date"' + (per3.mode === "date" ? " selected" : "") + '>নির্দিষ্ট তারিখ পর্যন্ত</option></select></div>'
+          + '<div><label class="f">শেষ তারিখ</label><input type="date" id="tfGvPerEnd" value="' + esc(per3.end) + '"></div></div>'
+          + '<label class="f">পুরস্কার</label><input type="text" id="tfGvPerPrize" maxlength="120" value="' + esc(per3.prize) + '"></div>'
+          + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn gold" data-act="tf-grp-save">💾 সেভ করুন</button>'
+          + '<button class="btn ghost" data-act="tf-grp-close">⏸ গ্রুপ বন্ধ করুন</button></div></div>';
+      }
+      return html;
+    }
+    /* 👥 সদস্যদের বিস্তারিত — full member list for the open group */
+    function tfGroupMembersHtml(){
+      var ctx = tfResolveGroupCtx(), ds = todayStr();
+      if(!ctx) return '<div class="card"><div class="empty">গ্রুপটি পাওয়া যাচ্ছে না।</div></div>';
+      return '<div class="card"><h2>👥 সদস্যদের বিস্তারিত — ' + esc(ctx.name) + '</h2>'
+        + '<p class="sub">👥 ' + bn(ctx.members.length) + ' জন সদস্য · 🟢 ' + bn(tfOnlineCountOf(ctx.members)) + ' জন অনলাইনে</p>'
+        + ctx.members.map(function(m){
+            return '<div class="tf-gv-member"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' + tfAvatar(m)
+              + '<div style="flex:1;min-width:0"><b>' + esc(tfName(m)) + '</b>' + (m.self ? ' <span class="chip">আপনি</span>' : '') + (tfIsOnline(m.userId) ? ' <span class="tf-online-dot"></span> <span class="meta">অনলাইন</span>' : '')
+              + '<div class="meta">' + esc(m.userId || "") + (m.username ? ' · 👤 ' + esc(m.username) : '') + '</div></div></div>'
+              + '<div class="tf-sum" style="margin-top:7px">' + tfBoxFor(m, ds, ctx.type) + '</div>'
+              + tfMemberDetailHtml(m, ctx.type, ds) + '</div>';
+          }).join("") + '</div>';
+    }
     function renderFriends(){
       tfEnsureId();
       var ds = todayStr(), ch = S.tf.challenges, members = tfMembers();
@@ -3206,6 +3534,8 @@
               + '<button class="btn ghost small shrink" data-act="tf-pub-decline" data-id="' + r.id + '">✕ Decline</button></div>';
           }).join("") : "")
         + '</div>';
+      // Received cheers — right at the top, so a cheer is never missed
+      html += tfReceivedFeedHtml();
       // Hero banner — two panda friends, my profile + ID + contact toggle inside
       html += '<div class="tf-hero">'
         + '<div class="tf-hero-searchwrap"><button class="tf-hero-search" data-act="open-section" data-sec="psearch" aria-label="বন্ধু খুঁজুন" title="বন্ধু খুঁজুন — নাম বা ইউজারনেম দিয়ে">🔍</button><div class="tf-hero-searchcap">বন্ধু খুঁজুন</div></div>'
@@ -3244,7 +3574,7 @@
       var per = tfPeriod(), winner = tfWinner(members), perBanner = "";
       // Two challenge worlds — counts + names for the summary tiles below
       var createdNames = [], createdCount = 0;
-      if(ch.salah || ch.sadaqah || ch.study){ createdCount++; createdNames.push("👥 দলীয় চ্যালেঞ্জ"); }
+      tfGroups().forEach(function(g){ createdCount++; createdNames.push((TF_CH_ICON[g.type] || "👥") + " " + g.name); });
       (S.tf.duels || []).forEach(function(d){
         var dfx = members.filter(function(x){ return x.id === d.friendId; })[0];
         createdCount++; createdNames.push((TF_CH_LABEL[d.type] || d.type) + (dfx ? " · " + tfName(dfx) : ""));
@@ -3281,10 +3611,14 @@
           + '</div></div>'
         + '<div class="tf-addbox" id="tfAddBox"><div class="tf-add-head">'+pandaWaveSvg()
           + '<div><h3>➕ নতুন বন্ধু যোগ করুন</h3>'
-          + '<p>বন্ধুর নাম ও তার <b>সঠিক</b> TF-কোড (যেমন TF-XXXXXX) অথবা ইউজারনেম (অক্ষর + সংখ্যা) বসান — আইডি ভুল হলে অনুরোধ পৌঁছাবে না। চাইলে পছন্দের <b>ডাকনাম</b>ও দিন — দলে সেই নামেই দেখা যাবে। বন্ধুর সংখ্যার কোনো সীমা নেই — যতজন খুশি যোগ করুন (এখন আপনিসহ '+bn(members.length)+' জন)। তবে একটি চ্যালেঞ্জে সর্বোচ্চ '+bn(TF_CH_MAX)+' জন থাকতে পারবে।</p></div></div>'
-          + '<div class="tf-add-row"><input type="text" id="tfName" placeholder="বন্ধুর আসল নাম"><input type="text" id="tfUid" placeholder="TF-কোড বা ইউজারনেম (সঠিকটা)"><input type="text" id="tfNick" placeholder="ডাকনাম (ঐচ্ছিক)"><button class="btn shrink" data-act="tf-add">📨 অনুরোধ পাঠান</button></div>'
+          + '<p>বন্ধুর নাম ও তার <b>সঠিক</b> TF-কোড (যেমন TF-XXXXXX) অথবা ইউজারনেম (অক্ষর + সংখ্যা) বসান — আইডি ভুল হলে অনুরোধ পৌঁছাবে না। বন্ধুর সংখ্যার কোনো সীমা নেই (এখন আপনিসহ '+bn(members.length)+' জন); একটি চ্যালেঞ্জে সর্বোচ্চ '+bn(TF_CH_MAX)+' জন থাকতে পারবে।</p></div></div>'
+          + '<div class="tf-add-fields">'
+          + '<div><label class="f" for="tfName">বন্ধুর নাম</label><input type="text" id="tfName" placeholder="বন্ধুর আসল নাম"></div>'
+          + '<div><label class="f" for="tfUid">TF-কোড বা ইউজারনেম</label><input type="text" id="tfUid" placeholder="TF-XXXXXX বা ইউজারনেম"></div>'
+          + '<div><label class="f" for="tfNick">ডাকনাম (ঐচ্ছিক)</label><input type="text" id="tfNick" placeholder="দলে যে নামে দেখা যাবে"></div>'
+          + '</div>'
+          + '<div class="tf-add-btns"><button class="btn gold" data-act="tf-add">📨 অনুরোধ পাঠান</button><button class="btn" data-act="open-section" data-sec="psearch">🔍 নাম/ইউজারনেম দিয়ে খুঁজুন</button></div>'
           + '<p class="tf-add-note">📨 অনুরোধ পাঠালে তা নিচে "পাঠানো অনুরোধ" তালিকায় থাকবে — বন্ধু Accept করলেই দলে যোগ হবে।</p>'
-          + '<div style="margin-top:8px"><button class="btn ghost small" data-act="open-section" data-sec="psearch">🔍 নাম/ইউজারনেম দিয়ে খুঁজুন</button></div>'
           + ((S.tf.outgoing || []).length ? '<div style="margin-top:9px"><b style="font-size:.92rem">📤 পাঠানো অনুরোধ — অপেক্ষমাণ</b>'
               + (S.tf.outgoing || []).map(function(o){
                   return '<div class="tf-req"><span class="tf-av" style="background:' + tfColor({ id: o.id, userId: o.userId }) + '">' + esc((o.name || "?").trim().charAt(0) || "?") + '</span>'
@@ -3321,13 +3655,14 @@
       html += '<div class="card" id="tfCreatedSec"><h2>🏆 আমার তৈরি চ্যালেঞ্জ<span class="tf-sec-count">'+bn(createdCount)+'টি</span></h2><p class="sub">আপনি নিজে যেসব চ্যালেঞ্জ তৈরি করেছেন — দলীয় চ্যালেঞ্জ আর নির্দিষ্ট বন্ধুকে দেওয়া আলাদা চ্যালেঞ্জ — সব এক জায়গায়, এখানেই থাকে। যেকোনো কার্ডে চাপ দিলেই সেই চ্যালেঞ্জের সব সেটআপ, সদস্য বাছাই আর অগ্রগতি ভেতরে পাবেন।</p>'
         + '<div class="tf-chtypes">'
         + ["salah","sadaqah","study"].map(function(t){
-            var on = !!ch[t], cls = t === "salah" ? "ch-green" : (t === "sadaqah" ? "ch-rose" : "ch-blue");
+            var tgs = tfGroupsOfType(t), on = tgs.length > 0, cls = t === "salah" ? "ch-green" : (t === "sadaqah" ? "ch-rose" : "ch-blue");
+            var tMem = tgs.reduce(function(a, g){ return a + tfGroupMembers(g).length; }, 0);
             return '<button class="tf-chtype ' + cls + (on ? " on" : "") + '" data-act="tf-ch-open" data-t="' + t + '">'
               + '<span class="ct-ic">' + TF_CH_ICON[t] + '</span>'
               + '<span class="ct-t" style="display:block">' + TF_CH_LABEL[t].replace(/^\S+\s/, "") + '</span>'
               + '<span class="ct-d" style="display:block">' + TF_CH_DESC[t] + '</span>'
-              + '<span class="ct-state" style="display:block">' + (on ? '✅ চালু আছে · ' + bn(tfChMemberCount(t)) + ' জন সদস্য' : '⏸ এখনো শুরু হয়নি') + '</span>'
-              + '<span class="ct-btn">' + (on ? 'বিস্তারিত দেখুন →' : 'এখনই শুরু করুন →') + '</span></button>';
+              + '<span class="ct-state" style="display:block">' + (on ? '✅ ' + bn(tgs.length) + 'টি গ্রুপ চালু আছে · মোট ' + bn(tMem) + ' জন সদস্য' : '⏸ এখনো কোনো গ্রুপ তৈরি হয়নি') + '</span>'
+              + '<span class="ct-btn">' + (on ? 'গ্রুপসমূহ ও সেটআপ →' : 'এখনই শুরু করুন →') + '</span></button>';
           }).join("")
         + '</div>'
         + '<div class="hadith-box"><p class="ar" dir="rtl">إِنَّ الصِّدْقَ يَهْدِي إِلَى الْبِرِّ، وَإِنَّ الْبِرَّ يَهْدِي إِلَى الْجَنَّةِ، وَإِنَّ الْكَذِبَ يَهْدِي إِلَى الْفُجُورِ، وَإِنَّ الْفُجُورَ يَهْدِي إِلَى النَّارِ</p>'
@@ -3382,25 +3717,16 @@
       if(!joinedArr.length){
         html += '<div class="empty">এখনো কোনো চ্যালেঞ্জে জয়েন করেননি — বন্ধুর আমন্ত্রণ Accept করলেই তার চ্যালেঞ্জ এখানে আলাদা করে দেখা যাবে।</div>';
       }
-      joinedArr.forEach(function(j){
-        var jf = members.filter(function(x){ return x.id === j.friendId; })[0]; if(!jf) return;
-        var mp = tfProg("me", ds);
-        html += '<div class="tf-duel tf-join-item"><div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">'+tfAvatar(jf)
-          + '<div style="flex:1;min-width:0"><b>'+esc(tfName(jf))+'</b> · <span class="chip gold">'+(TF_CH_LABEL[j.type] || j.type)+'</span><div class="meta">আমন্ত্রণ পাঠিয়েছেন: '+esc(tfName(jf))+' · যোগ দিয়েছেন: '+shortDateBn(j.date)+' — শুধু আপনাদের দুজনের মধ্যের চ্যালেঞ্জ</div></div>'
-          + '<button class="icon-btn" data-act="tf-joined-del" data-id="'+j.id+'" aria-label="চ্যালেঞ্জ ছাড়ুন" style="width:2rem;height:2rem;font-size:.85rem">✕</button></div>'
-          + '<div class="meta" style="margin-top:9px"><b>'+esc(tfName(jf))+'</b>-এর আজকের অবস্থা:</div>'
-          + '<div class="tf-sum">'+tfBoxFor(jf, ds, j.type)+'</div>'
-          + '<div class="meta" style="margin-top:9px"><b>আপনার</b> আজকের কাজ:</div>';
-        if(j.type === "salah"){
-          html += '<div class="tf-ticks">' + FIVE.map(function(k){ return '<button class="tf-tick'+(mp.salah[k] ? " done" : "")+'" data-act="tf-salah" data-mid="me" data-k="'+k+'">'+PRAYER_NAME[k]+(mp.salah[k] ? " ✓ পড়েছি" : "")+'</button>'; }).join("") + '</div>';
-        } else if(j.type === "sadaqah"){
-          html += '<div style="margin-top:6px"><button class="btn '+(mp.sadaqah ? "ghost" : "")+' small" data-act="tf-sad" data-mid="me">'+(mp.sadaqah ? "✓ আজকে দেওয়া হয়েছে" : "🤲 আজকে দিয়েছি")+'</button></div>';
-        } else if(j.type === "study"){
-          html += '<div style="margin-top:6px"><button class="btn '+(mp.studyDone ? "ghost" : "")+' small" data-act="tf-study-done" data-mid="me">'+(mp.studyDone ? "✓ আজকের পড়া সম্পন্ন" : "📖 পড়েছি")+'</button></div>';
-        }
-        html += tfCheerHtml(j.id);
-        html += '</div>';
-      });
+      if(joinedArr.length){
+        ["salah","sadaqah","study"].forEach(function(t){
+          var jcnt = joinedArr.filter(function(j){ return j.type === t; }).length;
+          if(!jcnt) return;
+          html += '<button class="tf-jtype" data-act="tf-joined-type" data-t="' + t + '">'
+            + '<span style="font-size:1.5rem">' + TF_CH_ICON[t] + '</span>'
+            + '<span style="flex:1;min-width:0"><b>' + (TF_CH_LABEL[t] || t) + '</b><div class="meta">' + bn(jcnt) + 'টি গ্রুপে জয়েন করেছেন — গ্রুপের তালিকা দেখতে চাপ দিন</div></span>'
+            + '<span class="nt-count">' + bn(jcnt) + 'টি</span><span>→</span></button>';
+        });
+      }
       html += '</div>';
       // Progress — two tabs: my progress / friends' progress
       var progMembers = tfProgTab === "friends" ? members.slice(1) : [members[0]];
@@ -4074,7 +4400,9 @@
         case "tf-ch-open": tfChDetailType = b.getAttribute("data-t") || "salah"; window._chdState = "idle"; window._chdResults = null; openSection("chdetail"); break;
         case "tf-unfriend": window._flConfirm = id; renderAll(); break;
         case "tf-unfriend-no": window._flConfirm = ""; renderAll(); break;
-        case "tf-chd-off": S.tf.challenges[tfChDetailType] = false; save(); switchTab("friends"); toast("চ্যালেঞ্জ বন্ধ করা হয়েছে"); break;
+        case "tf-chd-off": { var cot = tfChDetailType;
+            S.tf.groups = tfGroups().filter(function(g){ return g.type !== cot; });
+            S.tf.challenges[cot] = false; save(); switchTab("friends"); toast("চ্যালেঞ্জ বন্ধ করা হয়েছে"); break; }
         case "tf-chd-study-done": { var cp = tfProg("me", ds);
             if(cp.studyDone){ cp.studyDone = false; }
             else { var chv = num("tfChdSh"), cpv = num("tfChdSp");
@@ -4149,8 +4477,84 @@
             });
             var wasOn = !!S.tf.challenges[ct2];
             S.tf.challenges[ct2] = true;
+            /* Named groups: a legacy save with no group of this type yet
+               creates the type's first group from the same selection. */
+            if(!tfGroupsOfType(ct2).length){
+              if(!S.tf.groups) S.tf.groups = [];
+              S.tf.groups.push({ id: uid(), type: ct2, name: TF_CH_LABEL[ct2], memberIds: selIds2.slice(), target: tfGroupTargetFor(ct2), createdAt: Date.now() });
+            }
             S.tf.feed.push({ id: uid(), text: (wasOn ? "✏️ " : "🏆 ") + (TF_CH_LABEL[ct2] || ct2) + (wasOn ? " আপডেট করা হয়েছে" : " তৈরি হয়েছে"), date: ds, time: nowHM() });
             save(); switchTab("friends"); toast(wasOn ? "সেভ হয়েছে ✅" : "চ্যালেঞ্জ তৈরি হয়েছে — আলহামদুলিল্লাহ 🏆"); break; }
+        case "tf-open-group": tfGroupSel = { kind: "own", id: id }; tfGroupExpanded = ""; openSection("groupview"); break;
+        case "tf-joined-type": tfJoinedType = b.getAttribute("data-t") || "salah"; openSection("joinedtype"); break;
+        case "tf-open-joined": tfGroupSel = { kind: "joined", id: id }; tfGroupExpanded = ""; openSection("groupview"); break;
+        case "tf-back-group": openSection("groupview"); break;
+        case "tf-gv-expand": { var emid = b.getAttribute("data-mid"); tfGroupExpanded = (tfGroupExpanded === emid) ? "" : emid; renderAll(); break; }
+        case "tf-gv-cheer": { var gctx1 = tfResolveGroupCtx(); if(gctx1){ var cmid = b.getAttribute("data-mid"); tfCheerSel[gctx1.docId] = tfCheerSel[gctx1.docId] || {}; tfCheerSel[gctx1.docId].to = cmid; tfGroupExpanded = cmid; renderAll(); setTimeout(function(){ var el = document.getElementById("tfCheerAnchor"); if(el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60); } break; }
+        case "tf-gv-remind": { var gctx2 = tfResolveGroupCtx(); if(gctx2){ var rmid = b.getAttribute("data-mid"); tfCheerSel[gctx2.docId] = tfCheerSel[gctx2.docId] || {}; tfCheerSel[gctx2.docId].to = rmid; tfCheerSel[gctx2.docId].msg = (gctx2.type === "salah" ? 0 : 3); tfGroupExpanded = rmid; renderAll(); setTimeout(function(){ var el2 = document.getElementById("tfCheerAnchor"); if(el2) el2.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60); toast("রিমাইন্ডার বার্তা বেছে দেওয়া হয়েছে — নিচে গিয়ে পাঠান 💌"); } break; }
+        case "tf-gv-study-done": { var gp = tfProg("me", ds);
+            if(gp.studyDone){ gp.studyDone = false; }
+            else { var hv2 = num("tfGvSh"), pv2 = num("tfGvSp");
+              if(hv2 > 0) gp.studyH = hv2; if(pv2 > 0) gp.studyP = pv2;
+              var sg2 = tfGoalById("me");
+              if(!(+gp.studyH > 0) && sg2.studyH > 0) gp.studyH = sg2.studyH;
+              if(!(+gp.studyP > 0) && sg2.studyP > 0) gp.studyP = sg2.studyP;
+              gp.studyDone = true; }
+            save(); renderAll(); if(gp.studyDone) toast("আজকের পড়া সম্পন্ন, আলহামদুলিল্লাহ"); break; }
+        case "tf-grp-create": { var ctg = tfChDetailType;
+            var gname = (val("tfChdGrpName") || "").trim() || TF_CH_LABEL[ctg];
+            var gsel = []; document.querySelectorAll(".tf-chd-mem").forEach(function(x){ if(x.checked) gsel.push(x.getAttribute("data-fid")); });
+            if(1 + gsel.length > TF_CH_MAX) return toast("একটি চ্যালেঞ্জে সর্বোচ্চ ১৫ জন থাকতে পারবে");
+            if(!S.tf.goals) S.tf.goals = {};
+            var ggx = tfGoalById("me"), updx = { sadAmt: ggx.sadAmt, studyH: ggx.studyH, studyP: ggx.studyP, sadFreq: ggx.sadFreq, sadCustom: ggx.sadCustom, sadStart: ggx.sadStart };
+            if(ctg === "sadaqah"){ updx.sadAmt = num("tfChdSadAmt"); var nfq2 = val("tfChdSadFreq") || "daily", ncu2 = Math.max(1, Math.round(num("tfChdSadCustom") || 1)); if(nfq2 !== ggx.sadFreq || (nfq2 === "custom" && ncu2 !== (+ggx.sadCustom || 0))) updx.sadStart = ds; updx.sadFreq = nfq2; updx.sadCustom = ncu2; }
+            if(ctg === "study"){ updx.studyH = num("tfChdStudyH"); updx.studyP = num("tfChdStudyP"); }
+            S.tf.goals.me = updx;
+            if(!S.tf.groups) S.tf.groups = [];
+            var ng = { id: uid(), type: ctg, name: gname, memberIds: gsel, target: tfGroupTargetFor(ctg), createdAt: Date.now() };
+            S.tf.groups.push(ng);
+            S.tf.challenges[ctg] = true;
+            if(!S.tf.duels) S.tf.duels = [];
+            gsel.forEach(function(fid){
+              if(!S.tf.duels.some(function(d){ return d.friendId === fid && d.type === ctg; }) && !(S.tf.joined || []).some(function(j){ return j.friendId === fid && j.type === ctg; })){
+                S.tf.duels.push({ id: uid(), friendId: fid, type: ctg, status: "pending", date: ds });
+                var nf3 = (S.tf.friends || []).filter(function(x){ return x.id === fid; })[0];
+                if(nf3) S.tf.feed.push({ id: uid(), text: "🎯 " + tfName(nf3) + "-কে " + (TF_CH_LABEL[ctg] || ctg) + "-এর আমন্ত্রণ পাঠানো হয়েছে", date: ds, time: nowHM() });
+              }
+            });
+            S.tf.feed.push({ id: uid(), text: "👥 নতুন গ্রুপ তৈরি হয়েছে: " + gname, date: ds, time: nowHM() });
+            save(); tfGroupSel = { kind: "own", id: ng.id }; tfGroupExpanded = ""; openSection("groupview"); toast("গ্রুপ তৈরি হয়েছে — আলহামদুলিল্লাহ 👥"); break; }
+        case "tf-grp-save": { var gctx3 = tfResolveGroupCtx(); if(!gctx3 || gctx3.kind !== "own") break;
+            var g3 = gctx3.group, gt3 = g3.type;
+            var gsel3 = []; document.querySelectorAll(".tf-gv-mem").forEach(function(x){ if(x.checked) gsel3.push(x.getAttribute("data-fid")); });
+            if(1 + gsel3.length > TF_CH_MAX) return toast("একটি চ্যালেঞ্জে সর্বোচ্চ ১৫ জন থাকতে পারবে");
+            var oldMem3 = (g3.memberIds || []).slice();
+            g3.memberIds = gsel3;
+            if(!S.tf.goals) S.tf.goals = {};
+            var gg3 = tfGoalById("me"), upd3 = { sadAmt: gg3.sadAmt, studyH: gg3.studyH, studyP: gg3.studyP, sadFreq: gg3.sadFreq, sadCustom: gg3.sadCustom, sadStart: gg3.sadStart };
+            if(gt3 === "sadaqah"){ upd3.sadAmt = num("tfGvSadAmt"); var nfq3 = val("tfGvSadFreq") || "daily", ncu3 = Math.max(1, Math.round(num("tfGvSadCustom") || 1)); if(nfq3 !== gg3.sadFreq || (nfq3 === "custom" && ncu3 !== (+gg3.sadCustom || 0))) upd3.sadStart = ds; upd3.sadFreq = nfq3; upd3.sadCustom = ncu3; }
+            if(gt3 === "study"){ upd3.studyH = num("tfGvStudyH"); upd3.studyP = num("tfGvStudyP"); }
+            S.tf.goals.me = upd3;
+            g3.target = tfGroupTargetFor(gt3);
+            var pmode3 = val("tfGvPerMode") || "unlimited";
+            var pend3 = pmode3 === "date" ? (val("tfGvPerEnd") || "") : "";
+            if(pmode3 === "date" && !pend3) return toast("শেষ তারিখ বেছে নিন — অথবা 'সীমাহীন' বেছে নিন");
+            if(pmode3 === "date" && pend3 < ds) return toast("শেষ তারিখ আজ বা ভবিষ্যতের হতে হবে");
+            var oldPer3 = tfPeriod();
+            S.tf.period = { mode: pmode3, end: pend3, prize: val("tfGvPerPrize") || "", start: (pmode3 === "date" && pend3 !== oldPer3.end) ? ds : (oldPer3.start || ds) };
+            if(!S.tf.duels) S.tf.duels = [];
+            gsel3.forEach(function(fid){
+              if(oldMem3.indexOf(fid) < 0 && !S.tf.duels.some(function(d){ return d.friendId === fid && d.type === gt3; }) && !(S.tf.joined || []).some(function(j){ return j.friendId === fid && j.type === gt3; })){
+                S.tf.duels.push({ id: uid(), friendId: fid, type: gt3, status: "pending", date: ds });
+              }
+            });
+            save(); renderAll(); toast("সেভ হয়েছে ✅"); break; }
+        case "tf-grp-close": { var gctx4 = tfResolveGroupCtx(); if(!gctx4 || gctx4.kind !== "own") break;
+            var gt4 = gctx4.group.type, gname4 = gctx4.group.name;
+            S.tf.groups = tfGroups().filter(function(g){ return g.id !== gctx4.group.id; });
+            S.tf.challenges[gt4] = tfGroupsOfType(gt4).length > 0;
+            S.tf.feed.push({ id: uid(), text: "⏸ গ্রুপ বন্ধ করা হয়েছে: " + gname4, date: ds, time: nowHM() });
+            tfGroupSel = null; save(); switchTab("friends"); toast("গ্রুপ বন্ধ করা হয়েছে"); break; }
         case "tf-del": { var fr = S.tf.friends.find(function(x){ return x.id === id; });
             S.tf.friends = S.tf.friends.filter(function(x){ return x.id !== id; });
             if(fr) S.tf.feed.push({ id: uid(), text: "👋 " + fr.name + "-কে গ্রুপ থেকে সরানো হয়েছে", date: ds, time: nowHM() });
@@ -4200,6 +4604,12 @@
             var cm = tfMembers().find(function(x){ return x.id === csel.to; });
             S.tf.cheers = S.tf.cheers || [];
             S.tf.cheers.push({ id: uid(), scope: cs3, toId: csel.to, toName: cm ? tfName(cm) : "বন্ধু", text: TF_REMINDERS[csel.msg], date: ds, time: nowHM() });
+            /* Sync the cheer so the recipient actually sees it — written to
+               the Firestore `cheers` collection, listened to on their side. */
+            if(cm && cm.userId && window.TFB && TFB.sendCheer){
+              var sinfo = tfScopeInfo(cs3);
+              TFB.sendCheer({ fromTfId: S.tf.userId, fromName: S.settings.name || "বন্ধু", toTfId: cm.userId, scope: cs3, scopeName: sinfo.name, type: sinfo.type, text: TF_REMINDERS[csel.msg] });
+            }
             tfCheerSel[cs3] = {}; save(); renderAll(); toast("উৎসাহ পাঠানো হয়েছে 💛"); break; }
         case "next-content": contentExtra++; renderAll(); break;
         case "habit-tick": { var h=S.habits.find(function(x){return x.id===id;}); if(h){ var i=h.ticks.indexOf(ds); if(i>=0) h.ticks.splice(i,1); else h.ticks.push(ds); save(); renderAll(); } break; }
@@ -4562,6 +4972,7 @@
   var lastPubJson = "", pubTimer = null, renderTimer = null;
   var claimUpper = "", claimStatus = "none"; /* my username claim: none|checking|ok|conflict */
   var friendUnsubs = {}; /* friend tfId -> scoreboard unsubscribe fn */
+  var presenceMap = {};  /* friend tfId -> lastSeen ms (from their users doc) */
 
   /* Race a promise against a timeout. NEVER rejects: resolves
      { timedOut:false, value } / { timedOut:false, error } / { timedOut:true }.
@@ -4666,11 +5077,22 @@
     /* Signed-in account identity (Google or email/password) — email/uid are
        account fields on the user's own doc; friends keep using the TF-ID. */
     if(acctUser){ doc.email = acctUser.email || ""; doc.uid = acctUser.uid || ""; doc.authProvider = acctProvider || ""; }
+    touchPresence();
     var j = JSON.stringify([doc.username, doc.name, doc.photo, doc.public, doc.email || "", doc.uid || ""]);
     if(j === lastPubJson) return; /* nothing changed — skip the write */
     lastPubJson = j;
     fs.setDoc(fs.doc(db, "users", myTf), doc, { merge: true }).catch(function(){ lastPubJson = ""; });
     syncPublicChallenges(); /* keep my 🌍 public challenge listings in step */
+  }
+  /* Presence: publish lastSeen (ms) on boot and on activity, throttled to
+     one write a minute — friends read it to show "🟢 N জন অনলাইনে". */
+  var lastSeenWriteAt = 0;
+  function touchPresence(){
+    if(!ready || !myTf) return;
+    var now = Date.now();
+    if(now - lastSeenWriteAt < 60000) return;
+    lastSeenWriteAt = now;
+    fs.setDoc(fs.doc(db, "users", myTf), { lastSeen: now }, { merge: true }).catch(function(){});
   }
   function schedulePublish(){ clearTimeout(pubTimer); pubTimer = setTimeout(publish, 1200); }
   /* Re-render after remote changes — but never yank the view while the
@@ -4818,13 +5240,18 @@
       var mine = [myTf]; if(f && f.userId && f.userId !== myTf) mine.push(f.userId);
       out[d.id] = { title: TF_CH_LABEL[d.type] || d.type, type: d.type, kind: "duel", mine: mine };
     });
-    var ch = S.tf.challenges || {}, per = S.tf.period || {};
+    /* Named groups: one public doc per group, id grp-<myTf>-<groupId>,
+       carrying the group's own name and its chosen members. */
+    var per = S.tf.period || {};
     var expired = per.mode === "date" && per.end && per.end < todayStr();
     if(!expired){
-      ["salah", "sadaqah", "study"].forEach(function(t){
-        if(!ch[t]) return;
-        var mine = tfMembers().map(function(m){ return m.self ? myTf : m.userId; }).filter(function(x){ return !!x; });
-        out["grp-" + myTf + "-" + t] = { title: TF_CH_LABEL[t] || t, type: t, kind: "group", mine: mine };
+      (S.tf.groups || []).forEach(function(g){
+        var mine = [myTf];
+        (g.memberIds || []).forEach(function(fid){
+          var f = (S.tf.friends || []).filter(function(x){ return x.id === fid; })[0];
+          if(f && f.userId && f.userId !== myTf && mine.indexOf(f.userId) < 0) mine.push(f.userId);
+        });
+        out["grp-" + myTf + "-" + g.id] = { title: g.name || (TF_CH_LABEL[g.type] || g.type), type: g.type, kind: "group", mine: mine };
       });
     }
     out._creatorName = prof.name;
@@ -4845,9 +5272,9 @@
       var existing = pubCache.filter(function(c){ return c.id === id; })[0];
       var members = [], seen = {};
       ((existing && existing.memberTfIds) || []).concat(w.mine).forEach(function(t){ if(t && !seen[t]){ seen[t] = 1; members.push(t); } });
-      var doc = { title: w.title, type: w.type, kind: w.kind, creatorTfId: myTf, creatorName: creatorName,
+      var doc = { title: w.title, name: w.title, type: w.type, kind: w.kind, creatorTfId: myTf, creatorName: creatorName,
         memberTfIds: members, memberCount: members.length, target: pubTargetSummary(w.type), updatedAt: fs.serverTimestamp() };
-      var j = JSON.stringify([doc.title, doc.type, doc.kind, doc.memberTfIds, doc.target]);
+      var j = JSON.stringify([doc.title, doc.name, doc.type, doc.kind, doc.memberTfIds, doc.target]);
       if(pubChJson[id] === j) return;
       pubChJson[id] = j;
       if(!existing) doc.createdAt = fs.serverTimestamp();
@@ -4966,6 +5393,43 @@
     try { await fs.updateDoc(fs.doc(db, "challengeRequests", reqId), { status: "declined" }); toast("অনুরোধ Decline করা হয়েছে"); }
     catch(e){ toast("Decline করা যায়নি — আবার চেষ্টা করুন"); }
   }
+  /* ---------- encouragement sync (cheers) ----------
+     Every sent cheer is also written to the `cheers` collection so the
+     recipient's device can show it; a listener keeps the received list
+     fresh for the classic side (TF tab feed + group/duel views). */
+  var cheersReceived = [];
+  var cheerUnsub = null;
+  function startCheerListener(){
+    if(cheerUnsub){ try { cheerUnsub(); } catch(e){} cheerUnsub = null; }
+    if(!ready || !myTf) return;
+    var q = fs.query(fs.collection(db, "cheers"), fs.where("toTfId", "==", myTf));
+    cheerUnsub = fs.onSnapshot(q, function(snap){
+      var arr = [];
+      snap.forEach(function(d){
+        var c = d.data() || {}, ts = 0;
+        try { ts = c.createdAt && c.createdAt.toMillis ? c.createdAt.toMillis() : (+c.clientTs || 0); } catch(e){}
+        arr.push({ id: d.id, fromTfId: c.fromTfId || "", fromName: c.fromName || "", toTfId: c.toTfId || "", scope: c.scope || "", scopeName: c.scopeName || "", type: c.type || "", text: c.text || "", createdAt: ts });
+      });
+      arr.sort(function(a, b){ return b.createdAt - a.createdAt; });
+      cheersReceived = arr;
+      scheduleRender();
+    }, function(){});
+  }
+  function sendCheer(c){
+    if(!ready || !myTf || !c || !c.toTfId || c.toTfId === myTf) return;
+    fs.addDoc(fs.collection(db, "cheers"), {
+      fromTfId: myTf, fromName: c.fromName || "", toTfId: c.toTfId,
+      scope: c.scope || "", scopeName: c.scopeName || "", type: c.type || "", text: c.text || "",
+      clientTs: Date.now(), createdAt: fs.serverTimestamp()
+    }).catch(function(){});
+  }
+  function cheersData(){ return { online: ready, received: cheersReceived }; }
+  function presenceData(){
+    var o = {}, k;
+    for(k in presenceMap) o[k] = presenceMap[k];
+    if(myTf) o[myTf] = Date.now();
+    return o;
+  }
   function pubData(){
     return { online: ready && pubLoaded, list: pubCache, myReqs: pubMyReqs, pendingForMe: pubPendingForMe };
   }
@@ -4980,6 +5444,7 @@
       friendUnsubs[tfId] = fs.onSnapshot(fs.doc(db, "users", tfId), function(snap){
         if(!snap.exists()) return;
         var u = snap.data(), pub = u && u.public;
+        if(u && u.lastSeen) presenceMap[tfId] = u.lastSeen;
         var fr = findLocalFriend(tfId);
         if(!fr || !pub || pub.date !== todayStr()) return;
         var ds = todayStr();
@@ -5090,6 +5555,7 @@
       syncFriendListeners();
     }, function(){}));
     startPubListeners();
+    startCheerListener();
   }
 
   /* ---------- account state (Google OR email/password) ----------
@@ -5323,6 +5789,9 @@
       cancelRequest: cancelRequest,
       removeFriend: removeFriend,
       pubData: pubData,
+      sendCheer: sendCheer,
+      cheersData: cheersData,
+      presence: presenceData,
       checkUsername: checkUsername,
       searchUsers: searchUsers,
       pubJoinRequest: pubJoinRequest,
