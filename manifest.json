@@ -1,0 +1,27 @@
+{
+  "background_color": "#f4f1e8",
+  "description": "TaskBuddy — প্রতিদিনের হিসাব, সময়, ইবাদত আর বন্ধুদের সাথে চ্যালেঞ্জ — সব এক অ্যাপে।",
+  "dir": "ltr",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "lang": "bn",
+  "name": "TaskBuddy — আমার ড্যাশবোর্ড",
+  "orientation": "portrait",
+  "scope": ".",
+  "short_name": "TaskBuddy",
+  "start_url": ".",
+  "theme_color": "#0b5a43"
+}
