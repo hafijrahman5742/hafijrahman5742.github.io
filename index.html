@@ -1096,6 +1096,169 @@
       .tf-addbox .tf-add-fields input{width:100%}
       .tf-addbox .tf-add-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
       .tf-addbox .tf-add-btns .btn{flex:1;min-width:160px;font-weight:800}
+
+      /* ================= Stage B — compact + redesign pass (2026-12-02) ================= */
+      /* Global compact: tighter cards/type in the main tabs only
+         (header, TF tab, profile/settings sections untouched) */
+      #tab-home .card,#tab-money .card,#tab-time .card,#tab-worship .card,#tab-tools .card,#tab-links .card{padding:12px 13px;margin-top:11px}
+      #tab-home .card h2,#tab-money .card h2,#tab-time .card h2,#tab-worship .card h2,#tab-tools .card h2,#tab-links .card h2{font-size:1.02rem}
+      #tab-home .card h3,#tab-money .card h3,#tab-time .card h3,#tab-worship .card h3,#tab-tools .card h3,#tab-links .card h3{font-size:.93rem;margin:10px 0 5px}
+      #tab-home .card .sub,#tab-money .card .sub,#tab-time .card .sub,#tab-worship .card .sub,#tab-tools .card .sub,#tab-links .card .sub{font-size:.84rem;margin:0 0 7px}
+      #tab-home .item,#tab-money .item,#tab-time .item,#tab-worship .item{padding:7px 0}
+      #tab-home .item .meta,#tab-money .item .meta,#tab-time .item .meta{font-size:.8rem}
+      #tab-home .empty,#tab-money .empty,#tab-time .empty,#tab-worship .empty{padding:10px 6px;font-size:.9rem}
+      #tab-money .stat,#tab-home .stat{padding:9px 10px}
+      #tab-money .stat .v,#tab-home .stat .v{font-size:1.22rem}
+      #tab-money .stat-grid,#tab-home .stat-grid{gap:8px}
+      #tab-home .grid2,#tab-time .grid2{gap:11px}
+      #tab-home .duo-row{gap:11px;margin-top:11px}
+      #tab-worship .checkline{padding:6px 0}
+      #tab-home label.f,#tab-money label.f,#tab-time label.f,#tab-worship label.f{margin:7px 0 3px;font-size:.86rem}
+      .ann-banner{padding:9px 12px;margin-top:11px}
+      .ann-banner .a-text{font-size:.9rem}
+      .score-card{padding:12px 13px}
+      .tf-home{padding:12px 13px}
+
+      /* Prayer card — compact, colourful tiles (Worship) */
+      .pray-card{overflow:hidden;border:1.5px solid #0e7055;
+        background:linear-gradient(160deg,#e6f7ef 0%,var(--card) 62%)}
+      @media (prefers-color-scheme: dark){ .pray-card{background:linear-gradient(160deg,#14332a 0%,var(--card) 62%)} }
+      .pray-loc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 9px}
+      .pray-loc .loc-name{font-weight:700;font-size:.95rem}
+      .pray-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+      @media (max-width:420px){ .pray-grid{grid-template-columns:repeat(2,1fr)} }
+      .pray-tile{border-radius:var(--r-md);padding:8px 9px 9px;text-align:center;border:1.5px solid transparent;position:relative}
+      .pray-tile .pt-name{font-weight:800;font-size:.95rem;line-height:1.25}
+      .pray-tile .pt-time{font-size:1.12rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.3}
+      .pray-tile .pt-tick{margin-top:5px;width:100%;border:none;border-radius:999px;padding:4px 6px;min-height:2rem;
+        font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;background:rgba(255,255,255,.75);color:#12352a;border:1.5px solid rgba(18,53,42,.25)}
+      .pray-tile .pt-tick.done{background:#0b5a43;color:#fff;border-color:#0b5a43}
+      .pray-tile .pt-next{position:absolute;top:-8px;right:8px;background:#b8860b;color:#fff;font-size:.68rem;font-weight:800;border-radius:999px;padding:1px 8px}
+      .pt-fajr{background:#e3ecfd;border-color:#b9cdf5;color:#274b8f}
+      .pt-sunrise{background:#fdf3d8;border-color:#f0d48a;color:#7a5a08}
+      .pt-dhuhr{background:#fdeeda;border-color:#f5cf9e;color:#8a5410}
+      .pt-asr{background:#e6f6e3;border-color:#b7e0ae;color:#2e641f}
+      .pt-maghrib{background:#fde7e2;border-color:#f3bdae;color:#8f3a24}
+      .pt-isha{background:#e7e4fb;border-color:#c2bcf0;color:#41348f}
+      @media (prefers-color-scheme: dark){
+        .pt-fajr{background:#1d2c47;border-color:#33507e;color:#a9c6f5}
+        .pt-sunrise{background:#3a3010;border-color:#6b5518;color:#ecd28a}
+        .pt-dhuhr{background:#38291a;border-color:#6b4c28;color:#f0c491}
+        .pt-asr{background:#1e331b;border-color:#3c5c3a;color:#a5dba0}
+        .pt-maghrib{background:#3d2320;border-color:#7a4438;color:#f2bda9}
+        .pt-isha{background:#262040;border-color:#4c3d75;color:#c0baf2}
+        .pray-tile .pt-tick{background:rgba(0,0,0,.3);color:#e8f2ec;border-color:rgba(255,255,255,.3)}
+        .pray-tile .pt-tick.done{background:#3fae8a;color:#0d1512;border-color:#3fae8a}
+      }
+      .pray-tile.next{box-shadow:0 0 0 2.5px var(--gold),var(--shadow)}
+
+      /* আজকের আমল — vibrant redesign */
+      .amal-card{border:1.5px solid #0e7490;color:#f2fbff;
+        background:linear-gradient(140deg,#0e7490 0%,#2563eb 58%,#7c3aed 130%)}
+      .amal-card h2,.amal-card h3{color:#fff}
+      .amal-card label.f{color:#d8f3ff}
+      .amal-card .sub{color:#d8f3ff}
+      .amal-card input[type="number"],.amal-card input[type="text"]{background:rgba(255,255,255,.94);border-color:rgba(255,255,255,.5);color:#12212b}
+      .amal-card .checkline{border-bottom-color:rgba(255,255,255,.28);color:#fff}
+      .amal-card .tick{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.45);color:#fff}
+      .amal-card .tick .t-mark{color:#bfe9ff}
+      .amal-card .tick.done{background:#fff;border-color:#fff;color:#0e4a63}
+      .amal-card .tick.done .t-mark{color:#0e7490}
+
+      /* Hadith card — compact */
+      .hadith-card .hadith-main p.ar{font-size:1.12rem !important;line-height:1.85 !important}
+      .hadith-card .hadith-wrap{margin-top:6px}
+      .hadith-card .side-btn{flex-basis:64px;font-size:.72rem;padding:7px 3px}
+      .hadith-card .side-btn .sb-ic{font-size:1.05rem}
+
+      /* Time tab — distinct card colours + timer cartoons */
+      .routine-card{border:1.5px solid #4f46e5;background:linear-gradient(155deg,#e6e8fd 0%,var(--card) 60%)}
+      @media (prefers-color-scheme: dark){ .routine-card{background:linear-gradient(155deg,#232044 0%,var(--card) 60%)} }
+      .routine-card h2{color:#4338ca}
+      @media (prefers-color-scheme: dark){ .routine-card h2{color:#a5a0f5} }
+      .todo-card{border:1.5px solid #ea8c1a;background:linear-gradient(155deg,#fdeeda 0%,var(--card) 60%)}
+      @media (prefers-color-scheme: dark){ .todo-card{background:linear-gradient(155deg,#38291a 0%,var(--card) 60%)} }
+      .todo-card h2{color:#b45f06}
+      @media (prefers-color-scheme: dark){ .todo-card h2{color:#f0b26b} }
+      .timer-cartoon{text-align:center;line-height:0;margin-top:2px}
+      .timer-cartoon svg{width:92px;height:auto}
+      .fc-card{border:2px solid #7c3aed;position:relative;overflow:hidden;background:linear-gradient(180deg,#efe9fd,var(--card) 52%)}
+      @media (prefers-color-scheme: dark){ .fc-card{background:linear-gradient(180deg,#2a2145,var(--card) 52%)} }
+      .fc-card::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#7c3aed,#2563eb,#7c3aed)}
+      .fc-card h2{text-align:center;margin-top:4px;color:#5b21b6}
+      @media (prefers-color-scheme: dark){ .fc-card h2{color:#c4b0f7} }
+      .fc-card .timer-face{background:var(--card);border:1.5px dashed #7c3aed;border-radius:var(--r-md);margin:6px 0 10px;box-shadow:inset 0 2px 10px rgba(0,0,0,.06)}
+      .fc-custom{display:flex;gap:8px;align-items:end;justify-content:center;margin-top:9px;flex-wrap:wrap}
+      .fc-custom label.f{margin:0 0 3px;text-align:left}
+      .fc-custom input{width:110px}
+      #tab-time .timer-face{font-size:clamp(2rem,8vw,2.8rem);padding:5px 0}
+      .cd-rot{min-height:1.5em}
+
+      /* Money tab — hero expense form + highlighted summary */
+      .exp-hero{border:2px solid var(--brand2);position:relative;overflow:hidden;
+        background:linear-gradient(150deg,#dff3e7 0%,var(--card) 58%)}
+      @media (prefers-color-scheme: dark){ .exp-hero{background:linear-gradient(150deg,#17352c 0%,var(--card) 58%)} }
+      .exp-hero::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,var(--brand),var(--gold),var(--brand))}
+      .exp-hero h2{font-size:1.18rem !important}
+      .exp-hero .btn{font-size:1.02rem;padding:10px 22px}
+      .money-cur-row{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:4px 0 10px}
+      .money-cur-row label.f{margin:0 0 3px}
+      .money-cur-row select{max-width:250px}
+      .debt-card{border:1.5px solid #c2410c;background:linear-gradient(155deg,#fdeee2 0%,var(--card) 62%)}
+      @media (prefers-color-scheme: dark){ .debt-card{background:linear-gradient(155deg,#38241a 0%,var(--card) 62%)} }
+      .debt-card h2{color:#b34a12}
+      @media (prefers-color-scheme: dark){ .debt-card h2{color:#f2a97e} }
+      .zakat-card{border:1.5px solid #0f766e;background:linear-gradient(155deg,#dcf5ef 0%,var(--card) 62%)}
+      @media (prefers-color-scheme: dark){ .zakat-card{background:linear-gradient(155deg,#14332e 0%,var(--card) 62%)} }
+      .zakat-card h2{color:#0b5a50}
+      @media (prefers-color-scheme: dark){ .zakat-card h2{color:#7fd8c8} }
+
+      /* Tools — fresh tile grid, one colour per tool */
+      .tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(295px,1fr));gap:11px;align-items:start;margin-top:4px}
+      .tools-grid details.tool{margin-top:0;padding:0 12px 12px;overflow:hidden;border-width:1.5px}
+      .tools-grid details.tool summary{margin:0 -12px;padding:10px 12px;font-size:.98rem;color:#fff;border-bottom:1px solid var(--line2)}
+      .tools-grid details.tool .sub{margin-top:8px}
+      .tools-grid details.tool .ad-mid{display:none}
+      .tool-c1{border-color:#2563eb !important}.tool-c1 summary{background:linear-gradient(120deg,#2563eb,#1d4ed8)}
+      .tool-c2{border-color:#7c3aed !important}.tool-c2 summary{background:linear-gradient(120deg,#7c3aed,#6d28d9)}
+      .tool-c3{border-color:#db2777 !important}.tool-c3 summary{background:linear-gradient(120deg,#db2777,#be185d)}
+      .tool-c4{border-color:#0e7490 !important}.tool-c4 summary{background:linear-gradient(120deg,#0e7490,#155e75)}
+      .tool-c5{border-color:#ea8c1a !important}.tool-c5 summary{background:linear-gradient(120deg,#ea8c1a,#c2410c)}
+      .tool-c6{border-color:#0b5a43 !important}.tool-c6 summary{background:linear-gradient(120deg,#0e7055,#0b5a43)}
+      .tool-c7{border-color:#b8860b !important}.tool-c7 summary{background:linear-gradient(120deg,#b8860b,#92600a)}
+      .tool-c8{border-color:#0f766e !important}.tool-c8 summary{background:linear-gradient(120deg,#0f766e,#115e59)}
+      .tool-result{margin-top:9px;background:var(--brand-soft);border:1px dashed var(--brand);border-radius:var(--r-sm);padding:8px 11px;font-weight:600}
+      .tool-result:empty{display:none}
+
+      /* Durood — smaller, fresh aqua scheme */
+      .durood{margin-top:11px;padding:8px 10px;gap:8px;border-radius:var(--r-md);
+        background:linear-gradient(120deg,#d9f4ee 0%,#d7ecfd 100%);border:1.5px solid #2aa79b;box-shadow:var(--shadow)}
+      @media (prefers-color-scheme: dark){ .durood{background:linear-gradient(120deg,#14332e 0%,#16283c 100%);border-color:#2aa79b} }
+      .durood .d-frame{border:1.5px solid rgba(11,90,67,.45);border-radius:10px;padding:5px 12px 7px;background:rgba(255,255,255,.55);box-shadow:none;min-width:150px}
+      @media (prefers-color-scheme: dark){ .durood .d-frame{background:rgba(255,255,255,.06);border-color:rgba(127,216,200,.5)} }
+      .durood .ar{font-size:1.22rem;line-height:1.7;color:#0b5a43}
+      @media (prefers-color-scheme: dark){ .durood .ar{color:#7fd8c8} }
+      .durood .bn-line{color:#12352a;font-size:.9rem}
+      @media (prefers-color-scheme: dark){ .durood .bn-line{color:#e8f2ec} }
+      .durood .d-link{background:#0b5a43;border:1.5px solid #0b5a43;color:#fff;font-size:.76rem;padding:6px 10px}
+      .durood .d-link:hover{background:#0e7055}
+      @media (prefers-color-scheme: dark){ .durood .d-link{color:#0d1512;background:#3fae8a;border-color:#3fae8a} }
+
+      /* Panda reminder — more vibrant */
+      .panda-card{border:2px solid var(--brand2) !important;
+        background:linear-gradient(150deg,#d9f99d 0%,#bbf7d0 55%,#a7f3d0 100%) !important}
+      @media (prefers-color-scheme: dark){ .panda-card{background:linear-gradient(150deg,#2c4416 0%,#1d3a24 55%,#17352c 100%) !important} }
+      .panda-card h2{color:#14532d}
+      @media (prefers-color-scheme: dark){ .panda-card h2{color:#b7e4a8} }
+      .note-save-row{display:flex;justify-content:flex-end;margin-top:7px}
+
+      /* Links — compact boxes */
+      #tab-links .link-box{padding:9px 11px;gap:4px}
+      #tab-links .link-box .lb-title{font-size:.95rem}
+      #tab-links .link-box .lb-note{font-size:.8rem}
+      #tab-links .link-box .lb-url{font-size:.76rem}
+      #tab-links .link-box .lb-actions{padding-top:4px}
+      #tab-links .link-grid{gap:9px;margin-top:8px}
     </style>
   </head>
   <body>
@@ -1433,6 +1596,34 @@
     if(S.tf) S.tf.allow = true;
     function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){ toast("স্টোরেজ পূর্ণ হয়ে গেছে"); } if(window.TFB && TFB.onLocalSave) TFB.onLocalSave(); }
     function cur(){ return S.settings.currency || "EGP"; }
+    /* Currency picker list — code stored in settings; symbol shown by amounts */
+    var CURRENCIES = [
+      {code:"EGP", sym:"E£", name:"মিশরীয় পাউন্ড (EGP)"},
+      {code:"BDT", sym:"৳", name:"বাংলাদেশি টাকা (BDT)"},
+      {code:"USD", sym:"$", name:"মার্কিন ডলার (USD)"},
+      {code:"EUR", sym:"€", name:"ইউরো (EUR)"},
+      {code:"GBP", sym:"£", name:"ব্রিটিশ পাউন্ড (GBP)"},
+      {code:"SAR", sym:"ر.س", name:"সৌদি রিয়াল (SAR)"},
+      {code:"AED", sym:"د.إ", name:"আমিরাতি দিরহাম (AED)"},
+      {code:"KWD", sym:"د.ك", name:"কুয়েতি দিনার (KWD)"},
+      {code:"INR", sym:"₹", name:"ভারতীয় রুপি (INR)"},
+      {code:"PKR", sym:"₨", name:"পাকিস্তানি রুপি (PKR)"},
+      {code:"MYR", sym:"RM", name:"মালয়েশীয় রিঙ্গিত (MYR)"}
+    ];
+    function curSym(){
+      var c = cur();
+      for(var i=0;i<CURRENCIES.length;i++) if(CURRENCIES[i].code===c) return CURRENCIES[i].sym;
+      return c;
+    }
+    function currencyOptionsHtml(){
+      var c = cur(), found = false, out = "";
+      CURRENCIES.forEach(function(x){
+        if(x.code===c) found = true;
+        out += '<option value="'+x.code+'"'+(x.code===c?" selected":"")+'>'+esc(x.name)+' — '+esc(x.sym)+'</option>';
+      });
+      if(!found) out = '<option value="'+esc(c)+'" selected>'+esc(c)+'</option>' + out;
+      return out;
+    }
     function dayLog(ds){ if(!S.dayLogs[ds]) S.dayLogs[ds]={ prayers:{}, quranPages:0, quranSurah:"", morning:false, evening:false, post:{}, sleep:"", energy:0, mood:0, wnote:"", screenH:"", screenM:"" }; return S.dayLogs[ds]; }
 
     /* ================= IndexedDB — vault files (device only) ================= */
@@ -1559,11 +1750,27 @@
 
     /* ================= Prayer times (Aladhan, free) ================= */
     var prayerData = null; // {timings, hijri}
+    /* The user's own location (from the "📍 আমার লোকেশন" button) is cached in
+       localStorage; until then the saved Settings city/country is used. */
+    function prayerGeo(){
+      try{ var g = JSON.parse(localStorage.getItem("tb_geo")); if(g && isFinite(g.lat) && isFinite(g.lon)) return g; }catch(e){}
+      return null;
+    }
+    function prayerPlaceLabel(){
+      var g = prayerGeo();
+      if(g) return g.label || "আমার লোকেশন";
+      return (S.settings.city || "Cairo") + ", " + (S.settings.country || "Egypt");
+    }
     function loadPrayers(){
+      var geo = prayerGeo();
       var city = S.settings.city || "Cairo", country = S.settings.country || "Egypt";
-      var cacheKey = "pd_prayer_" + todayStr() + "_" + city + "_" + country;
+      var cacheKey = geo
+        ? "pd_prayer_" + todayStr() + "_geo_" + geo.lat.toFixed(3) + "_" + geo.lon.toFixed(3)
+        : "pd_prayer_" + todayStr() + "_" + city + "_" + country;
       try{ var c = JSON.parse(localStorage.getItem(cacheKey)); if(c && c.timings){ prayerData = c; renderPrayerBits(); return; } }catch(e){}
-      var url = "https://api.aladhan.com/v1/timingsByCity?city=" + encodeURIComponent(city) + "&country=" + encodeURIComponent(country) + "&method=5";
+      var url = geo
+        ? "https://api.aladhan.com/v1/timings/" + Math.floor(Date.now()/1000) + "?latitude=" + geo.lat + "&longitude=" + geo.lon + "&method=5"
+        : "https://api.aladhan.com/v1/timingsByCity?city=" + encodeURIComponent(city) + "&country=" + encodeURIComponent(country) + "&method=5";
       fetch(url).then(function(r){ return r.json(); }).then(function(j){
         var t = j && j.data && j.data.timings;
         if(!t) throw new Error("bad");
@@ -1577,6 +1784,31 @@
         prayerData = { timings: FALLBACK_TIMINGS, hijri:"" };
         renderPrayerBits();
       });
+    }
+    /* Ask the browser for the device's location, reverse-geocode it to a
+       readable place name (free, keyless), cache it, and reload the times. */
+    function useMyLocation(){
+      if(!navigator.geolocation) return toast("এই ব্রাউজারে লোকেশন সাপোর্ট নেই — সেটিংসে শহর/দেশ লিখুন");
+      toast("লোকেশন নেওয়া হচ্ছে…");
+      navigator.geolocation.getCurrentPosition(function(pos){
+        var lat = pos.coords.latitude, lon = pos.coords.longitude;
+        var done = function(label){
+          try{ localStorage.setItem("tb_geo", JSON.stringify({ lat: lat, lon: lon, label: label })); }catch(e){}
+          prayerData = null;
+          loadPrayers();
+          renderAll();
+          toast("লোকেশন সেট হয়েছে: " + label);
+        };
+        fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + lat + "&longitude=" + lon + "&localityLanguage=bn")
+          .then(function(r){ return r.json(); })
+          .then(function(j){
+            var place = (j && (j.city || j.locality)) || "", cntry = (j && j.countryName) || "";
+            done(place && cntry ? place + ", " + cntry : (place || cntry || "আমার লোকেশন"));
+          })
+          .catch(function(){ done("আমার লোকেশন"); });
+      }, function(){
+        toast("লোকেশন পাওয়া যায়নি — ব্রাউজারে লোকেশন Allow করুন, অথবা সেটিংসে শহর/দেশ লিখুন");
+      }, { timeout: 12000, maximumAge: 600000 });
     }
     function nextPrayerInfo(){
       if(!prayerData) return null;
@@ -1747,6 +1979,61 @@
         + '</g></svg>';
     }
     /* One compact countdown tile — used on Home and on the Time tab */
+    /* Stopwatch cartoon — a rabbit holding a stopwatch */
+    function rabbitSvg(){
+      return '<svg viewBox="0 0 120 110" width="92" height="84" role="img" aria-label="স্টপওয়াচ হাতে খরগোশ">'
+        + '<ellipse cx="38" cy="14" rx="7" ry="13" fill="#e8e4da" stroke="#b9b2a2" stroke-width="1.5" transform="rotate(-10 38 14)"/>'
+        + '<ellipse cx="56" cy="12" rx="7" ry="13" fill="#e8e4da" stroke="#b9b2a2" stroke-width="1.5" transform="rotate(8 56 12)"/>'
+        + '<ellipse cx="38" cy="15" rx="3.4" ry="8" fill="#f5b8c4" transform="rotate(-10 38 15)"/>'
+        + '<ellipse cx="56" cy="13" rx="3.4" ry="8" fill="#f5b8c4" transform="rotate(8 56 13)"/>'
+        + '<circle cx="47" cy="42" r="21" fill="#f4f1e8" stroke="#b9b2a2" stroke-width="1.5"/>'
+        + '<circle cx="40" cy="40" r="2.6" fill="#263238"/><circle cx="54" cy="40" r="2.6" fill="#263238"/>'
+        + '<ellipse cx="47" cy="47" rx="3" ry="2.2" fill="#f08aa0"/>'
+        + '<path d="M44 51 Q47 54 50 51" stroke="#8a8378" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+        + '<circle cx="33" cy="46" r="3.4" fill="#f9cdd6"/><circle cx="61" cy="46" r="3.4" fill="#f9cdd6"/>'
+        + '<ellipse cx="47" cy="76" rx="17" ry="15" fill="#f4f1e8" stroke="#b9b2a2" stroke-width="1.5"/>'
+        + '<ellipse cx="47" cy="79" rx="9" ry="9" fill="#fff"/>'
+        + '<path d="M64 66 Q84 60 88 48" stroke="#b9b2a2" stroke-width="5" fill="none" stroke-linecap="round"/>'
+        + '<circle cx="90" cy="42" r="13" fill="#ffd873" stroke="#b8860b" stroke-width="2.5"/>'
+        + '<circle cx="90" cy="42" r="9.5" fill="#fffdf7"/>'
+        + '<path d="M90 42 L90 35 M90 42 L95 45" stroke="#b3372c" stroke-width="2" stroke-linecap="round"/>'
+        + '<rect x="87" y="25" width="6" height="5" rx="2" fill="#b8860b"/>'
+        + '<ellipse cx="36" cy="94" rx="9" ry="4.5" fill="#e8e4da" stroke="#b9b2a2" stroke-width="1.3"/>'
+        + '<ellipse cx="58" cy="94" rx="9" ry="4.5" fill="#e8e4da" stroke="#b9b2a2" stroke-width="1.3"/>'
+        + '</svg>';
+    }
+    /* Focus cartoon — an owl with glasses reading a book */
+    function owlSvg(){
+      return '<svg viewBox="0 0 120 110" width="92" height="84" role="img" aria-label="চশমা পরা পেঁচা বই পড়ছে">'
+        + '<path d="M28 12 L36 24 L24 26 Z" fill="#7c5cbf"/><path d="M92 12 L84 24 L96 26 Z" fill="#7c5cbf"/>'
+        + '<ellipse cx="60" cy="52" rx="33" ry="36" fill="#8b6cc9"/>'
+        + '<ellipse cx="60" cy="66" rx="21" ry="22" fill="#e9e2fb"/>'
+        + '<circle cx="47" cy="44" r="11" fill="#fff"/><circle cx="73" cy="44" r="11" fill="#fff"/>'
+        + '<circle cx="47" cy="45" r="4.6" fill="#263238"/><circle cx="73" cy="45" r="4.6" fill="#263238"/>'
+        + '<circle cx="48.6" cy="43.4" r="1.5" fill="#fff"/><circle cx="74.6" cy="43.4" r="1.5" fill="#fff"/>'
+        + '<circle cx="47" cy="44" r="12.5" fill="none" stroke="#37474f" stroke-width="2.2"/>'
+        + '<circle cx="73" cy="44" r="12.5" fill="none" stroke="#37474f" stroke-width="2.2"/>'
+        + '<path d="M59.5 44 L60.5 44 M34.5 42 L27 38 M85.5 42 L93 38" stroke="#37474f" stroke-width="2.2" stroke-linecap="round"/>'
+        + '<path d="M56 54 L64 54 L60 59 Z" fill="#f2a93b"/>'
+        + '<path d="M18 92 Q40 82 60 92 Q80 82 102 92 L102 104 Q80 95 60 104 Q40 95 18 104 Z" fill="#2563eb" stroke="#1d4ed8" stroke-width="1.5"/>'
+        + '<path d="M60 92 L60 104" stroke="#1d4ed8" stroke-width="1.5"/>'
+        + '<path d="M28 93 Q42 88 52 93 M28 99 Q42 94 52 99 M68 93 Q78 88 92 93 M68 99 Q78 94 92 99" stroke="#bfdbfe" stroke-width="1.6" fill="none"/>'
+        + '<path d="M27 66 Q16 76 20 90" stroke="#7c5cbf" stroke-width="6" fill="none" stroke-linecap="round"/>'
+        + '<path d="M93 66 Q104 76 100 90" stroke="#7c5cbf" stroke-width="6" fill="none" stroke-linecap="round"/>'
+        + '</svg>';
+    }
+    /* Rotating motivational lines for the countdown cards (Home + Time) */
+    var CD_MOTIV = [
+      "🌟 প্রতিটা দিনই নতুন সুযোগ — আজই শুরু করুন!",
+      "⏳ সময় কারো জন্য অপেক্ষা করে না — পরিকল্পনা করুন আজই।",
+      "🎯 ছোট ছোট পদক্ষেপই একদিন বড় সাফল্য আনে।",
+      "💪 ধৈর্য আর নিয়মিত চেষ্টাই সফলতার চাবিকাঠি।",
+      "📚 আজকের পরিশ্রম, আগামী দিনের শান্তি।",
+      "🤲 আল্লাহর উপর ভরসা রাখুন, আর নিজের অংশটুকু করে যান।",
+      "🔥 হাল ছাড়বেন না — লক্ষ্য আর বেশি দূরে নয়!",
+      "🌱 প্রতিদিন একটু করে এগিয়ে যান — থামলেই পিছিয়ে পড়বেন।"
+    ];
+    function cdRotHtml(){ return '<div class="cd-fun cd-rot">'+CD_MOTIV[0]+'</div>'; }
     function cdTileHtml(c, dl){
       var big, lab, urg = "";
       if(dl<0){ big = "✓"; lab = "শেষ হয়ে গেছে"; }
@@ -1940,8 +2227,8 @@
         + '</div>'
         // Sadaqah — slim strip under the duo row
         + '<div class="sadaqah-mini sadaqah-strip"><h2>🤲 সাদাকা বক্স</h2>'
-        + '<div class="box-total">'+fmtMoney(box)+' <small style="font-size:.95rem">'+esc(cur())+'</small></div>'
-        + (plan ? '<div class="small">পরিকল্পনা: '+FREQ_LABEL[plan.freq]+' '+fmtMoney(plan.amount)+' '+esc(cur())+' · '+fmtTime12(plan.time)+'</div>'
+        + '<div class="box-total">'+fmtMoney(box)+' <small style="font-size:.95rem">'+esc(curSym())+'</small></div>'
+        + (plan ? '<div class="small">পরিকল্পনা: '+FREQ_LABEL[plan.freq]+' '+fmtMoney(plan.amount)+' '+esc(curSym())+' · '+fmtTime12(plan.time)+'</div>'
                  : '<div class="small">এখনো পরিকল্পনা সেট করা হয়নি</div>')
         + (pending.length ? '<div class="small"><b style="color:var(--red)">আজসহ বকেয়া '+bn(pending.length)+' দিনের সাদাকা বাকি!</b></div>' : '<div class="small">আলহামদুলিল্লাহ, বকেয়া নেই।</div>')
         + '<button class="btn gold small" data-act="goto-money">সাদাকা সেকশন খুলুন</button></div>';
@@ -1979,8 +2266,8 @@
       // (The rotating Rushd Academy ad now lives in #adSlot above <main> —
       // it shows at the top of every tab, not just Home.)
 
-      // Durood (short)
-      html += '<div class="durood"><a class="d-link" href="https://t.me/IslamicBoiPDF" target="_blank" rel="noopener">📢 টেলিগ্রাম চ্যানেল</a><div class="d-frame"><div class="ar" dir="rtl">صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ</div><div class="bn-line">সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম ﷺ</div></div><a class="d-link" href="https://t.me/IslamicInfoHub_bot" target="_blank" rel="noopener">🤖 টেলিগ্রাম বট</a></div>';
+      // (Durood card moved down — it now sits after the এই মাসের হিসাব area,
+      // near the bottom of Home; see below before the shortcuts card.)
 
       // Tiny ayah strip
       html += '<div class="ayah-strip"><span class="chip gold">'+esc(content.cat)+'</span> <b>'+esc(content.kind)+':</b> <span class="ar" dir="rtl">'+esc(content.arabic)+'</span> — '+esc(content.bengali)+' <i>('+esc(content.source)+')</i> <button data-act="next-content">আরেকটি দেখুন →</button></div>';
@@ -1989,14 +2276,14 @@
       var spent = monthSpent(), remain = (+S.settings.budget||0) - spent;
       html += '<div class="grid2"><div class="card month-card"><div class="month-head"><h2>💰 এই মাসের হিসাব</h2><div class="mh-sub">'+MO_BN[new Date().getMonth()]+' '+bn(new Date().getFullYear())+' · বাজেট ও খরচের সারসংক্ষেপ</div></div>'
         + '<div class="month-body"><div class="mstat-grid">'
-        + '<div class="mstat ms-blue"><div class="k">🎯 মাসিক বাজেট</div><div class="v">'+fmtMoney(S.settings.budget)+' <small>'+esc(cur())+'</small></div></div>'
-        + '<div class="mstat ms-rose"><div class="k">🧾 এই মাসে খরচ</div><div class="v">'+fmtMoney(spent)+' <small>'+esc(cur())+'</small></div></div>'
-        + '<div class="mstat '+(remain<0?"ms-rose":"ms-green")+'"><div class="k">'+(remain<0?"⚠️ বাজেট ছাড়িয়ে গেছে":"💚 বাজেট বাকি")+'</div><div class="v">'+fmtMoney(remain)+' <small>'+esc(cur())+'</small></div></div>'
-        + '<div class="mstat ms-gold"><div class="k">💵 হাতে জমা ক্যাশ</div><div class="v">'+fmtMoney(cashInHand())+' <small>'+esc(cur())+'</small></div></div>'
-        + '</div><div style="margin-top:12px"><button class="btn ghost small" data-act="goto-money">খরচের হিসাব খুলুন</button></div><div class="ad-incard"></div></div></div>';
+        + '<div class="mstat ms-blue"><div class="k">🎯 মাসিক বাজেট</div><div class="v">'+fmtMoney(S.settings.budget)+' <small>'+esc(curSym())+'</small></div></div>'
+        + '<div class="mstat ms-rose"><div class="k">🧾 এই মাসে খরচ</div><div class="v">'+fmtMoney(spent)+' <small>'+esc(curSym())+'</small></div></div>'
+        + '<div class="mstat '+(remain<0?"ms-rose":"ms-green")+'"><div class="k">'+(remain<0?"⚠️ বাজেট ছাড়িয়ে গেছে":"💚 বাজেট বাকি")+'</div><div class="v">'+fmtMoney(remain)+' <small>'+esc(curSym())+'</small></div></div>'
+        + '<div class="mstat ms-gold"><div class="k">💵 হাতে জমা ক্যাশ</div><div class="v">'+fmtMoney(cashInHand())+' <small>'+esc(curSym())+'</small></div></div>'
+        + '</div><div style="margin-top:12px"><button class="btn ghost small" data-act="goto-expform">খরচের হিসাব খুলুন</button></div><div class="ad-incard"></div></div></div>';
 
-      // Panda Reminder — sits in the old "আজকের অভ্যাস" spot
-      html += '<div class="card tint-green"><div class="card-body-center"><h2>🐼 পান্ডা রিমাইন্ডার</h2>'
+      // Panda Reminder — sits in the old "আজকের অভ্যাস" spot (more vibrant now)
+      html += '<div class="card tint-green panda-card"><div class="card-body-center"><h2>🐼 পান্ডা রিমাইন্ডার</h2>'
         + '<div class="panda-wrap">'+pandaSvg()+'</div>';
       if(!dueReminders.length) html += '<div class="empty" style="padding:4px 8px">আজকের জন্য কোনো রিমাইন্ডার বাকি নেই — পান্ডা এখন মনের সুখে কচি বাঁশ খাচ্ছে! 🎋</div>';
       dueReminders.slice(0,6).forEach(function(r){
@@ -2009,14 +2296,13 @@
       // Countdown — big title on top, playful waiting-cat in the middle, varied lines, ad hugging the content (no gap)
       var cdNear = null, cdNearDl = null;
       S.countdowns.forEach(function(c){ var d = daysBetween(ds, c.date); if(d >= 0 && (cdNearDl === null || d < cdNearDl)){ cdNear = c; cdNearDl = d; } });
-      var CD_FUN = ["🐾 বিড়ালছানা বালিঘড়ি উল্টে দিয়ে আবার দিন গুনতে বসেছে!", "⏳ টিক… টিক… প্রতিটা মুহূর্ত মানেই লক্ষ্যের দিকে এক ধাপ!", "🎯 প্রস্তুতি যত ভালো, সেই দিনটা তত মধুর হবে!", "🌟 সময় কারো জন্য থামে না — আপনিও থামবেন না!", "😺 বিড়ালছানা বলছে: ধৈর্য ধরুন, দিনটা আসছেই!"];
       html += '<div class="grid2" style="align-items:start"><div class="card tint-lav cd-card"><h2 class="cd-title">⏳ কাউন্টডাউন</h2>'
         + '<div class="cd-mid"><div class="cd-char">'+cdCharSvg()+'</div><div class="cd-lines">'
         + (cdNear
             ? '<div class="cd-near">সবচেয়ে কাছের দিন: <b>'+esc(cdNear.title)+'</b> — আর মাত্র <b>'+bn(cdNearDl)+' দিন</b> বাকি!</div>'
               + (cdNearDl <= 7 ? '<div class="cd-urg">⏰ সময় ঘনিয়ে আসছে — প্রস্তুতি গুছিয়ে ফেলুন!</div>' : "")
-              + '<div class="cd-fun">'+CD_FUN[cdNearDl % CD_FUN.length]+'</div>'
-            : '<div class="cd-near">বিড়ালছানা বালিঘড়ি নিয়ে অপেক্ষায় আছে…</div><div class="cd-fun">একটা গুরুত্বপূর্ণ তারিখ যোগ করলেই দিন গণনা শুরু হয়ে যাবে!</div>')
+              + cdRotHtml()
+            : '<div class="cd-near">বিড়ালছানা বালিঘড়ি নিয়ে অপেক্ষায় আছে…</div><div class="cd-fun">একটা গুরুত্বপূর্ণ তারিখ যোগ করলেই দিন গণনা শুরু হয়ে যাবে!</div>' + cdRotHtml())
         + '</div></div>';
       if(!S.countdowns.length) html += '<div class="empty">এখনো কোনো কাউন্টডাউন নেই — "সময়" ট্যাবে গিয়ে গুরুত্বপূর্ণ তারিখ (পরীক্ষা, সফর, ডেডলাইন) যোগ করুন।</div><div style="text-align:center"><button class="btn ghost small" data-act="goto-time">সময় ট্যাবে যান</button></div>';
       html += S.countdowns.map(function(c){
@@ -2024,12 +2310,17 @@
       }).join("");
       html += '<div class="ad-incard"></div></div>';
 
-      html += '<div class="card tint-peach"><div class="card-body-center"><h2>📝 কুইক নোট</h2><p class="sub">মাথায় কিছু এলেই এখানে লিখে রাখুন — অটো সেভ হয়।</p>'
+      html += '<div class="card tint-peach"><div class="card-body-center"><h2>📝 কুইক নোট</h2><p class="sub">মাথায় কিছু এলেই এখানে লিখে রাখুন — অটো সেভ হয়, চাইলে বাটন চেপেও সেভ করতে পারেন।</p>'
         + '<textarea id="quickNote" rows="4" placeholder="এখানে লিখুন…">'+esc(S.quickNote)+'</textarea>'
+        + '<div class="note-save-row"><button class="btn small" data-act="note-save">💾 সেভ করুন</button></div>'
         + '<h3 style="margin-top:16px">🏆 আমার করা কাজ</h3>'
         + '<div class="score-parts"><div>এই সপ্তাহে সম্পন্ন: <b>'+bn(weekWork.length)+'টি</b></div><div>এই মাসে সম্পন্ন: <b>'+bn(monthWork.length)+'টি</b></div></div>'
         + (weekWork.length? '<div style="margin-top:6px">'+weekWork.slice(0,4).map(function(w){ return '<div class="item"><div class="grow"><div class="title">✓ '+esc(w.text)+'</div><div class="meta">'+shortDateBn(w.date)+'</div></div></div>'; }).join("")+'</div>' : '<div class="empty">এই সপ্তাহে এখনো কিছু সম্পন্ন হয়নি — আজই শুরু করুন, ইনশাআল্লাহ।</div>')
         + '</div><div class="ad-incard"></div></div></div>';
+
+      // Durood (short) — moved down here: after the এই মাসের হিসাব / countdown
+      // area, near the bottom of Home, smaller with a fresh aqua scheme
+      html += '<div class="durood"><a class="d-link" href="https://t.me/IslamicBoiPDF" target="_blank" rel="noopener">📢 টেলিগ্রাম চ্যানেল</a><div class="d-frame"><div class="ar" dir="rtl">صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ</div><div class="bn-line">সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম ﷺ</div></div><a class="d-link" href="https://t.me/IslamicInfoHub_bot" target="_blank" rel="noopener">🤖 টেলিগ্রাম বট</a></div>';
 
       // Shortcut boxes — former More sections, small on Home, full view on tap
       html += '<div class="card tint-rose"><h2>📂 আরও অপশন</h2><div class="shortcut-grid">'
@@ -2058,14 +2349,45 @@
       var monthSadaqah = sum(S.sadaqah.entries.filter(function(e){ return e.type==="in" && monthKey(e.date)===monthKey(ds); }), function(e){ return e.amount; });
 
       var html = "";
-      // Sadaqah full system (top of Money tab)
-      html += '<div class="card" style="border:1.5px solid var(--gold)"><h2>🤲 সাদাকা</h2>'
+      // টাকার হিসাব FIRST (owner's order) — highlighted summary + currency picker
+      html += '<div class="card"><h2>💰 টাকার হিসাব</h2>'
+        + '<div class="money-cur-row"><div><label class="f" for="moneyCurSel">মুদ্রা বেছে নিন (Currency)</label>'
+        + '<select id="moneyCurSel" data-act-change="currency-set">'+currencyOptionsHtml()+'</select></div></div>'
+        + '<div class="mstat-grid">'
+        + '<div class="mstat ms-green"><div class="k">💵 হাতে জমা ক্যাশ</div><div class="v">'+fmtMoney(cashInHand())+' <small>'+esc(curSym())+'</small></div></div>'
+        + '<div class="mstat ms-blue"><div class="k">🎯 মাসিক বাজেট</div><div class="v">'+fmtMoney(S.settings.budget)+' <small>'+esc(curSym())+'</small></div></div>'
+        + '<div class="mstat ms-rose"><div class="k">🧾 এই মাসে খরচ</div><div class="v">'+fmtMoney(spent)+' <small>'+esc(curSym())+'</small></div></div>'
+        + '<div class="mstat '+(remain<0?"ms-rose":"ms-gold")+'"><div class="k">'+(remain<0?"⚠️ বাজেট ছাড়িয়ে গেছে":"💰 বাজেট বাকি")+'</div><div class="v">'+fmtMoney(remain)+' <small>'+esc(curSym())+'</small></div></div>'
+        + '</div>'
+        + '<p class="sub" style="margin-top:8px">প্রতিটি খরচ যোগ হলে মাসিক খরচ ও হাতে জমা ক্যাশ — দুটো হিসাবই আপডেট হয়। নতুন টাকা হাতে এলে "শুরুর জমা ক্যাশ" বাড়িয়ে সেভ করুন।</p>'
+        + '<div class="row"><div><label class="f">শুরুর জমা ক্যাশ ('+esc(curSym())+')</label><input type="number" id="setCashStart" step="any" value="'+(+S.settings.cashStart||0)+'"></div>'
+        + '<div><label class="f">মাসিক বাজেট ('+esc(curSym())+')</label><input type="number" id="setBudget" step="any" value="'+(+S.settings.budget||0)+'"></div>'
+        + '<button class="btn shrink" data-act="save-balances">সেভ</button></div>'
+        + '</div>';
+
+      // খরচ যোগ করুন — the visual hero of the tab
+      html += '<div class="card exp-hero" id="expFormCard"><h2>🧾 খরচ যোগ করুন</h2>'
+        + '<p class="sub">খরচ হলেই এখানে লিখে ফেলুন — বাজেট আর হাতে জমা ক্যাশ, দুটো হিসাবই সাথে সাথে আপডেট হয়ে যাবে।</p>'
+        + '<div class="row"><input type="text" id="expTitle" placeholder="কীসে খরচ হলো?">'
+        + '<input type="number" id="expAmt" placeholder="পরিমাণ" step="any" style="flex:0 0 130px;min-width:110px">'
+        + '<select id="expCat" style="flex:0 0 150px;min-width:120px">'+EXP_CATS.map(function(c){ return '<option>'+c+'</option>'; }).join("")+'</select>'
+        + '<button class="btn shrink" data-act="exp-add">➕ যোগ করুন</button></div>'
+        + '<h3>এই মাসের খরচ ('+fmtMoney(spent)+' '+esc(curSym())+')</h3>';
+      var me = monthExpenses().slice().reverse();
+      if(!me.length) html += '<div class="empty">এই মাসে এখনো কোনো খরচ লেখা হয়নি।</div>';
+      html += me.slice(0,30).map(function(e){
+        return '<div class="item"><div class="grow"><div class="title">'+esc(e.title)+'</div><div class="meta">'+esc(e.cat)+' · '+shortDateBn(e.date)+'</div></div><div class="amt">−'+fmtMoney(e.amount)+' '+esc(curSym())+'</div><button class="icon-btn" data-act="exp-del" data-id="'+e.id+'" aria-label="মুছুন">✕</button></div>';
+      }).join("") + '</div>';
+
+      html += '<div class="ad-mid"></div>';
+      // Sadaqah full system (below টাকার হিসাব — owner's order)
+      html += '<div class="card" id="sadCard" style="border:1.5px solid var(--gold)"><h2>🤲 সাদাকা</h2>'
         + '<p class="sub">প্রতিদিনের সাদাকার নিয়ত করুন — টাকা প্রথমে আপনার সাদাকা বক্সে জমা হবে, পরে একসাথে দান করে "বিতরণ" চাপলেই বক্স খালি হবে।</p>'
-        + '<div class="stat-grid"><div class="stat"><div class="k">বক্সে জমা আছে</div><div class="v" style="color:var(--gold)">'+fmtMoney(box)+' <small>'+esc(cur())+'</small></div></div>'
-        + '<div class="stat"><div class="k">এই মাসে জমা</div><div class="v">'+fmtMoney(monthSadaqah)+' <small>'+esc(cur())+'</small></div></div>'
+        + '<div class="stat-grid"><div class="stat"><div class="k">বক্সে জমা আছে</div><div class="v" style="color:var(--gold)">'+fmtMoney(box)+' <small>'+esc(curSym())+'</small></div></div>'
+        + '<div class="stat"><div class="k">এই মাসে জমা</div><div class="v">'+fmtMoney(monthSadaqah)+' <small>'+esc(curSym())+'</small></div></div>'
         + '<div class="stat"><div class="k">বকেয়া দিন</div><div class="v" style="color:'+(pending.length?"var(--red)":"var(--brand)")+'">'+bn(pending.length)+' দিন</div></div></div>';
       if(plan){
-        html += '<p>পরিকল্পনা: <b>'+freqText(plan)+'</b> · প্রতিবার <b>'+fmtMoney(plan.amount)+' '+esc(cur())+'</b> · সময় <b>'+fmtTime12(plan.time)+'</b> · শুরু '+shortDateBn(plan.start)+'</p>';
+        html += '<p>পরিকল্পনা: <b>'+freqText(plan)+'</b> · প্রতিবার <b>'+fmtMoney(plan.amount)+' '+esc(curSym())+'</b> · সময় <b>'+fmtTime12(plan.time)+'</b> · শুরু '+shortDateBn(plan.start)+'</p>';
         if(pending.length){
           html += '<div class="banner amber" style="margin:8px 0">বকেয়া সাদাকা বাকি আছে '+bn(pending.length)+' দিনের ('+pending.map(shortDateBn).join(", ")+')।</div>'
             + '<button class="btn gold" data-act="sad-tick">✓ আজকের/বকেয়া সাদাকা বক্সে রাখলাম</button> ';
@@ -2079,7 +2401,7 @@
       }
       if(!plan || window._sadEdit){
         html += '<div id="sadPlanForm"><div class="row">'
-          + '<div><label class="f">প্রতিবারের পরিমাণ ('+esc(cur())+')</label><input type="number" id="sadAmt" min="0" step="any" value="'+(plan? plan.amount : 10)+'"></div>'
+          + '<div><label class="f">প্রতিবারের পরিমাণ ('+esc(curSym())+')</label><input type="number" id="sadAmt" min="0" step="any" value="'+(plan? plan.amount : 10)+'"></div>'
           + '<div><label class="f">কতদিন পরপর</label><select id="sadFreq">'
           + Object.keys(FREQ_LABEL).map(function(k){ return '<option value="'+k+'"'+(plan&&plan.freq===k?" selected":"")+'>'+FREQ_LABEL[k]+'</option>'; }).join("")+'</select></div>'
           + '<div><label class="f">নিজে লিখুন — কতদিন পরপর (দিন)</label><input type="number" id="sadCustomDays" min="1" step="1" value="'+(plan && plan.step ? plan.step : 7)+'"></div>'
@@ -2089,43 +2411,13 @@
       }
       if(S.sadaqah.entries.length){
         html += '<h3>সাদাকার ইতিহাস</h3>' + S.sadaqah.entries.slice().reverse().slice(0,8).map(function(e){
-          return '<div class="item"><div class="grow"><div class="title">'+(e.type==="in"? "বক্সে জমা" : "দান (বিতরণ)")+(e.note? " — "+esc(e.note) : "")+'</div><div class="meta">'+shortDateBn(e.date)+'</div></div><div class="amt" style="color:'+(e.type==="in"?"var(--gold)":"var(--brand)")+'">'+(e.type==="in"?"+":"−")+fmtMoney(e.amount)+' '+esc(cur())+'</div></div>';
+          return '<div class="item"><div class="grow"><div class="title">'+(e.type==="in"? "বক্সে জমা" : "দান (বিতরণ)")+(e.note? " — "+esc(e.note) : "")+'</div><div class="meta">'+shortDateBn(e.date)+'</div></div><div class="amt" style="color:'+(e.type==="in"?"var(--gold)":"var(--brand)")+'">'+(e.type==="in"?"+":"−")+fmtMoney(e.amount)+' '+esc(curSym())+'</div></div>';
         }).join("");
       }
       html += '</div>';
 
-      html += '<div class="ad-mid"></div>';
-      // Dual balance
-      html += '<div class="card"><h2>💰 টাকার হিসাব</h2>'
-        + '<div class="stat-grid">'
-        + '<div class="stat"><div class="k"><b>হাতে জমা ক্যাশ</b></div><div class="v" style="color:var(--brand)">'+fmtMoney(cashInHand())+' <small>'+esc(cur())+'</small></div></div>'
-        + '<div class="stat"><div class="k">মাসিক বাজেট</div><div class="v">'+fmtMoney(S.settings.budget)+' <small>'+esc(cur())+'</small></div></div>'
-        + '<div class="stat"><div class="k">এই মাসে খরচ</div><div class="v">'+fmtMoney(spent)+' <small>'+esc(cur())+'</small></div></div>'
-        + '<div class="stat"><div class="k">বাজেট বাকি</div><div class="v" style="color:'+(remain<0?"var(--red)":"var(--brand)")+'">'+fmtMoney(remain)+' <small>'+esc(cur())+'</small></div></div>'
-        + '</div>'
-        + '<p class="sub">প্রতিটি খরচ যোগ হলে বাজেটের খরচ ও হাতে জমা ক্যাশ — দুটো থেকেই কমে। ক্যাশ হাতে এলে "ক্যাশ যোগ" করুন।</p>'
-        + '<div class="row"><div><label class="f">শুরুর জমা ক্যাশ ('+esc(cur())+')</label><input type="number" id="setCashStart" step="any" value="'+(+S.settings.cashStart||0)+'"></div>'
-        + '<div><label class="f">মাসিক বাজেট ('+esc(cur())+')</label><input type="number" id="setBudget" step="any" value="'+(+S.settings.budget||0)+'"></div>'
-        + '<button class="btn shrink" data-act="save-balances">সেভ</button></div>'
-        + '<h3>ক্যাশ যোগ করুন</h3><div class="row"><input type="text" id="cashNote" placeholder="কোথা থেকে এলো? (যেমন: বেতন)"><input type="number" id="cashAmt" placeholder="পরিমাণ" step="any" style="flex:0 0 130px;min-width:110px"><button class="btn shrink" data-act="cash-add">যোগ</button></div>'
-        + (S.cashAdds.length? S.cashAdds.slice().reverse().slice(0,5).map(function(c){ return '<div class="item"><div class="grow"><div class="title">'+esc(c.note||"ক্যাশ যোগ")+'</div><div class="meta">'+shortDateBn(c.date)+'</div></div><div class="amt" style="color:var(--brand)">+'+fmtMoney(c.amount)+'</div><button class="icon-btn" data-act="cash-del" data-id="'+c.id+'" aria-label="মুছুন">✕</button></div>'; }).join("") : "")
-        + '</div>';
-
-      // Expenses
-      html += '<div class="card"><h2>🧾 খরচ যোগ করুন</h2>'
-        + '<div class="row"><input type="text" id="expTitle" placeholder="কীসে খরচ হলো?">'
-        + '<input type="number" id="expAmt" placeholder="পরিমাণ" step="any" style="flex:0 0 130px;min-width:110px">'
-        + '<select id="expCat" style="flex:0 0 150px;min-width:120px">'+EXP_CATS.map(function(c){ return '<option>'+c+'</option>'; }).join("")+'</select>'
-        + '<button class="btn shrink" data-act="exp-add">যোগ করুন</button></div>'
-        + '<h3>এই মাসের খরচ ('+fmtMoney(spent)+' '+esc(cur())+')</h3>';
-      var me = monthExpenses().slice().reverse();
-      if(!me.length) html += '<div class="empty">এই মাসে এখনো কোনো খরচ লেখা হয়নি।</div>';
-      html += me.slice(0,30).map(function(e){
-        return '<div class="item"><div class="grow"><div class="title">'+esc(e.title)+'</div><div class="meta">'+esc(e.cat)+' · '+shortDateBn(e.date)+'</div></div><div class="amt">−'+fmtMoney(e.amount)+' '+esc(cur())+'</div><button class="icon-btn" data-act="exp-del" data-id="'+e.id+'" aria-label="মুছুন">✕</button></div>';
-      }).join("") + '</div>';
-
-      // Debts
-      html += '<div class="card"><h2>🤝 ধার-দেনা</h2>'
+      // Debts — its own warm orange colour scheme
+      html += '<div class="card debt-card"><h2>🤝 ধার-দেনা</h2>'
         + '<div class="row"><input type="text" id="debtPerson" placeholder="কার কাছে / কে দিল">'
         + '<input type="number" id="debtAmt" placeholder="পরিমাণ" step="any" style="flex:0 0 120px;min-width:100px">'
         + '<select id="debtDir" style="flex:0 0 150px;min-width:130px"><option value="পাব">আমি পাব (সে ধার নিয়েছে)</option><option value="দেব">আমি দেব (আমি ধার নিয়েছি)</option></select>'
@@ -2137,8 +2429,8 @@
           + '<button class="icon-btn" data-act="debt-del" data-id="'+d.id+'" aria-label="মুছুন">✕</button></div>';
       }).join("") + '</div>';
 
-      // Zakat
-      html += '<div class="card"><h2>🕌 যাকাত ক্যালকুলেটর</h2>'
+      // Zakat — its own teal colour scheme
+      html += '<div class="card zakat-card"><h2>🕌 যাকাত ক্যালকুলেটর</h2>'
         + '<p class="sub">নিসাব: সোনা ৮৭.৪৮ গ্রাম অথবা রুপা ৬১২.৩৬ গ্রাম। সম্পদ নিসাব পৌঁছালে মোটের ২.৫% যাকাত। নিজের এলাকার সোনা/রুপার গ্রামপ্রতি দাম বসান।</p>'
         + '<div class="row"><div><label class="f">নগদ টাকা</label><input type="number" id="zCash" step="any" value="0"></div>'
         + '<div><label class="f">সোনা (গ্রাম)</label><input type="number" id="zGoldG" step="any" value="0"></div>'
@@ -2162,16 +2454,34 @@
       var ds = todayStr(), log = dayLog(ds);
       var todosToday = S.todos.filter(function(t){ return t.date===ds; });
       var html = "";
-      // Study routine FIRST (user asked: routine on top)
-      html += '<div class="card"><h2>📚 পড়াশোনার রুটিন</h2>'
+      // Countdown FIRST — at the very top of the Time tab (owner's order)
+      var cdNearT = null, cdNearDlT = null;
+      S.countdowns.forEach(function(c){ var d = daysBetween(ds, c.date); if(d >= 0 && (cdNearDlT === null || d < cdNearDlT)){ cdNearT = c; cdNearDlT = d; } });
+      html += '<div class="card tint-lav cd-card"><h2 class="cd-title">⏳ কাউন্টডাউন</h2>'
+        + '<div class="cd-mid"><div class="cd-char">'+cdCharSvg()+'</div><div class="cd-lines">'
+        + (cdNearT
+            ? '<div class="cd-near">সবচেয়ে কাছের দিন: <b>'+esc(cdNearT.title)+'</b> — আর মাত্র <b>'+bn(cdNearDlT)+' দিন</b> বাকি!</div>'
+              + (cdNearDlT <= 7 ? '<div class="cd-urg">⏰ সময় ঘনিয়ে আসছে — প্রস্তুতি গুছিয়ে ফেলুন!</div>' : "")
+            : '<div class="cd-near">বিড়ালছানা বালিঘড়ি নিয়ে অপেক্ষায় আছে…</div>')
+        + cdRotHtml()
+        + '</div></div>'
+        + '<p class="sub">নিজের গুরুত্বপূর্ণ তারিখ যোগ করুন — দিন নিজে নিজে কমতে থাকবে।</p>'
+        + '<div class="row"><input type="text" id="cdTitle" placeholder="কীসের কাউন্টডাউন? (যেমন: পরীক্ষা)"><input type="date" id="cdDate" style="flex:0 0 160px;min-width:140px"><button class="btn shrink" data-act="cd-add">যোগ</button></div>';
+      if(!S.countdowns.length) html += '<div class="empty">এখনো কোনো কাউন্টডাউন নেই।</div>';
+      html += S.countdowns.map(function(c){
+        return cdTileHtml(c, daysBetween(ds, c.date));
+      }).join("") + '</div>';
+
+      // Study routine — its own indigo colour scheme
+      html += '<div class="card routine-card"><h2>📚 পড়াশোনার রুটিন</h2>'
         + '<div class="row"><input type="time" id="rtTime" style="flex:0 0 130px;min-width:110px"><input type="text" id="rtTitle" placeholder="কী পড়বেন / কোন কাজ?"><button class="btn shrink" data-act="routine-add">যোগ</button></div>';
       if(!S.routine.length) html += '<div class="empty">রুটিন খালি — সময় ও বিষয় যোগ করুন।</div>';
       html += S.routine.slice().sort(function(a,b){ return a.time.localeCompare(b.time); }).map(function(r){
         return '<div class="item"><div class="amt" style="color:var(--brand)">'+fmtTime12(r.time)+'</div><div class="grow"><div class="title">'+esc(r.title)+'</div></div><button class="icon-btn" data-act="routine-del" data-id="'+r.id+'" aria-label="মুছুন">✕</button></div>';
       }).join("") + '</div>';
 
-      // To-dos
-      html += '<div class="card"><h2 style="text-align:center">✅ আজকের কাজের তালিকা</h2>'
+      // To-dos — its own warm amber colour scheme
+      html += '<div class="card todo-card"><h2 style="text-align:center">✅ আজকের কাজের তালিকা</h2>'
         + '<div class="row"><input type="text" id="todoText" placeholder="নতুন কাজ লিখুন…"><button class="btn shrink" data-act="todo-add">যোগ করুন</button></div>';
       if(!todosToday.length) html += '<div class="empty">আজকের তালিকা খালি।</div>';
       html += todosToday.map(function(t){
@@ -2185,13 +2495,15 @@
       }
       html += '<div style="margin-top:8px"><button class="btn ghost small" data-act="todo-clear-done">সম্পন্নগুলো মুছুন</button></div></div>';
 
-      // Stopwatch (framed card + in-card Rushd ad) + Focus timer
-      html += '<div class="grid2"><div class="card sw-card"><h2>⏱ স্টপওয়াচ</h2><div class="timer-face" id="swFace">'+fmtTimer(swSec)+'</div>'
+      // Stopwatch (rabbit cartoon) + Focus timer (owl cartoon, redesigned)
+      html += '<div class="grid2"><div class="card sw-card"><h2>⏱ স্টপওয়াচ</h2><div class="timer-cartoon">'+rabbitSvg()+'</div><div class="timer-face" id="swFace">'+fmtTimer(swSec)+'</div>'
         + '<div class="timer-btns"><button class="btn" data-act="sw-toggle">'+(swRun?"থামান":"শুরু")+'</button><button class="btn ghost" data-act="sw-reset">রিসেট</button></div><div class="ad-incard"></div></div>'
-        + '<div class="card"><h2>🎯 ফোকাস টাইমার</h2><div class="timer-face" id="fcFace">'+fmtTimer(fcSec)+'</div>'
-        + '<div class="seg" style="justify-content:center;margin-bottom:10px">'
+        + '<div class="card fc-card"><h2>🎯 ফোকাস টাইমার</h2><div class="timer-cartoon">'+owlSvg()+'</div><div class="timer-face" id="fcFace">'+fmtTimer(fcSec)+'</div>'
+        + '<div class="seg" style="justify-content:center;margin-bottom:4px">'
         + [15,25,45,60].map(function(m){ return '<button data-act="fc-set" data-min="'+m+'" class="'+(fcTotal===m*60?"on":"")+'">'+bn(m)+' মিনিট</button>'; }).join("")+'</div>'
-        + '<div class="timer-btns"><button class="btn" data-act="fc-toggle">'+(fcRun?"থামান":"শুরু")+'</button><button class="btn ghost" data-act="fc-reset">রিসেট</button></div></div></div>';
+        + '<div class="fc-custom"><div><label class="f" for="fcCustomMin">নিজের পছন্দের সময় (মিনিট)</label><input type="number" id="fcCustomMin" min="1" max="240" placeholder="যেমন: ৩০"></div>'
+        + '<button class="btn shrink" data-act="fc-custom">সেট করুন</button></div>'
+        + '<div class="timer-btns" style="margin-top:10px"><button class="btn" data-act="fc-toggle">'+(fcRun?"থামান":"শুরু")+'</button><button class="btn ghost" data-act="fc-reset">রিসেট</button></div></div></div>';
 
       // Screen time (hours + minutes inputs)
       html += '<div class="card"><h2>📱 ডিজিটাল ওয়েলবিং — আজকের স্ক্রিন টাইম</h2>'
@@ -2201,13 +2513,6 @@
         + '<p class="sub" style="margin-top:8px">আজ মোট: <b>'+fmtDur((+log.screenH||0)*60 + (+log.screenM||0))+'</b></p></div>';
 
       html += '<div class="ad-mid"></div>';
-      // Countdowns
-      html += '<div class="card"><h2>⏳ কাউন্টডাউন</h2><p class="sub">নিজের গুরুত্বপূর্ণ তারিখ যোগ করুন — দিন নিজে নিজে কমতে থাকবে।</p>'
-        + '<div class="row"><input type="text" id="cdTitle" placeholder="কীসের কাউন্টডাউন? (যেমন: পরীক্ষা)"><input type="date" id="cdDate" style="flex:0 0 160px;min-width:140px"><button class="btn shrink" data-act="cd-add">যোগ</button></div>';
-      if(!S.countdowns.length) html += '<div class="empty">এখনো কোনো কাউন্টডাউন নেই।</div>';
-      html += S.countdowns.map(function(c){
-        return cdTileHtml(c, daysBetween(ds, c.date));
-      }).join("") + '</div>';
 
       document.getElementById("tab-time").innerHTML = html;
     }
@@ -2219,19 +2524,25 @@
       var np = nextPrayerInfo();
       var content = dailyContent(ds);
       var html = "";
-      html += '<div class="card" id="worshipPrayers"><h2>🕌 নামাজের সময় — '+esc(S.settings.city)+', '+esc(S.settings.country)+'</h2>'
-        + (prayerData && prayerData.hijri ? '<p class="sub">'+prayerData.hijri+'</p>' : '<p class="sub">Aladhan API থেকে আজকের সময়সূচি (Egyptian method)।</p>');
-      html += PRAYERS.map(function(p){
+      html += '<div class="card pray-card" id="worshipPrayers"><h2>🕌 নামাজের সময়</h2>'
+        + '<div class="pray-loc"><span class="loc-name">📍 '+esc(prayerPlaceLabel())+'</span>'
+        + '<button class="btn ghost small" data-act="prayer-geo">📍 আমার লোকেশন ব্যবহার করুন</button>'
+        + '<span class="chip">আজ '+bn(prayersDone(ds))+' / '+bn(5)+' ওয়াক্ত সম্পন্ন</span></div>'
+        + (prayerData && prayerData.hijri ? '<p class="sub">'+prayerData.hijri+' · Aladhan থেকে আজকের সময়সূচি</p>' : '<p class="sub">Aladhan API থেকে আজকের সময়সূচি।</p>');
+      html += '<div class="pray-grid">' + PRAYERS.map(function(p){
         var isNext = np && np.name===p.name;
-        return '<div class="prayer-row'+(isNext?" next":"")+'"><span class="pname">'+p.name+(isNext?' <span class="chip">পরের</span>':"")+'</span><span class="ptime">'+fmtTime12(t[p.key])+'</span>'
-          + (FIVE.indexOf(p.key)>=0 ? '<button class="btn '+(log.prayers[p.key]?"ghost":"")+' small" data-act="prayer-tick" data-k="'+p.key+'">'+(log.prayers[p.key]?"✓ পড়েছি":"পড়েছি")+'</button>' : "") + '</div>';
-      }).join("");
-      html += '<div style="margin-top:8px"><span class="chip">আজ '+bn(prayersDone(ds))+' / '+bn(5)+' ওয়াক্ত সম্পন্ন</span></div></div>';
+        var tickable = FIVE.indexOf(p.key)>=0;
+        return '<div class="pray-tile pt-'+p.key+(isNext?" next":"")+'">'
+          + (isNext? '<span class="pt-next">পরের</span>' : "")
+          + '<div class="pt-name">'+p.name+'</div><div class="pt-time">'+fmtTime12(t[p.key])+'</div>'
+          + (tickable ? '<button class="pt-tick'+(log.prayers[p.key]?" done":"")+'" data-act="prayer-tick" data-k="'+p.key+'">'+(log.prayers[p.key]?"✓ পড়েছি":"পড়েছি")+'</button>' : '<div class="pt-tick" style="visibility:hidden">.</div>')
+          + '</div>';
+      }).join("") + '</div></div>';
 
-      // আজকের আমল
-      html += '<div class="card"><h2>📖 আজকের আমল</h2>'
-        + '<div class="row"><div><label class="f">কুরআন তিলাওয়াত (পৃষ্ঠা)</label><input type="number" id="amPages" min="0" value="'+(+log.quranPages||0)+'"></div>'
-        + '<div><label class="f">সূরা (নাম/নম্বর)</label><input type="text" id="amSurah" placeholder="যেমন: সূরা আল-কাহফ" value="'+esc(log.quranSurah)+'"></div>'
+      // আজকের আমল — vibrant redesign
+      html += '<div class="card amal-card"><h2>📖 আজকের আমল</h2>'
+        + '<div class="row"><div><label class="f">কুরআন তিলাওয়াত — পৃষ্ঠা (ঐচ্ছিক)</label><input type="number" id="amPages" min="0" value="'+(+log.quranPages||0)+'"></div>'
+        + '<div><label class="f">সূরার নাম/নম্বর (ঐচ্ছিক)</label><input type="text" id="amSurah" placeholder="যেমন: সূরা আল-কাহফ" value="'+esc(log.quranSurah)+'"></div>'
         + '<button class="btn shrink" data-act="amal-save">সেভ</button></div>'
         + '<label class="checkline"><input type="checkbox" data-act-change="amal-check" data-k="morning"'+(log.morning?" checked":"")+'><span class="grow">🌅 সকালের আজকার পড়েছি</span></label>'
         + '<label class="checkline"><input type="checkbox" data-act-change="amal-check" data-k="evening"'+(log.evening?" checked":"")+'><span class="grow">🌆 সন্ধ্যার আজকার পড়েছি</span></label>'
@@ -2244,9 +2555,9 @@
       html += '<div class="card hadith-card"><h2 style="text-align:center">🌙 আজকের '+esc(content.kind)+' — '+esc(content.cat)+'</h2>'
         + '<div class="hadith-wrap">'
         + '<a class="side-btn" href="https://t.me/IslamicInfoHub_bot" target="_blank" rel="noopener"><span class="sb-ic">⚖️</span><span>ফিকহ খুঁজুন</span></a>'
-        + '<div class="hadith-main"><p class="ar" dir="rtl" style="font-size:1.5rem;line-height:2;text-align:center;margin:0">'+esc(content.arabic)+'</p>'
-        + '<p style="text-align:center;margin:8px 0 0">'+esc(content.bengali)+'</p>'
-        + '<p class="sub" style="text-align:center;margin:4px 0 0">'+esc(content.source)+'</p></div>'
+        + '<div class="hadith-main"><p class="ar" dir="rtl" style="font-size:1.12rem;line-height:1.85;text-align:center;margin:0">'+esc(content.arabic)+'</p>'
+        + '<p style="text-align:center;margin:5px 0 0;font-size:.93rem">'+esc(content.bengali)+'</p>'
+        + '<p class="sub" style="text-align:center;margin:3px 0 0">'+esc(content.source)+'</p></div>'
         + '<a class="side-btn" href="https://t.me/IslamicInfoHub_bot" target="_blank" rel="noopener"><span class="sb-ic">🔍</span><span>হাদিস খুঁজুন</span></a>'
         + '</div>'
         + '<div style="text-align:center;margin-top:12px"><button class="btn ghost small" data-act="next-content">আরেকটি দেখুন</button></div></div>';
@@ -2427,38 +2738,65 @@
         }, "image/jpeg", q);
       }).catch(function(){ toast("ছবি প্রসেস করা যায়নি"); });
     }
+    function toolAge(){
+      var dob = val("ageDob"), out = document.getElementById("ageResult");
+      if(!dob || !out) return toast("জন্ম তারিখ দিন");
+      var b = new Date(dob + "T12:00:00"), now = new Date();
+      if(isNaN(b.getTime()) || b > now){ out.textContent = "সঠিক জন্ম তারিখ দিন — ভবিষ্যতের তারিখ হতে পারবে না।"; return; }
+      var y = now.getFullYear() - b.getFullYear(), m = now.getMonth() - b.getMonth(), d = now.getDate() - b.getDate();
+      if(d < 0){ m--; d += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+      if(m < 0){ y--; m += 12; }
+      var totalDays = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(b.getFullYear(), b.getMonth(), b.getDate())) / 86400000);
+      out.innerHTML = "🎂 আপনার বয়স: <b>" + bn(y) + " বছর " + bn(m) + " মাস " + bn(d) + " দিন</b><br>মোট " + bn(totalDays.toLocaleString("en-US")) + " দিন পূর্ণ হয়েছে।";
+    }
+    function toolBmi(){
+      var h = parseFloat(val("bmiH")), w = parseFloat(val("bmiW")), out = document.getElementById("bmiResult");
+      if(!out) return;
+      if(!(h > 0) || !(w > 0)){ out.textContent = "উচ্চতা (সে.মি.) ও ওজন (কেজি) দুটোই দিন।"; return; }
+      var bmi = w / Math.pow(h / 100, 2);
+      var cat = bmi < 18.5 ? "কম ওজন — পুষ্টিকর খাবার বাড়ান" : bmi < 25 ? "স্বাভাবিক — আলহামদুলিল্লাহ, এভাবেই ধরে রাখুন" : bmi < 30 ? "অতিরিক্ত ওজন — হাঁটাহাঁটি ও খাবারে যত্ন নিন" : "স্থূলতা — ডাক্তারের পরামর্শ নেওয়া ভালো";
+      out.innerHTML = "⚖️ আপনার BMI: <b>" + bn(bmi.toFixed(1)) + "</b><br>শ্রেণি: " + cat + "।";
+    }
+    function toolCase(mode){
+      var ta = document.getElementById("caseText");
+      if(!ta || !ta.value.trim()) return toast("আগে লেখা লিখুন");
+      if(mode === "upper") ta.value = ta.value.toUpperCase();
+      else if(mode === "lower") ta.value = ta.value.toLowerCase();
+      else ta.value = ta.value.toLowerCase().replace(/(^|\s|[("'])(\S)/g, function(m, p1, p2){ return p1 + p2.toUpperCase(); });
+      toast("হয়ে গেছে ✓");
+    }
 
     /* ================= MORE ================= */
     var vaultCache = {}; // docId -> files array
     function renderTools(){
       var html = "";
-      html += '<div class="card"><h2>🧰 টুলস</h2><p class="sub">সব টুল আপনার ব্রাউজারেই চলে — কোনো ফাইল কোথাও আপলোড হয় না। তৈরি ফাইল সরাসরি ডাউনলোড হবে।</p>'
-        + '<div class="tools-layout"><div class="tools-list">'
-        + '<details class="tool"><summary>🖼 ছবি থেকে PDF</summary>'
+      html += '<div class="card"><h2>🧰 টুলস</h2><p class="sub">সব টুল আপনার ব্রাউজারেই চলে — কোনো ফাইল কোথাও আপলোড হয় না। তৈরি ফাইল সরাসরি ডাউনলোড হবে। যেকোনো টুলে চাপ দিলে তা খুলবে।</p>'
+        + '<div class="tools-grid">'
+        + '<details class="tool tool-c1"><summary>🖼 ছবি থেকে PDF</summary>'
         + '<div class="ad-mid"></div>'
         + '<p class="sub">একাধিক ছবি বাছাই করুন — প্রতিটি ছবি এক পৃষ্ঠা করে একটি PDF হবে।</p>'
         + '<label class="btn ghost small" style="cursor:pointer">ছবি বাছাই করুন<input type="file" accept="image/*" multiple data-tool-input="imgpdf" style="display:none"></label>'
         + '<div class="tool-files" id="toollist-imgpdf"></div>'
         + '<div style="margin-top:10px"><button class="btn" data-act="tool-imgpdf">PDF তৈরি ও ডাউনলোড</button></div></details>'
-        + '<details class="tool"><summary>📄 PDF Merge — একাধিক PDF এক করুন</summary>'
+        + '<details class="tool tool-c2"><summary>📄 PDF Merge — একাধিক PDF এক করুন</summary>'
         + '<div class="ad-mid"></div>'
         + '<p class="sub">দুই বা ততোধিক PDF বাছাই করুন — বাছাইয়ের ক্রমেই পৃষ্ঠাগুলো জুড়বে।</p>'
         + '<label class="btn ghost small" style="cursor:pointer">PDF বাছাই করুন<input type="file" accept="application/pdf" multiple data-tool-input="pdfmerge" style="display:none"></label>'
         + '<div class="tool-files" id="toollist-pdfmerge"></div>'
         + '<div style="margin-top:10px"><button class="btn" data-act="tool-pdfmerge">Merge করে ডাউনলোড</button></div></details>'
-        + '<details class="tool"><summary>🧩 ছবি Merge — এক ছবিতে জুড়ুন</summary>'
+        + '<details class="tool tool-c3"><summary>🧩 ছবি Merge — এক ছবিতে জুড়ুন</summary>'
         + '<div class="ad-mid"></div>'
         + '<p class="sub">একাধিক ছবি উপর-নিচে বা পাশাপাশি জুড়ে একটি ছবি বানান।</p>'
         + '<label class="btn ghost small" style="cursor:pointer">ছবি বাছাই করুন<input type="file" accept="image/*" multiple data-tool-input="imgmerge" style="display:none"></label>'
         + '<div class="tool-files" id="toollist-imgmerge"></div>'
         + '<div class="row" style="margin-top:8px"><div><label class="f">সাজানোর ধরন</label><select id="toolMergeDir"><option value="vertical">উপর-নিচে (লম্বা)</option><option value="horizontal">পাশাপাশি</option></select></div>'
         + '<button class="btn shrink" data-act="tool-imgmerge">ছবি তৈরি ও ডাউনলোড</button></div></details>'
-        + '<details class="tool"><summary>✍ লেখা থেকে PDF</summary>'
+        + '<details class="tool tool-c4"><summary>✍ লেখা থেকে PDF</summary>'
         + '<div class="ad-mid"></div>'
         + '<p class="sub">বাংলা বা ইংরেজি লেখা লিখুন বা পেস্ট করুন — PDF হয়ে ডাউনলোড হবে।</p>'
         + '<textarea id="toolText" rows="6" placeholder="এখানে লেখা লিখুন…"></textarea>'
         + '<div style="margin-top:10px"><button class="btn" data-act="tool-textpdf">PDF তৈরি ও ডাউনলোড</button></div></details>'
-        + '<details class="tool"><summary>🗜 ছবি Resize / Compress</summary>'
+        + '<details class="tool tool-c5"><summary>🗜 ছবি Resize / Compress</summary>'
         + '<div class="ad-mid"></div>'
         + '<p class="sub">ছবির সাইজ কমিয়ে ডাউনলোড করুন — পাঠানো বা আপলোডের জন্য সুবিধাজনক।</p>'
         + '<label class="btn ghost small" style="cursor:pointer">ছবি বাছাই করুন<input type="file" accept="image/*" data-tool-input="compress" style="display:none"></label>'
@@ -2467,7 +2805,24 @@
         + '<div><label class="f">কোয়ালিটি</label><select id="toolCompQuality"><option value="0.5">কম (ছোট ফাইল)</option><option value="0.7" selected>মাঝারি</option><option value="0.9">ভালো</option></select></div>'
         + '<button class="btn shrink" data-act="tool-compress">Compress ও ডাউনলোড</button></div>'
         + '<div id="toolCompInfo" class="meta" style="margin-top:8px"></div></details>'
-        + '</div><aside class="ad-rail" aria-label="বিজ্ঞাপন"></aside></div></div>';
+        + '<details class="tool tool-c6"><summary>🎂 বয়স ক্যালকুলেটর</summary>'
+        + '<p class="sub">জন্ম তারিখ দিলেই সঠিক বয়স — বছর, মাস ও দিনে হিসাব হয়ে যাবে।</p>'
+        + '<div><label class="f">জন্ম তারিখ</label><input type="date" id="ageDob"></div>'
+        + '<div style="margin-top:10px"><button class="btn" data-act="tool-age">বয়স হিসাব করুন</button></div>'
+        + '<div class="tool-result" id="ageResult"></div></details>'
+        + '<details class="tool tool-c7"><summary>⚖️ BMI ক্যালকুলেটর</summary>'
+        + '<p class="sub">উচ্চতা ও ওজন দিলে আপনার BMI আর কোন শ্রেণিতে পড়ছেন তা জানা যাবে।</p>'
+        + '<div class="row"><div><label class="f">উচ্চতা (সে.মি.)</label><input type="number" id="bmiH" min="0" step="any" placeholder="যেমন: ১৬৫"></div>'
+        + '<div><label class="f">ওজন (কেজি)</label><input type="number" id="bmiW" min="0" step="any" placeholder="যেমন: ৬০"></div></div>'
+        + '<div style="margin-top:10px"><button class="btn" data-act="tool-bmi">BMI হিসাব করুন</button></div>'
+        + '<div class="tool-result" id="bmiResult"></div></details>'
+        + '<details class="tool tool-c8"><summary>🔤 লেখা বড়/ছোট হাতের করুন</summary>'
+        + '<p class="sub">ইংরেজি লেখাকে এক চাপে UPPERCASE, lowercase বা Title Case-এ বদলে দিন।</p>'
+        + '<textarea id="caseText" rows="5" placeholder="এখানে ইংরেজি লেখা লিখুন বা পেস্ট করুন…"></textarea>'
+        + '<div class="row" style="margin-top:8px"><button class="btn small shrink" data-act="tool-case" data-mode="upper">ABC বড় হাতের</button>'
+        + '<button class="btn small shrink" data-act="tool-case" data-mode="lower">abc ছোট হাতের</button>'
+        + '<button class="btn small shrink" data-act="tool-case" data-mode="title">Abc Title Case</button></div></details>'
+        + '</div><div class="ad-mid"></div></div>';
       document.getElementById("tab-tools").innerHTML = html;
       renderToolLists();
     }
@@ -2859,7 +3214,7 @@
         + '<div class="card"><h2>🔐 আমার অ্যাকাউন্ট</h2>' + accountCardHtml() + '</div>'
         + '<div class="card"><h2>⚙ অ্যাপ সেটিংস</h2>'
         + settingsExtraHtml()
-        + '<div class="row"><div><label class="f">মুদ্রার নাম (যেমন EGP, BDT, USD)</label><input type="text" id="setCurrency" value="'+esc(S.settings.currency)+'"></div>'
+        + '<div class="row"><div><label class="f">মুদ্রা (Currency)</label><select id="setCurrency">'+currencyOptionsHtml()+'</select></div>'
         + '<div><label class="f">মাসিক বাজেট ('+esc(cur())+')</label><input type="number" id="setBudgetSet" step="any" min="0" value="'+(+S.settings.budget||0)+'"></div></div>'
         + '<div class="row"><div><label class="f">নামাজের শহর</label><input type="text" id="setCity" value="'+esc(S.settings.city)+'"></div>'
         + '<div><label class="f">দেশ</label><input type="text" id="setCountry" value="'+esc(S.settings.country)+'"></div></div>'
@@ -4195,6 +4550,9 @@
         case "open-feedback": openFeedback(); break;
         case "ann-close": if(S.annDismissed.indexOf(id)<0){ S.annDismissed.push(id); save(); } renderAll(); break;
         case "goto-money": switchTab("money"); break;
+        case "goto-expform": switchTab("money"); setTimeout(function(){ var ef=document.getElementById("expFormCard"); if(ef) ef.scrollIntoView({behavior:"smooth", block:"start"}); var et=document.getElementById("expTitle"); if(et) et.focus({preventScroll:true}); }, 120); break;
+        case "prayer-geo": useMyLocation(); break;
+        case "note-save": { var qnEl=document.getElementById("quickNote"); if(qnEl) S.quickNote = qnEl.value; save(); toast("সেভ হয়েছে ✅"); break; }
         case "goto-friends": switchTab("friends"); break;
         case "app-install": doAppInstall(); break;
         case "goto-time": switchTab("time"); break;
@@ -4658,6 +5016,7 @@
         case "sw-toggle": swRun=!swRun; if(swRun){ swTimer=setInterval(function(){ swSec++; var f=document.getElementById("swFace"); if(f) f.textContent=fmtTimer(swSec); },1000); } else clearInterval(swTimer); renderTime(); break;
         case "sw-reset": swRun=false; clearInterval(swTimer); swSec=0; renderTime(); break;
         case "fc-set": fcTotal=(+b.getAttribute("data-min"))*60; fcSec=fcTotal; fcRun=false; clearInterval(fcTimer); renderTime(); break;
+        case "fc-custom": { var fm=num("fcCustomMin"); if(fm<1 || fm>240) return toast("১ থেকে ২৪০ মিনিটের মধ্যে সময় দিন"); fcTotal=Math.round(fm)*60; fcSec=fcTotal; fcRun=false; clearInterval(fcTimer); renderTime(); toast("ফোকাস টাইমার সেট হয়েছে: "+bn(Math.round(fm))+" মিনিট"); break; }
         case "fc-toggle": fcRun=!fcRun; if(fcRun){ fcTimer=setInterval(function(){ if(fcSec>0){ fcSec--; var f2=document.getElementById("fcFace"); if(f2) f2.textContent=fmtTimer(fcSec); } if(fcSec<=0){ clearInterval(fcTimer); fcRun=false; toast("ফোকাস সময় শেষ! মাশাআল্লাহ 🎯"); renderTime(); } },1000); } else clearInterval(fcTimer); renderTime(); break;
         case "fc-reset": fcRun=false; clearInterval(fcTimer); fcSec=fcTotal; renderTime(); break;
         /* worship */
@@ -4683,9 +5042,14 @@
         case "tl-add": { var tlt=val("tlTitle"), tll=val("tlLink"); if(!tlt||!tll) return toast("নাম ও লিংক দিন"); S.timedLinks.push({id:uid(), title:tlt, link:tll, date:val("tlDate")||ds, time:val("tlTime")||"09:00", done:false, snoozeUntil:""}); save(); renderAll(); checkPopups(); break; }
         case "tl-del": S.timedLinks=S.timedLinks.filter(function(x){return x.id!==id;}); save(); renderAll(); break;
         case "settings-save": { S.settings.currency=val("setCurrency")||"EGP"; S.settings.budget=num("setBudgetSet"); S.settings.city=val("setCity")||"Cairo"; S.settings.country=val("setCountry")||"Egypt";
-            try{ localStorage.removeItem("pd_prayer_"+ds+"_"+S.settings.city+"_"+S.settings.country); }catch(e){}
+            /* A manual city/country in Settings takes over from the cached
+               device location, so prayer times follow what was just typed. */
+            try{ localStorage.removeItem("tb_geo"); localStorage.removeItem("pd_prayer_"+ds+"_"+S.settings.city+"_"+S.settings.country); }catch(e){}
             prayerData=null; save(); updateGreeting(); loadPrayers(); renderAll(); toast("সেটিংস সেভ হয়েছে"); break; }
         /* tools */
+        case "tool-age": toolAge(); break;
+        case "tool-bmi": toolBmi(); break;
+        case "tool-case": toolCase(b.getAttribute("data-mode")); break;
         case "tool-imgpdf": toolImgToPdf(); break;
         case "tool-pdfmerge": toolPdfMerge(); break;
         case "tool-imgmerge": toolImgMerge(); break;
@@ -4743,7 +5107,9 @@
       }
       var act = el.getAttribute && el.getAttribute("data-act-change"); if(!act) return;
       var id = el.getAttribute("data-id"), ds = todayStr();
-      if(act==="todo-toggle"){
+      if(act==="currency-set"){
+        S.settings.currency = el.value || "EGP"; save(); renderAll(); toast("মুদ্রা সেট হয়েছে: " + cur());
+      } else if(act==="todo-toggle"){
         var t = S.todos.find(function(x){ return x.id===id; });
         if(t){ t.done = el.checked; t.completedAt = el.checked? ds : ""; save(); renderAll(); }
       } else if(act==="amal-check"){
@@ -4843,6 +5209,14 @@
     tickClock();
     setTimeout(maybeShowLogin, 900);
     setInterval(tickClock, 1000);
+    // Countdown motivational lines rotate every 4 seconds (Home + Time cards)
+    var cdRotIdx = 0;
+    setInterval(function(){
+      var els = document.querySelectorAll(".cd-rot");
+      if(!els.length) return;
+      cdRotIdx = (cdRotIdx + 1) % CD_MOTIV.length;
+      els.forEach(function(el){ el.textContent = CD_MOTIV[cdRotIdx]; });
+    }, 4000);
     setInterval(checkPopups, 15000);
     setTimeout(checkPopups, 1200);
     // Timers pause while the tab/app is in the background — the moment the
