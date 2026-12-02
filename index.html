@@ -1107,6 +1107,35 @@
       .tf-jtype{display:flex;gap:11px;align-items:center;width:100%;text-align:left;font:inherit;cursor:pointer;
         border:1.5px solid var(--line2);border-radius:var(--r-md);padding:11px 13px;margin-top:9px;background:var(--card2);color:inherit}
       .tf-grp-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1.5px solid var(--line2);border-radius:var(--r-md);padding:9px 11px;margin-top:8px;background:var(--card2)}
+      /* Stage D — group switcher pills, member strip, progress-box grid */
+      .tf-gswitch{display:flex;gap:7px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+      .tf-gswitch::-webkit-scrollbar{display:none}
+      .tf-gpill{flex:none;display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line2);background:var(--card2);color:inherit;font:inherit;font-size:.85rem;font-weight:700;border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+      .tf-gpill .gp-c{font-weight:600;font-size:.78rem;color:var(--ink2)}
+      .tf-gpill.on{border-color:var(--gold);background:linear-gradient(135deg,var(--gold-soft),var(--card2));box-shadow:0 2px 8px rgba(0,0,0,.10)}
+      .tf-gpill.joined{border-style:dashed}
+      .tf-gpill.new{border-style:dashed;border-color:var(--gold);background:transparent}
+      .tf-mstrip{display:flex;gap:12px;overflow-x:auto;padding:12px 12px 8px;margin-top:11px;background:var(--card);border:1.5px solid var(--line2);border-radius:var(--r-md);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+      .tf-mstrip::-webkit-scrollbar{display:none}
+      .tf-ms-item{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;font:inherit;cursor:pointer;padding:0;color:inherit;width:52px}
+      .tf-ms-av{position:relative;display:inline-flex}
+      .tf-ms-av .tf-av{width:42px;height:42px;font-size:1.02rem}
+      .tf-ms-av .tf-online-dot{position:absolute;right:-1px;bottom:1px;border:2px solid var(--card);box-shadow:none;width:11px;height:11px;box-sizing:border-box}
+      .tf-ms-name{font-size:.7rem;font-weight:600;line-height:1.2;max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .tf-gv-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px}
+      @media (max-width:420px){ .tf-gv-grid{grid-template-columns:1fr} }
+      .tf-gv-box{border:1.5px solid var(--line2);border-radius:var(--r-md);padding:9px 11px;background:var(--card2)}
+      .tf-gv-box.open{grid-column:1/-1;border-color:var(--gold)}
+      .tf-gv-boxhead{display:flex;gap:9px;align-items:center;width:100%;background:none;border:none;font:inherit;text-align:left;cursor:pointer;padding:0;color:inherit}
+      .tf-gv-boxhead .tf-av{width:36px;height:36px;font-size:.95rem}
+      .tf-gv-boxhead .gb-main{flex:1;min-width:0}
+      .tf-gv-boxhead .gb-pct{display:block;font-size:.8rem;font-weight:700;color:var(--ink2)}
+      /* Stage D — cheer mode toggle (একজনকে / সবাইকে) + custom message input */
+      .tf-cheer .tch-modes{display:flex;gap:6px;margin-top:9px}
+      .tf-cheer .tch-mode{flex:1;border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:.88rem;font-weight:700;border-radius:999px;padding:7px 10px;cursor:pointer;min-height:2.3rem}
+      .tf-cheer .tch-mode.on{background:#ffd34d;border-color:#ffd34d;color:#4a2400;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+      .tf-cheer .tch-custom{width:100%;margin-top:8px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.45);border-radius:10px;padding:9px 11px;color:#fff;font:inherit;font-size:.92rem;box-sizing:border-box}
+      .tf-cheer .tch-custom::placeholder{color:rgba(255,255,255,.65)}
       .tf-addbox .tf-add-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:6px}
       @media (max-width:560px){ .tf-addbox .tf-add-fields{grid-template-columns:1fr} }
       .tf-addbox .tf-add-fields label.f{margin:0 0 3px}
@@ -3144,6 +3173,7 @@
       html += '<div class="card"><h2>' + TF_CH_LABEL[ct] + '</h2>'
         + '<p class="sub">' + TF_CH_DESC[ct] + '</p>'
         + '<div class="tf-pub-count">' + (tfGroupsOfType(ct).length ? '✅ ' + bn(tfGroupsOfType(ct).length) + 'টি গ্রুপ চালু আছে' : '⏸ এখনো কোনো গ্রুপ তৈরি হয়নি — নিচে নাম দিয়ে গ্রুপ তৈরি করুন') + '</div>'
+        + tfGroupSwitcherHtml(ct, (tfGroupSel && tfGroupSel.kind === "own") ? "own" : "", tfGroupSel ? tfGroupSel.id : "", false)
         + '<div class="tf-subhead">👥 আমার গ্রুপসমূহ — ' + TF_CH_LABEL[ct] + '</div>'
         + (tfGroupsOfType(ct).length ? tfGroupsOfType(ct).map(function(g){
             var gm = tfGroupMembers(g);
@@ -3524,29 +3554,51 @@
        duel). Recipient must be picked first (photo + nickname chips), then a
        message, then the send button. Sent cheers are stored per-scope and
        shown only inside that same challenge — never in the group feed. */
-    function tfCheerHtml(scope, memberList, hideReceived){
+    function tfSentCheersHtml(scope){
+      var sent = (S.tf.cheers || []).filter(function(c){ return c.scope === scope; }).slice(-5).reverse();
+      if(!sent.length) return "";
+      return '<div class="tch-step">এই চ্যালেঞ্জে পাঠানো উৎসাহ:</div>'
+        + sent.map(function(c){
+            return '<div class="tch-item">' + (c.groupWide ? '📣 <b>সবাইকে</b> পাঠানো হয়েছে: ' : '💛 <b>'+esc(c.toName)+'</b>-কে: ') + esc(c.text)+'<div class="tch-meta">'+shortDateBn(c.date)+' · '+fmtTime12(c.time)+'</div></div>';
+          }).join("");
+    }
+    /* Keep a typed custom cheer message across re-renders (chip taps etc.) */
+    function tfCheerCapture(scope){
+      var el = document.getElementById("tfCheerCustom-" + scope);
+      if(el){ tfCheerSel[scope] = tfCheerSel[scope] || {}; tfCheerSel[scope].custom = el.value; }
+    }
+    function tfCheerHtml(scope, memberList, hideReceived, hideSent, allowGroup){
       var members = memberList || tfMembers();
       var sel = tfCheerSel[scope] || {};
-      var sent = (S.tf.cheers || []).filter(function(c){ return c.scope === scope; }).slice(-5).reverse();
-      return '<div class="tf-cheer">' + (hideReceived ? "" : tfReceivedForScopeHtml([scope])) + '<div class="tch-head">💛 উৎসাহ পাঠান</div>'
-        + '<div class="tch-step">১ · কাকে পাঠাবেন বেছে নিন — একজনই:</div>'
-        + '<div class="tch-people">'
-        + members.map(function(m){
-            return '<button class="tch-person'+(sel.to===m.id?" on":"")+'" data-act="tf-cheer-to" data-scope="'+scope+'" data-id="'+m.id+'">'+tfAvatar(m)+'<span>'+esc(tfName(m))+(m.self?' (আপনি)':'')+'</span></button>';
-          }).join("")
-        + '</div>'
-        + '<div class="tch-step">২ · বার্তা বেছে নিন:</div>'
+      var modeAll = !!(allowGroup && sel.mode === "all");
+      var h = '<div class="tf-cheer">' + (hideReceived ? "" : tfReceivedForScopeHtml([scope])) + '<div class="tch-head">💛 উৎসাহ পাঠান</div>';
+      if(allowGroup){
+        h += '<div class="tch-modes">'
+          + '<button class="tch-mode' + (!modeAll ? " on" : "") + '" data-act="tf-cheer-mode" data-scope="' + scope + '" data-mode="one">👤 একজনকে</button>'
+          + '<button class="tch-mode' + (modeAll ? " on" : "") + '" data-act="tf-cheer-mode" data-scope="' + scope + '" data-mode="all">📣 সবাইকে</button>'
+          + '</div>';
+      }
+      if(modeAll){
+        h += '<div class="tch-step">📣 সবার জন্য বার্তা — এই গ্রুপের সব সদস্যের কাছে যাবে</div>';
+      } else {
+        h += '<div class="tch-step">১ · কাকে পাঠাবেন বেছে নিন — একজনই:</div>'
+          + '<div class="tch-people">'
+          + members.map(function(m){
+              return '<button class="tch-person'+(sel.to===m.id?" on":"")+'" data-act="tf-cheer-to" data-scope="'+scope+'" data-id="'+m.id+'">'+tfAvatar(m)+'<span>'+esc(tfName(m))+(m.self?' (আপনি)':'')+'</span></button>';
+            }).join("")
+          + '</div>';
+      }
+      h += '<div class="tch-step">' + (modeAll ? 'বার্তা বেছে নিন বা নিজে লিখুন:' : '২ · বার্তা বেছে নিন বা নিজে লিখুন:') + '</div>'
         + '<div class="tch-msgs">'
         + TF_REMINDERS.map(function(t, i){
             return '<button class="tch-msg'+(sel.msg===i?" on":"")+'" data-act="tf-cheer-msg" data-scope="'+scope+'" data-idx="'+i+'">'+esc(t)+'</button>';
           }).join("")
         + '</div>'
-        + '<button class="btn tch-send" data-act="tf-cheer-send" data-scope="'+scope+'">💛 উৎসাহ পাঠান</button>'
-        + (sent.length ? '<div class="tch-step">এই চ্যালেঞ্জে পাঠানো উৎসাহ:</div>'
-            + sent.map(function(c){
-                return '<div class="tch-item">💛 <b>'+esc(c.toName)+'</b>-কে: '+esc(c.text)+'<div class="tch-meta">'+shortDateBn(c.date)+' · '+fmtTime12(c.time)+'</div></div>';
-              }).join("") : '')
+        + '<input type="text" class="tch-custom" id="tfCheerCustom-' + scope + '" maxlength="200" placeholder="অথবা নিজে বার্তা লিখুন…" value="' + esc(sel.custom || "") + '">'
+        + '<button class="btn tch-send" data-act="tf-cheer-send" data-scope="' + scope + '">' + (modeAll ? '📣 সবাইকে পাঠান' : '💛 উৎসাহ পাঠান') + '</button>'
+        + (hideSent ? "" : tfSentCheersHtml(scope))
         + '</div>';
+      return h;
     }
     /* Which challenge detail view is open (E — one dedicated view per type) */
     var tfChDetailType = "salah";
@@ -3636,6 +3688,26 @@
       var ids = g.memberIds || [];
       return [tfMembers()[0]].concat((S.tf.friends || []).filter(function(f){ return ids.indexOf(f.id) >= 0; }));
     }
+    /* Group switcher pills — one pill per group of a type (+ joined groups
+       of the type in the group view), the open/last group highlighted, and
+       a "➕ নতুন গ্রুপ" pill that jumps to the create form in chdetail. */
+    function tfGroupSwitcherHtml(type, curKind, curId, includeJoined){
+      var own = tfGroupsOfType(type);
+      var joined = includeJoined ? (S.tf.joined || []).filter(function(j){ return j.type === type; }) : [];
+      if(!own.length && !joined.length) return "";
+      var pd = tfPubData(), pills = own.map(function(g){
+        return '<button class="tf-gpill' + (curKind === "own" && curId === g.id ? " on" : "") + '" data-act="tf-open-group" data-id="' + g.id + '">' + (TF_CH_ICON[type] || "") + ' ' + esc(g.name) + ' <span class="gp-c">👥 ' + bn(tfGroupMembers(g).length) + '</span></button>';
+      });
+      joined.forEach(function(j){
+        var doc = (j.pubId && pd) ? (pd.list || []).filter(function(c){ return c.id === j.pubId; })[0] : null;
+        var jf = tfMembers().filter(function(x){ return x.id === j.friendId; })[0];
+        var name = doc ? (doc.title || (TF_CH_LABEL[type] || type)) : ((TF_CH_LABEL[type] || type) + (jf ? " · " + tfName(jf) : ""));
+        var cnt = doc ? (doc.memberCount || (doc.memberTfIds || []).length || 2) : 2;
+        pills.push('<button class="tf-gpill joined' + (curKind === "joined" && curId === j.id ? " on" : "") + '" data-act="tf-open-joined" data-id="' + j.id + '">🤝 ' + esc(name) + ' <span class="gp-c">👥 ' + bn(cnt) + ' · জয়েন করা</span></button>');
+      });
+      pills.push('<button class="tf-gpill new" data-act="tf-grp-new" data-t="' + type + '">➕ নতুন গ্রুপ</button>');
+      return '<div class="tf-gswitch">' + pills.join("") + '</div>';
+    }
     /* Presence — lastSeen is published by the Firebase module in each
        user's doc; "online" = seen within the last 5 minutes. */
     function tfPresenceMap(){ return (window.TFB && TFB.presence) ? (TFB.presence() || {}) : {}; }
@@ -3679,6 +3751,7 @@
     }
     function tfCheerRow(c, unread){
       return '<div class="tf-cheer-item' + (unread ? " unread" : "") + '">💌 <b>' + esc(c.fromName || "বন্ধু") + '</b>'
+        + (c.groupWide ? ' <span class="meta">· 📣 সবার জন্য</span>' : '')
         + (c.scopeName ? ' <span class="meta">· ' + esc(c.scopeName) + '</span>' : '')
         + '<div style="margin-top:2px">' + esc(c.text) + '</div>'
         + '<div class="meta">' + tfRelTime(c.createdAt) + (unread ? ' · <b>নতুন</b>' : '') + '</div></div>';
@@ -3790,10 +3863,15 @@
         + '<p class="sub">' + (TF_CH_LABEL[type] || type) + ' · তৈরি করেছেন: <b>' + esc(ctx.creatorName || "") + '</b></p>'
         + '<div class="tf-pub-count">👥 ' + bn(ctx.members.length) + ' জন সদস্য · 🟢 ' + bn(tfOnlineCountOf(ctx.members)) + ' জন অনলাইনে</div>'
         + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn small" data-act="open-section" data-sec="groupmembers">👥 সদস্যদের বিস্তারিত</button>'
-        + (ctx.kind === "joined" ? '<button class="btn danger small" data-act="tf-joined-del" data-id="' + ctx.joined.id + '">🚪 চ্যালেঞ্জ ছেড়ে দিন</button>' : '')
         + '</div>'
         + (ctx.kind === "own" ? tfPubReqsHtml([ctx.docId]) : '')
+        + tfGroupSwitcherHtml(type, ctx.kind, ctx.kind === "own" ? ctx.group.id : ctx.joined.id, true)
         + '</div>';
+      /* Member strip — small avatars + first names, tap to expand below */
+      html += '<div class="tf-mstrip">' + ctx.members.map(function(m){
+          var first = m.self ? "আপনি" : (tfName(m) || "").split(/\s+/)[0];
+          return '<button class="tf-ms-item" data-act="tf-ms-expand" data-mid="' + m.id + '"><span class="tf-ms-av">' + tfAvatar(m) + (tfIsOnline(m.userId) ? '<span class="tf-online-dot"></span>' : '') + '</span><span class="tf-ms-name">' + esc(first) + '</span></button>';
+        }).join("") + '</div>';
       /* ⭐ My today's work — highlighted, the first thing in the group */
       var mp = tfProg("me", ds);
       html += '<div class="tf-mywork"><div class="mw-t">⭐ আমার আজকের কাজ</div>'
@@ -3807,21 +3885,19 @@
         html += '<div class="row" style="margin-top:8px;align-items:center"><input type="number" id="tfGvSh" placeholder="আজ কত ঘণ্টা পড়লেন" step="any" min="0" value="' + esc(mp.studyH) + '"><input type="number" id="tfGvSp" placeholder="আজ কত পৃষ্ঠা পড়লেন" step="any" min="0" value="' + esc(mp.studyP) + '"><button class="btn ' + (mp.studyDone ? "ghost" : "") + ' small shrink" data-act="tf-gv-study-done">' + (mp.studyDone ? "✓ আজকের পড়া সম্পন্ন" : "📖 পড়েছি") + '</button></div>';
       }
       html += '</div>';
-      /* 💌 cheers received in this group, right under my panel */
-      var scopeIds = [ctx.docId]; if(ctx.kind === "joined") scopeIds.push(ctx.joined.id);
-      var recHtml = tfReceivedForScopeHtml(scopeIds);
-      if(recHtml) html += '<div class="card">' + recHtml + '</div>';
-      /* Members — tap to expand: per-item progress + encourage */
-      html += '<div class="card"><h2>👥 সদস্যরা</h2><p class="sub">যেকোনো সদস্যের নামে চাপ দিলে তার আজকের বিস্তারিত অগ্রগতি আর উৎসাহ দেওয়ার অপশন খুলবে।</p>'
+      /* Member progress boxes — compact grid; tap a box to expand detail */
+      html += '<div class="card" id="tfGvMembers"><h2>👥 সদস্যদের আজকের অগ্রগতি</h2><p class="sub">যেকোনো বক্সে চাপ দিলে সেই সদস্যের বিস্তারিত অগ্রগতি আর উৎসাহ দেওয়ার অপশন খুলবে।</p>'
+        + '<div class="tf-gv-grid">'
         + ctx.members.map(function(m){
             var open = tfGroupExpanded === m.id;
-            var s = '<div class="tf-gv-member"><button class="tf-gv-mrow" data-act="tf-gv-expand" data-mid="' + m.id + '">'
+            var s = '<div class="tf-gv-box' + (open ? " open" : "") + '"><button class="tf-gv-boxhead" data-act="tf-gv-expand" data-mid="' + m.id + '">'
               + tfAvatar(m)
-              + '<span style="flex:1;min-width:0"><b>' + esc(tfName(m)) + '</b>' + (m.self ? ' <span class="chip">আপনি</span>' : '') + (tfIsOnline(m.userId) ? ' <span class="tf-online-dot" title="অনলাইন"></span>' : '')
-              + '<span class="meta" style="display:block">' + esc(m.userId || "") + (m.username ? ' · 👤 ' + esc(m.username) : '') + ' · আজ ' + bn(Math.round(tfTypeFrac(m, type, ds) * 100)) + '% সম্পন্ন</span></span>'
-              + '<span>' + (open ? "▾" : "▸") + '</span></button>';
+              + '<span class="gb-main"><b>' + esc(tfName(m)) + '</b>' + (m.self ? ' <span class="chip">আপনি</span>' : '') + (tfIsOnline(m.userId) ? ' <span class="tf-online-dot" title="অনলাইন"></span>' : '')
+              + '<span class="gb-pct">আজ ' + bn(Math.round(tfTypeFrac(m, type, ds) * 100)) + '% সম্পন্ন</span></span>'
+              + '<span>' + (open ? "▾" : "▸") + '</span></button>'
+              + '<div class="tf-sum">' + tfBoxFor(m, ds, type) + '</div>';
             if(open){
-              s += '<div class="tf-gv-detail"><div class="tf-sum">' + tfBoxFor(m, ds, type) + '</div>' + tfMemberDetailHtml(m, type, ds);
+              s += '<div class="tf-gv-detail">' + tfMemberDetailHtml(m, type, ds);
               if(!m.self){
                 s += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><button class="btn small gold" data-act="tf-gv-cheer" data-mid="' + m.id + '">💌 উৎসাহ দিন</button>'
                   + (tfBehind(m, type, ds) ? '<button class="btn small" data-act="tf-gv-remind" data-mid="' + m.id + '">⏰ রিমাইন্ডার দিন</button>' : '') + '</div>';
@@ -3830,9 +3906,15 @@
             }
             return s + '</div>';
           }).join("")
-        + '</div>';
-      /* Encouragement box for this group (my sent cheers listed inside) */
-      html += '<div class="card" id="tfCheerAnchor"><h2>💌 উৎসাহ</h2>' + tfCheerHtml(ctx.docId, ctx.members, true) + '</div>';
+        + '</div></div>';
+      /* 💌 cheers received in this group, right under the progress boxes */
+      var scopeIds = [ctx.docId]; if(ctx.kind === "joined") scopeIds.push(ctx.joined.id);
+      var recHtml = tfReceivedForScopeHtml(scopeIds);
+      if(recHtml) html += '<div class="card">' + recHtml + '</div>';
+      /* Encouragement box for this group, then my sent cheers under it */
+      var sentHtml = tfSentCheersHtml(ctx.docId);
+      html += '<div class="card" id="tfCheerAnchor"><h2>💌 উৎসাহ</h2>' + tfCheerHtml(ctx.docId, ctx.members, true, true, true)
+        + (sentHtml ? '<div class="tf-cheer" style="margin-top:10px">' + sentHtml + '</div>' : '') + '</div>';
       /* Own group settings: target, members, deadline/prize, close */
       if(ctx.kind === "own"){
         var g = ctx.group, per3 = tfPeriod();
@@ -3860,6 +3942,12 @@
           + '<label class="f">পুরস্কার</label><input type="text" id="tfGvPerPrize" maxlength="120" value="' + esc(per3.prize) + '"></div>'
           + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn gold" data-act="tf-grp-save">💾 সেভ করুন</button>'
           + '<button class="btn danger" data-act="tf-grp-close">🗑 গ্রুপ ডিলিট করুন</button></div></div>';
+      }
+      /* Joined group: the leave area sits last in the view */
+      if(ctx.kind === "joined"){
+        html += '<div class="card"><h2>🚪 চ্যালেঞ্জ ছেড়ে দিন</h2>'
+          + '<p class="sub">এই চ্যালেঞ্জে আর থাকতে না চাইলে এখান থেকে বের হয়ে যেতে পারবেন।</p>'
+          + '<button class="btn danger" data-act="tf-joined-del" data-id="' + ctx.joined.id + '">🚪 চ্যালেঞ্জ ছেড়ে দিন</button></div>';
       }
       return html;
     }
@@ -4704,16 +4792,16 @@
             if(mGrp){
               tfGroupSel = { kind: "own", id: mGrp.id }; tfGroupExpanded = id;
               var mDoc = tfGroupDocId(mGrp);
-              tfCheerSel[mDoc] = tfCheerSel[mDoc] || {}; tfCheerSel[mDoc].to = id; tfCheerSel[mDoc].msg = 0;
+              tfCheerSel[mDoc] = tfCheerSel[mDoc] || {}; tfCheerSel[mDoc].to = id; tfCheerSel[mDoc].mode = "one"; tfCheerSel[mDoc].msg = 0;
               openSection("groupview");
             } else if(mJoin){
               tfGroupSel = { kind: "joined", id: mJoin.id }; tfGroupExpanded = id;
               var mDoc2 = mJoin.pubId || mJoin.id;
-              tfCheerSel[mDoc2] = tfCheerSel[mDoc2] || {}; tfCheerSel[mDoc2].to = id; tfCheerSel[mDoc2].msg = 0;
+              tfCheerSel[mDoc2] = tfCheerSel[mDoc2] || {}; tfCheerSel[mDoc2].to = id; tfCheerSel[mDoc2].mode = "one"; tfCheerSel[mDoc2].msg = 0;
               openSection("groupview");
             } else {
               tfChDetailType = "salah";
-              tfCheerSel["team"] = tfCheerSel["team"] || {}; tfCheerSel["team"].to = id; tfCheerSel["team"].msg = 0;
+              tfCheerSel["team"] = tfCheerSel["team"] || {}; tfCheerSel["team"].to = id; tfCheerSel["team"].mode = "one"; tfCheerSel["team"].msg = 0;
               openSection("chdetail");
             }
             setTimeout(function(){ var ca = document.getElementById("tfCheerAnchor"); if(ca) ca.scrollIntoView({ behavior: "smooth", block: "center" }); }, 80);
@@ -4997,12 +5085,19 @@
             S.tf.feed.push({ id: uid(), text: (wasOn ? "✏️ " : "🏆 ") + (TF_CH_LABEL[ct2] || ct2) + (wasOn ? " আপডেট করা হয়েছে" : " তৈরি হয়েছে"), date: ds, time: nowHM() });
             save(); switchTab("friends"); toast(wasOn ? "সেভ হয়েছে ✅" : "চ্যালেঞ্জ তৈরি হয়েছে — আলহামদুলিল্লাহ 🏆"); break; }
         case "tf-open-group": tfGroupSel = { kind: "own", id: id }; tfGroupExpanded = ""; openSection("groupview"); break;
+        case "tf-grp-new": { var nt2 = b.getAttribute("data-t") || "salah";
+            var focusNewGrp = function(){ var gel = document.getElementById("tfChdGrpName"); if(gel){ gel.scrollIntoView({ behavior: "smooth", block: "center" }); try{ gel.focus({ preventScroll: true }); }catch(e){ gel.focus(); } } };
+            if(typeof currentSection !== "undefined" && currentSection === "chdetail" && tfChDetailType === nt2){ focusNewGrp(); }
+            else { tfChDetailType = nt2; window._chdState = "idle"; window._chdResults = null; openSection("chdetail"); setTimeout(focusNewGrp, 90); }
+            break; }
+        case "tf-ms-expand": { var mmid = b.getAttribute("data-mid"); tfGroupExpanded = (tfGroupExpanded === mmid) ? "" : mmid; renderAll();
+            if(tfGroupExpanded){ setTimeout(function(){ var gel2 = document.getElementById("tfGvMembers"); if(gel2) gel2.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); } break; }
         case "tf-joined-type": tfJoinedType = b.getAttribute("data-t") || "salah"; openSection("joinedtype"); break;
         case "tf-open-joined": tfGroupSel = { kind: "joined", id: id }; tfGroupExpanded = ""; openSection("groupview"); break;
         case "tf-back-group": openSection("groupview"); break;
         case "tf-gv-expand": { var emid = b.getAttribute("data-mid"); tfGroupExpanded = (tfGroupExpanded === emid) ? "" : emid; renderAll(); break; }
-        case "tf-gv-cheer": { var gctx1 = tfResolveGroupCtx(); if(gctx1){ var cmid = b.getAttribute("data-mid"); tfCheerSel[gctx1.docId] = tfCheerSel[gctx1.docId] || {}; tfCheerSel[gctx1.docId].to = cmid; tfGroupExpanded = cmid; renderAll(); setTimeout(function(){ var el = document.getElementById("tfCheerAnchor"); if(el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60); } break; }
-        case "tf-gv-remind": { var gctx2 = tfResolveGroupCtx(); if(gctx2){ var rmid = b.getAttribute("data-mid"); tfCheerSel[gctx2.docId] = tfCheerSel[gctx2.docId] || {}; tfCheerSel[gctx2.docId].to = rmid; tfCheerSel[gctx2.docId].msg = (gctx2.type === "salah" ? 0 : 3); tfGroupExpanded = rmid; renderAll(); setTimeout(function(){ var el2 = document.getElementById("tfCheerAnchor"); if(el2) el2.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60); toast("রিমাইন্ডার বার্তা বেছে দেওয়া হয়েছে — নিচে গিয়ে পাঠান 💌"); } break; }
+        case "tf-gv-cheer": { var gctx1 = tfResolveGroupCtx(); if(gctx1){ var cmid = b.getAttribute("data-mid"); tfCheerSel[gctx1.docId] = tfCheerSel[gctx1.docId] || {}; tfCheerSel[gctx1.docId].to = cmid; tfCheerSel[gctx1.docId].mode = "one"; tfGroupExpanded = cmid; renderAll(); setTimeout(function(){ var el = document.getElementById("tfCheerAnchor"); if(el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60); } break; }
+        case "tf-gv-remind": { var gctx2 = tfResolveGroupCtx(); if(gctx2){ var rmid = b.getAttribute("data-mid"); tfCheerSel[gctx2.docId] = tfCheerSel[gctx2.docId] || {}; tfCheerSel[gctx2.docId].to = rmid; tfCheerSel[gctx2.docId].mode = "one"; tfCheerSel[gctx2.docId].msg = (gctx2.type === "salah" ? 0 : 3); tfGroupExpanded = rmid; renderAll(); setTimeout(function(){ var el2 = document.getElementById("tfCheerAnchor"); if(el2) el2.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60); toast("রিমাইন্ডার বার্তা বেছে দেওয়া হয়েছে — নিচে গিয়ে পাঠান 💌"); } break; }
         case "tf-gv-study-done": { var gp = tfProg("me", ds);
             if(gp.studyDone){ gp.studyDone = false; }
             else { var hv2 = num("tfGvSh"), pv2 = num("tfGvSp");
@@ -5107,19 +5202,36 @@
             save(); renderAll(); toast(pm3.sadaqah ? "সেভ হয়েছে" : "পরিমাণ সেভ হয়েছে"); break; }
         case "tf-comment": { var mid = b.getAttribute("data-mid"); var ct2 = val("tf-cmt-" + mid); if(!ct2) return toast("মন্তব্য লিখুন");
             S.tf.comments.push({ id: uid(), memberId: mid, author: S.settings.name || "আপনি", text: ct2, date: ds }); save(); renderAll(); break; }
-        case "tf-cheer-to": { var cs1 = b.getAttribute("data-scope"); tfCheerSel[cs1] = tfCheerSel[cs1] || {}; tfCheerSel[cs1].to = id; renderAll(); break; }
-        case "tf-cheer-msg": { var cs2 = b.getAttribute("data-scope"); tfCheerSel[cs2] = tfCheerSel[cs2] || {}; tfCheerSel[cs2].msg = +b.getAttribute("data-idx"); renderAll(); break; }
-        case "tf-cheer-send": { var cs3 = b.getAttribute("data-scope"); var csel = tfCheerSel[cs3] || {};
+        case "tf-cheer-mode": { var cs0 = b.getAttribute("data-scope"); tfCheerCapture(cs0); tfCheerSel[cs0] = tfCheerSel[cs0] || {}; tfCheerSel[cs0].mode = b.getAttribute("data-mode") || "one"; renderAll(); break; }
+        case "tf-cheer-to": { var cs1 = b.getAttribute("data-scope"); tfCheerCapture(cs1); tfCheerSel[cs1] = tfCheerSel[cs1] || {}; tfCheerSel[cs1].to = id; renderAll(); break; }
+        case "tf-cheer-msg": { var cs2 = b.getAttribute("data-scope"); tfCheerCapture(cs2); tfCheerSel[cs2] = tfCheerSel[cs2] || {}; tfCheerSel[cs2].msg = +b.getAttribute("data-idx"); renderAll(); break; }
+        case "tf-cheer-send": { var cs3 = b.getAttribute("data-scope"); tfCheerCapture(cs3); var csel = tfCheerSel[cs3] || {};
+            var ctext = (csel.custom || "").trim() || ((csel.msg !== undefined && TF_REMINDERS[csel.msg]) ? TF_REMINDERS[csel.msg] : "");
+            var sinfo3 = tfScopeInfo(cs3);
+            /* 📣 Group-wide mode: ONE message to every member — fan out one
+               Firestore cheer per other member; locally recorded once. */
+            if(csel.mode === "all"){
+              if(!ctext) return toast("আগে একটা বার্তা বেছে নিন বা নিজে লিখুন");
+              var gctxS = tfResolveGroupCtx();
+              var gmemS = (gctxS && gctxS.docId === cs3) ? gctxS.members : tfMembers();
+              var othersS = gmemS.filter(function(x){ return !x.self; });
+              if(!othersS.length) return toast("গ্রুপে আর কোনো সদস্য নেই");
+              S.tf.cheers = S.tf.cheers || [];
+              S.tf.cheers.push({ id: uid(), scope: cs3, toId: "", toName: "সবাই", groupWide: true, text: ctext, date: ds, time: nowHM() });
+              if(window.TFB && TFB.sendCheer){
+                othersS.forEach(function(om){ if(om.userId) TFB.sendCheer({ fromTfId: S.tf.userId, fromName: S.settings.name || "বন্ধু", toTfId: om.userId, scope: cs3, scopeName: sinfo3.name, type: sinfo3.type, text: ctext, groupWide: true }); });
+              }
+              tfCheerSel[cs3] = {}; save(); renderAll(); toast("সবাইকে বার্তা পাঠানো হয়েছে 📣"); break;
+            }
             if(!csel.to) return toast("আগে কাকে পাঠাবেন বেছে নিন — একজনকে সিলেক্ট করুন");
-            if(csel.msg === undefined || !TF_REMINDERS[csel.msg]) return toast("আগে একটা উৎসাহ-বার্তা বেছে নিন");
+            if(!ctext) return toast("আগে একটা উৎসাহ-বার্তা বেছে নিন বা নিজে লিখুন");
             var cm = tfMembers().find(function(x){ return x.id === csel.to; });
             S.tf.cheers = S.tf.cheers || [];
-            S.tf.cheers.push({ id: uid(), scope: cs3, toId: csel.to, toName: cm ? tfName(cm) : "বন্ধু", text: TF_REMINDERS[csel.msg], date: ds, time: nowHM() });
+            S.tf.cheers.push({ id: uid(), scope: cs3, toId: csel.to, toName: cm ? tfName(cm) : "বন্ধু", text: ctext, date: ds, time: nowHM() });
             /* Sync the cheer so the recipient actually sees it — written to
                the Firestore `cheers` collection, listened to on their side. */
             if(cm && cm.userId && window.TFB && TFB.sendCheer){
-              var sinfo = tfScopeInfo(cs3);
-              TFB.sendCheer({ fromTfId: S.tf.userId, fromName: S.settings.name || "বন্ধু", toTfId: cm.userId, scope: cs3, scopeName: sinfo.name, type: sinfo.type, text: TF_REMINDERS[csel.msg] });
+              TFB.sendCheer({ fromTfId: S.tf.userId, fromName: S.settings.name || "বন্ধু", toTfId: cm.userId, scope: cs3, scopeName: sinfo3.name, type: sinfo3.type, text: ctext });
             }
             tfCheerSel[cs3] = {}; save(); renderAll(); toast("উৎসাহ পাঠানো হয়েছে 💛"); break; }
         case "next-content": contentExtra++; renderAll(); break;
@@ -6173,7 +6285,7 @@
       snap.forEach(function(d){
         var c = d.data() || {}, ts = 0;
         try { ts = c.createdAt && c.createdAt.toMillis ? c.createdAt.toMillis() : (+c.clientTs || 0); } catch(e){}
-        arr.push({ id: d.id, fromTfId: c.fromTfId || "", fromName: c.fromName || "", toTfId: c.toTfId || "", scope: c.scope || "", scopeName: c.scopeName || "", type: c.type || "", text: c.text || "", createdAt: ts });
+        arr.push({ id: d.id, fromTfId: c.fromTfId || "", fromName: c.fromName || "", toTfId: c.toTfId || "", scope: c.scope || "", scopeName: c.scopeName || "", type: c.type || "", text: c.text || "", groupWide: !!c.groupWide, createdAt: ts });
       });
       arr.sort(function(a, b){ return b.createdAt - a.createdAt; });
       cheersReceived = arr;
@@ -6185,6 +6297,7 @@
     fs.addDoc(fs.collection(db, "cheers"), {
       fromTfId: myTf, fromName: c.fromName || "", toTfId: c.toTfId,
       scope: c.scope || "", scopeName: c.scopeName || "", type: c.type || "", text: c.text || "",
+      groupWide: !!c.groupWide,
       clientTs: Date.now(), createdAt: fs.serverTimestamp()
     }).catch(function(){});
   }
