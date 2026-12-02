@@ -116,13 +116,7 @@
 
       /* ---------- Tabs ---------- */
       .tabs{position:sticky;top:0;z-index:40;background:var(--bg);padding:10px 0 8px;margin:0 -2px}
-      .tabs-in{display:flex;gap:6px;padding:2px}
-      /* Phone widths: even 6-column grid — 11 buttons land as 6 + 5, equal
-         widths, so no button (⚙️/👤 included) is ever left alone on a line */
-      @media (max-width:560px){
-        .tabs-in{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-        .tab-btn{flex:none;width:100%;padding:8px 2px;font-size:.84rem;white-space:normal;line-height:1.2;min-height:2.5rem}
-      }
+      .tabs-in{display:flex;gap:6px;padding:2px;flex-wrap:wrap}
       .tab-btn{flex:1;white-space:nowrap;border:1.5px solid var(--line);background:var(--card);color:var(--ink2);
         border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;font-size:.98rem;cursor:pointer;min-height:2.6rem}
       .tab-btn.active{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -1042,7 +1036,6 @@
           <button class="tab-btn" data-tab="vault">ভল্ট</button>
           <button class="tab-btn" data-tab="tools">টুলস</button>
           <button class="tab-btn" data-tab="links">লিংক</button>
-          <button class="tab-btn" data-act="app-install">📲 অ্যাপ ইনস্টল</button>
           <button class="tab-btn set-btn prof-btn" data-act="open-section" data-sec="profile" aria-label="প্রোফাইল" title="প্রোফাইল">👤</button>
           <button class="tab-btn set-btn" data-act="open-section" data-sec="settings" aria-label="সেটিংস" title="সেটিংস">⚙️</button>
         </div>
@@ -2511,6 +2504,7 @@
         + '</span></span><span class="nt-count">' + bn(pJoined.length + pCreated.length) + 'টি</span></button>'
         + '<button class="tf-navtile created" data-act="open-section" data-sec="pubch"><span class="nt-ic">➕</span><span class="nt-main"><span class="nt-t">নতুন চ্যালেঞ্জে জয়েন করুন</span><span class="nt-s">🌍 চলমান টাস্ক সমূহ — সবার পাবলিক চ্যালেঞ্জ দেখুন</span></span><span class="nt-count">🌍</span></button>'
         + '</div></div>';
+      html += '<div class="card"><h2>📲 অ্যাপ ইনস্টল</h2>' + installSettingsHtml() + '</div>';
       html += '<div class="card"><h2>কী বদলানো যায়, কী যায় না</h2>' + changeRulesHtml() + '</div>';
 
       }
