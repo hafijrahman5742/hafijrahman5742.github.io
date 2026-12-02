@@ -818,6 +818,75 @@
         border-radius:var(--r-lg);border:1.5px dashed var(--brand);background:var(--card);color:var(--ink);
         font:inherit;font-weight:700;font-size:1.02rem;cursor:pointer;text-align:left;box-shadow:var(--shadow)}
       .tf-search-entry:active{transform:scale(.99)}
+      /* Slim one-row inbox bar (🔔 অনুরোধ) — compact header, rows only when pending */
+      .tf-inbox{padding:10px 13px}
+      .tf-inbox-bar{display:flex;gap:9px;align-items:center;font-weight:800;font-size:1rem;line-height:1.35}
+      .tf-inbox-bar .ib-t{flex:1;min-width:0}
+      .tf-inbox-bar .ib-none{font-size:.84rem;font-weight:600;color:var(--ink3)}
+      /* Hero search — small round icon only, top-right corner, tiny caption */
+      .tf-hero-searchwrap{position:absolute;top:12px;right:12px;z-index:3;text-align:center}
+      .tf-hero-search{width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.65);
+        background:rgba(255,255,255,.18);font-size:1.15rem;line-height:1;cursor:pointer;color:#fff;
+        display:inline-flex;align-items:center;justify-content:center;padding:0}
+      .tf-hero-search:active{transform:scale(.93)}
+      .tf-hero-searchcap{font-size:.68rem;font-weight:700;margin-top:2px;color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.35)}
+      /* Friends block — count + tiny round faces + "বন্ধুদের দেখুন" (hero panel & profile hero) */
+      .tf-friends-block{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;
+        background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.45);border-radius:var(--r-md);
+        padding:10px 13px;font:inherit;color:#fff;cursor:pointer;flex:none;max-width:230px}
+      .tf-friends-block:active{transform:scale(.98)}
+      .tf-friends-block .tfb-t{font-weight:800;font-size:.95rem;line-height:1.3}
+      .tf-friends-block .tfb-c{font-size:.84rem;opacity:.94}
+      .tf-friends-block .tfb-go{font-size:.84rem;font-weight:800;color:#ffd34d}
+      .tf-faces-xs{display:inline-flex;align-items:center;padding-left:7px}
+      .tf-faces-xs .tf-av{width:26px;height:26px;font-size:.78rem;margin-left:-7px;border:2px solid rgba(255,255,255,.85);box-sizing:border-box}
+      .tf-faces-xs .tf-more{margin-left:5px;font-size:.8rem;font-weight:800}
+      /* Running-challenge icon chips */
+      .tf-run-row{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;vertical-align:middle}
+      .tf-run-ic{display:inline-flex;align-items:center;gap:5px;background:var(--card2);border:1.5px solid var(--line2);
+        border-radius:999px;padding:3px 11px 3px 8px;font-size:.86rem;font-weight:700;line-height:1.5}
+      .tf-run-ic .ri{font-size:1.02rem;line-height:1}
+      .tf-run-ic.lg{font-size:1.28rem;padding:5px 10px}
+      .tf-run-ic.lg .ri{font-size:1.28rem}
+      .tf-run-wrap{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:11px}
+      .tf-run-label{font-weight:800;font-size:.95rem}
+      /* Scoreboard self panel — colourful redesign, bigger photo + name */
+      .tf-mypanel{background:linear-gradient(135deg,#0b5a43 0%,#1d4e89 55%,#5b3a8e 100%);color:#fff;border:none;
+        padding:19px 18px;gap:16px;box-shadow:var(--shadow);min-height:150px}
+      .tf-mypanel .meta{color:rgba(255,255,255,.86)}
+      .tf-mypanel .mc-name{font-size:1.32rem;color:#fff;line-height:1.3}
+      .tf-mypanel .tf-pct{color:#ffd34d;font-size:2.05rem}
+      .tf-mypanel .tf-pct span{color:#fff;font-size:1rem}
+      .tf-mypanel .tf-bar{background:rgba(255,255,255,.28);height:9px}
+      .tf-mypanel .tf-bar i{background:linear-gradient(90deg,#ffd34d,#ffab1a)}
+      .tf-mypanel .tf-sbox{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.38);color:#fff}
+      .tf-mypanel .tf-sbox .sb-sub{color:rgba(255,255,255,.82)}
+      .tf-mypanel .chip{background:rgba(255,255,255,.24);color:#fff}
+      .tf-mypanel .tf-badge{background:rgba(255,255,255,.2);color:#fff}
+      .tf-mypanel .tf-badge.top{background:#ffd34d;color:#4a2400}
+      .tf-ringbig{position:relative;width:88px;height:88px;flex:none}
+      .tf-ringbig svg{position:absolute;inset:0;transform:rotate(-90deg)}
+      .tf-ringbig .tf-av{position:absolute;top:12px;left:12px}
+      /* Challenge-type cards (setup entry) — three big, clear, distinct cards */
+      .tf-chtypes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:11px;margin-top:10px}
+      .tf-chtype{border:2px solid;border-radius:var(--r-md);padding:16px;text-align:left;font:inherit;cursor:pointer;
+        width:100%;color:var(--ink);display:block}
+      .tf-chtype:active{transform:scale(.99)}
+      .tf-chtype .ct-ic{font-size:2.1rem;line-height:1.1}
+      .tf-chtype .ct-t{font-weight:800;font-size:1.18rem;line-height:1.3;margin-top:3px}
+      .tf-chtype .ct-d{font-size:.9rem;color:var(--ink2);line-height:1.55;margin-top:3px}
+      .tf-chtype .ct-state{font-size:.88rem;font-weight:700;margin-top:8px}
+      .tf-chtype .ct-btn{display:inline-block;margin-top:10px;background:var(--brand);color:#fff;border-radius:999px;
+        padding:8px 18px;font-weight:800;font-size:.95rem}
+      .tf-chtype.on .ct-btn{background:var(--gold);color:#4a2400}
+      /* Challenge detail — member picker rows */
+      .tf-chd-member{display:flex;gap:10px;align-items:center;padding:8px 11px;border:1.5px solid var(--line2);
+        border-radius:var(--r-md);margin-top:7px;background:var(--card2);cursor:pointer}
+      .tf-chd-member input{width:1.25rem;height:1.25rem;flex:none;accent-color:var(--brand)}
+      .tf-chd-member .cm-name{flex:1;min-width:0;font-weight:600}
+      /* Friends-list view rows */
+      .tf-flist-actions{display:flex;gap:7px;flex:none;flex-wrap:wrap}
+      .tf-confirm{display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-weight:700;font-size:.92rem}
       .tf-pub-total{display:inline-block;background:var(--card2);border:1.5px solid var(--line2);border-radius:999px;padding:5px 14px;font-size:.95rem}
       .tf-pub-item{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line2)}
       .tf-pub-item:last-child{border-bottom:none}
@@ -1248,8 +1317,9 @@
     }
     function renderAd(){
       var slot = document.getElementById("adSlot"); if(!slot) return;
-      // Settings & Profile pages: NO ads at all (owner's order) — hide the global top strip too
-      if(typeof currentTab!=="undefined" && currentTab==="section" && typeof currentSection!=="undefined" && (currentSection==="settings" || currentSection==="profile")){ slot.innerHTML=""; slot.style.display="none"; return; }
+      // Settings & Profile pages: NO ads at all (owner's order) — hide the global top strip too.
+      // Task Friend tab: no top ad strip either (owner's order) — in-page ads further down stay.
+      if(typeof currentTab!=="undefined" && (currentTab==="friends" || (currentTab==="section" && typeof currentSection!=="undefined" && (currentSection==="settings" || currentSection==="profile")))){ slot.innerHTML=""; slot.style.display="none"; return; }
       slot.style.display="";
       var h = slimAdHtml(0);
       var dots = '<div class="dots">'+ADS.map(function(_,i){ return '<i class="'+(i===adIdx%ADS.length? "on" : "")+'"></i>'; }).join("")+'</div>';
@@ -1827,7 +1897,10 @@
             ? '<div class="small">আপনার টাস্ক ফ্রেন্ড: <b>'+bn(S.tf.friends.length)+' জন</b> · আপনার আইডি: <b>'+esc(S.tf.userId||"—")+'</b></div>'
             : '<div class="small">এখনো বন্ধু যোগ হয়নি — নিজের আইডি দিয়ে বন্ধু যোগ করে একসাথে চ্যালেঞ্জ শুরু করুন।</div>')
         + (((S.tf.requests||[]).length + (S.tf.chInvites||[]).length) ? '<div class="small">🔔 <b>'+bn((S.tf.requests||[]).length + (S.tf.chInvites||[]).length)+'টি</b> অনুরোধ/আমন্ত্রণ অপেক্ষমাণ — টাস্ক ফ্রেন্ড ট্যাবে গিয়ে Accept করুন</div>' : '')
-        + '<button class="btn tf-open" data-act="goto-friends">টাস্ক ফ্রেন্ড খুলুন →</button></div>'
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn tf-open" data-act="goto-friends">টাস্ক ফ্রেন্ড খুলুন →</button>'
+        + '<button class="btn gold tf-open" data-act="open-section" data-sec="pubch">🌍 চলমান টাস্ক সমূহ</button></div>'
+        + (tfRunningList().length ? '<div style="margin-top:9px"><span style="font-weight:800;font-size:.88rem">🏃 চলমান টাস্ক: </span>' + tfRunningIconsHtml(false) + '</div>' : '')
+        + '</div>'
         + '</div>'
         // Sadaqah — slim strip under the duo row
         + '<div class="sadaqah-mini sadaqah-strip"><h2>🤲 সাদাকা বক্স</h2>'
@@ -2421,6 +2494,29 @@
         + '<div class="meta">'+(r.username ? '👤 @'+esc(r.username)+' · ' : '')+esc(r.tfId)+'</div></div>'
         + act + '</div>';
     }
+    /* One row of the challenge-detail username search: a friend gets a direct
+       invite into this challenge type; anyone else gets a friend request
+       first (the existing ps-add flow). */
+    function chdResultRow(r, ct){
+      var isSelf = r.tfId === S.tf.userId;
+      var fr = (S.tf.friends || []).filter(function(f){ return f.userId === r.tfId; })[0];
+      var isBlocked = (S.tf.blocked || []).some(function(f){ return f.userId === r.tfId; });
+      var av = r.photo ? '<img class="tf-av" src="'+esc(r.photo)+'" alt="">'
+        : '<span class="tf-av" style="background:'+tfColor({ id: r.tfId, userId: r.tfId, name: r.name })+'">'+esc((r.name || "?").trim().charAt(0) || "?")+'</span>';
+      var act;
+      if(isSelf) act = '<span class="chip gold shrink">আপনি নিজে</span>';
+      else if(isBlocked) act = '<span class="chip shrink">🚫 ব্লক করা</span>';
+      else if(fr){
+        var hasDuel = (S.tf.duels || []).some(function(d){ return d.friendId === fr.id && d.type === ct; });
+        act = hasDuel ? '<span class="chip shrink">✓ আমন্ত্রণ পাঠানো আছে</span>'
+          : '<button class="btn small shrink" data-act="tf-chd-uadd" data-id="'+esc(r.tfId)+'">🎯 এই চ্যালেঞ্জে আমন্ত্রণ পাঠান</button>';
+      }
+      else act = '<button class="btn small shrink" data-act="tf-chd-uadd" data-id="'+esc(r.tfId)+'">➕ বন্ধু হিসেবে যোগ করুন</button>';
+      return '<div class="tf-req">'+av
+        + '<div style="flex:1;min-width:0"><b>'+esc(r.name || "ব্যবহারকারী")+'</b>'
+        + '<div class="meta">'+(r.username ? '👤 @'+esc(r.username)+' · ' : '')+esc(r.tfId)+'</div></div>'
+        + act + '</div>';
+    }
     function sectionHtml(name){
       var ds = todayStr(), log = dayLog(ds);
       var html = "";
@@ -2510,7 +2606,9 @@
         + '<div class="prof-hero-idrow"><span class="tf-id">'+esc(S.tf.userId)+'</span><button class="btn gold small" data-act="tf-copy">📋 কপি করুন</button><span class="badge lock">🔒 অটো-তৈরি — বদলানো যায় না</span></div>'
         + (pp.username ? '<div><span class="prof-hero-user">👤 ইউজারনেম: <b>'+esc(pp.username)+'</b></span></div>' : '<div class="prof-hero-nouser">👤 এখনো ইউজারনেম সেট করা হয়নি — নিচে এডিট করে নিজের পছন্দের ইউজারনেম দিন (ইংরেজি অক্ষর + সংখ্যা মিলিয়ে)।</div>')
         + '<div class="prof-hero-note">🔎 পরিচিতরা আপনার TF-আইডি বা ইউজারনেম দিয়ে আপনাকে খুঁজে পাবে।</div>'
-        + '</div></div></div>'
+        + '</div>'
+        + tfFriendsBlockHtml()
+        + '</div></div>'
         + (window._pfEdit
             ? '<div style="margin-top:12px;border-top:1px dashed var(--line);padding-top:6px">'
               + '<div class="row"><div><label class="f">আপনার নাম</label><input type="text" id="pfName" value="'+esc(S.settings.name)+'" placeholder="নাম"></div>'
@@ -2598,6 +2696,111 @@
       html += '</div>';
 
       }
+      if(name==="friendslist"){
+      // 👥 বন্ধু তালিকা — every friend with today's mini progress + block / unfriend
+      var fl = S.tf.friends || [], fld = ds;
+      html += '<div class="card"><h2>👥 বন্ধু তালিকা</h2>'
+        + '<p class="sub">আপনার <b>' + bn(fl.length) + ' জন</b> বন্ধু — এখান থেকে কাউকে ব্লক বা আনফ্রেন্ড করতে পারবেন।</p>';
+      if(!fl.length){
+        html += '<div class="empty">এখনো কোনো বন্ধু অ্যাড হয়নি — টাস্ক ফ্রেন্ড ট্যাব থেকে বন্ধু যোগ করুন।</div>';
+      } else {
+        html += fl.map(function(f){
+          var ff = tfFrac(f, fld);
+          return '<div class="tf-frow">' + tfAvatar(f)
+            + '<div style="flex:1;min-width:0"><b>' + esc(tfName(f)) + '</b>' + (f.nickname && f.nickname !== f.name ? ' <span class="meta">(আসল নাম: ' + esc(f.name) + ')</span>' : '')
+            + '<div class="meta">' + esc(f.userId || "") + (f.username ? ' · 👤 ' + esc(f.username) : '') + ' · আজ ' + bn(Math.round(ff * 100)) + '% সম্পন্ন</div>'
+            + tfTaskBoxes(f, fld) + '</div>'
+            + (window._flConfirm === f.id
+                ? '<span class="tf-confirm">সত্যিই আনফ্রেন্ড করবেন? <button class="btn small shrink" data-act="tf-del" data-id="' + f.id + '">হ্যাঁ, আনফ্রেন্ড</button> <button class="btn ghost small shrink" data-act="tf-unfriend-no">না</button></span>'
+                : '<span class="tf-flist-actions"><button class="btn ghost small shrink" data-act="tf-block" data-id="' + f.id + '">🚫 ব্লক</button><button class="btn ghost small shrink" data-act="tf-unfriend" data-id="' + f.id + '">👋 আনফ্রেন্ড</button></span>')
+            + '</div>';
+        }).join("");
+      }
+      var fbl = S.tf.blocked || [];
+      if(fbl.length){
+        html += '<div class="tf-subhead" style="margin-top:14px">🚫 ব্লক করা বন্ধু</div>' + fbl.map(function(x){
+          return '<div class="tf-frow"><span class="tf-av" style="background:#8a8a8a">' + esc((x.name || "?").trim().charAt(0) || "?") + '</span>'
+            + '<div style="flex:1;min-width:0"><b>' + esc(x.name) + '</b><div class="meta">' + esc(x.userId || "") + '</div></div>'
+            + '<button class="btn ghost small shrink" data-act="tf-unblock" data-id="' + x.id + '">🔓 আনব্লক</button></div>';
+        }).join("");
+      }
+      html += '</div>';
+
+      }
+      if(name==="chdetail"){
+      // One challenge type's full home — setup, deadline/prize, member picker,
+      // per-member progress and encouragement live ONLY in this view.
+      var ct = tfChDetailType, chOn = !!S.tf.challenges[ct], per2 = tfPeriod(), meG = tfGoal(tfMembers()[0]);
+      var selIds = tfChMembers(ct);
+      var chdMembers = [tfMembers()[0]].concat((S.tf.friends || []).filter(function(f){ return selIds.indexOf(f.id) >= 0; }));
+      html += '<div class="card"><h2>' + TF_CH_LABEL[ct] + '</h2>'
+        + '<p class="sub">' + TF_CH_DESC[ct] + '</p>'
+        + '<div class="tf-pub-count">' + (chOn ? '✅ চালু আছে · ' + bn(chdMembers.length) + ' জন সদস্য' : '⏸ এখনো শুরু হয়নি — নিচে সেটআপ করে সেভ করলেই শুরু হবে') + '</div>'
+        + '<div class="tf-subhead">⚙️ সেটআপ</div>';
+      if(ct === "salah"){
+        html += '<div class="tf-block ch-green"><b>🎯 লক্ষ্য:</b> প্রতিদিন পাঁচ ওয়াক্ত নামাজ (ফজর, যোহর, আসর, মাগরিব, ইশা) — প্রত্যেকে নিজের নামাজ পড়ে নিচের অগ্রগতি অংশে টিক দেবে।</div>';
+      } else if(ct === "sadaqah"){
+        html += '<div class="tf-block ch-rose"><b>🎯 আপনার সাদাকার লক্ষ্য</b>'
+          + '<div class="tf-goalrow"><span class="gl">কত টাকা দেবেন (৳):</span><input type="number" id="tfChdSadAmt" min="0" step="any" value="' + meG.sadAmt + '"></div>'
+          + '<div class="tf-goalrow"><span class="gl">কতদিন পরপর:</span><select id="tfChdSadFreq">'
+          + Object.keys(TF_FREQ_LABEL).map(function(k){ return '<option value="' + k + '"' + (meG.sadFreq === k ? " selected" : "") + '>' + TF_FREQ_LABEL[k] + '</option>'; }).join("")
+          + '</select><input type="number" id="tfChdSadCustom" min="1" step="1" value="' + (meG.sadCustom || "") + '" placeholder="নিজে লিখুন (দিন)" style="flex:0 1 140px;min-width:110px"></div>'
+          + '<p class="sub" style="margin:6px 0 0">🔒 আপনার টাকার অঙ্ক শুধু আপনিই দেখতে পাবেন — বন্ধুরা শুধু দেখবে আপনি দিয়েছেন কিনা। প্রত্যেক সদস্য নিজের লক্ষ্য নিজে ঠিক করবে।</p></div>';
+      } else {
+        html += '<div class="tf-block ch-blue"><b>🎯 আপনার পড়াশোনার দৈনিক লক্ষ্য</b>'
+          + '<div class="tf-goalrow"><span class="gl">লক্ষ্য:</span><input type="number" id="tfChdStudyH" min="0" step="any" value="' + meG.studyH + '" placeholder="ঘণ্টা"><input type="number" id="tfChdStudyP" min="0" step="any" value="' + meG.studyP + '" placeholder="পৃষ্ঠা"><span class="gl">/ দিন</span></div>'
+          + '<p class="sub" style="margin:6px 0 0">প্রত্যেক সদস্য নিজের লক্ষ্য নিজে ঠিক করবে।</p></div>';
+      }
+      html += '<div class="tf-period" style="border-top:none;margin-top:4px"><h3 style="margin:0 0 3px;font-size:1.02rem">⏳ সময়সীমা ও 🏆 পুরস্কার <span class="meta">(ঐচ্ছিক)</span></h3>'
+        + '<p class="sub" style="margin:0 0 8px">সময়সীমা ও পুরস্কার সব চ্যালেঞ্জের জন্য একসাথে প্রযোজ্য — স্কোরবোর্ডে সবাই দেখতে পাবে।</p>'
+        + '<div class="row"><div><label class="f">সময়সীমা</label><select id="tfChdPerMode"><option value="unlimited"' + (per2.mode !== "date" ? " selected" : "") + '>সীমাহীন — চলতেই থাকবে</option><option value="date"' + (per2.mode === "date" ? " selected" : "") + '>নির্দিষ্ট তারিখ পর্যন্ত</option></select></div>'
+        + '<div><label class="f">শেষ তারিখ (তারিখ মোডে)</label><input type="date" id="tfChdPerEnd" value="' + esc(per2.end) + '"></div></div>'
+        + '<label class="f">পুরস্কার — সেরা সদস্য যা পাবে</label><input type="text" id="tfChdPerPrize" maxlength="120" value="' + esc(per2.prize) + '" placeholder="যেমন: বিজয়ীকে সবাই মিলে একটি ভালো বই উপহার দেবে"></div>'
+        + '<div class="tf-subhead">👥 সদস্য নির্বাচন</div>'
+        + '<p class="sub" style="margin:0">বন্ধু তালিকা থেকে এই চ্যালেঞ্জে যাদের রাখতে চান টিক দিন। নতুন করে যাদের টিক দেবেন, সেভ করলে তাদের কাছে এই চ্যালেঞ্জের আমন্ত্রণ যাবে।</p>';
+      if(!(S.tf.friends || []).length){
+        html += '<div class="empty" style="margin-top:8px">এখনো কোনো বন্ধু নেই — নিচের সার্চ দিয়ে মানুষ খুঁজে আগে বন্ধু হিসেবে যোগ করুন, তারপর এখানে সদস্য বাছাই করতে পারবেন।</div>';
+      } else {
+        html += (S.tf.friends || []).map(function(f){
+          return '<label class="tf-chd-member"><input type="checkbox" class="tf-chd-mem" data-fid="' + f.id + '"' + (selIds.indexOf(f.id) >= 0 ? " checked" : "") + '>' + tfAvatar(f)
+            + '<span class="cm-name">' + esc(tfName(f)) + '<span class="meta" style="display:block;font-weight:500">' + esc(f.userId || "") + (f.username ? ' · 👤 ' + esc(f.username) : '') + '</span></span></label>';
+        }).join("");
+      }
+      html += '<div class="tf-subhead">🔍 ইউজারনেম দিয়ে সার্চ করে অ্যাড করুন</div>'
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="tfChdUq" placeholder="ইউজারনেম বা নাম লিখুন" value="' + esc(window._chdQuery || "") + '" style="flex:1;min-width:150px"><button class="btn shrink" data-act="tf-chd-usearch">🔍 খুঁজুন</button></div>';
+      if(window._chdState === "loading") html += '<div class="empty" style="margin-top:10px">⏳ খোঁজা হচ্ছে…</div>';
+      else if(window._chdState === "offline") html += '<div class="empty" style="margin-top:10px">📴 অনলাইন হলেই সার্চ করা যাবে — ইন্টারনেট সংযোগ দিয়ে আবার চেষ্টা করুন।</div>';
+      else if(window._chdState === "done"){
+        var cres = window._chdResults || [];
+        html += cres.length ? '<div style="margin-top:6px">' + cres.map(function(r){ return chdResultRow(r, ct); }).join("") + '</div>' : '<div class="empty" style="margin-top:10px">কাউকে পাওয়া যায়নি — বানান ঠিক আছে কিনা দেখে আবার খুঁজুন।</div>';
+      }
+      html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn gold" data-act="tf-chd-save">💾 ' + (chOn ? 'সেভ করুন' : 'চ্যালেঞ্জ তৈরি করুন') + '</button>'
+        + (chOn ? '<button class="btn ghost" data-act="tf-chd-off">⏸ চ্যালেঞ্জ বন্ধ করুন</button>' : '')
+        + '<button class="btn ghost" data-act="goto-friends">← টাস্ক ফ্রেন্ডে ফিরুন</button></div>'
+        + '</div>';
+      if(chOn){
+        html += '<div class="card"><h2>📊 সদস্যদের আজকের অগ্রগতি</h2>'
+          + '<p class="sub">' + dateBn(ds) + ' — প্রত্যেক সদস্যের আজকের অবস্থা; নামাজের টিক এখান থেকেই দেওয়া যাবে।</p>'
+          + chdMembers.map(function(m){
+              var pp = tfProg(m.id, ds);
+              var s = '<div class="tf-prog"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' + tfAvatar(m)
+                + '<div style="flex:1;min-width:140px"><b>' + esc(tfName(m)) + '</b> <span class="meta">' + esc(m.userId || "") + (m.self ? ' · আপনি' : '') + '</span></div></div>'
+                + '<div class="tf-sum">' + tfBoxFor(m, ds, ct) + '</div>';
+              if(ct === "salah"){
+                s += '<div class="tf-ticks">' + FIVE.map(function(k){ return '<button class="tf-tick' + (pp.salah[k] ? " done" : "") + '" data-act="tf-salah" data-mid="' + m.id + '" data-k="' + k + '">' + PRAYER_NAME[k] + (pp.salah[k] ? " ✓ পড়েছি" : "") + '</button>'; }).join("") + '</div>';
+              } else if(ct === "sadaqah"){
+                s += tfSadStrip(m, ds);
+              } else if(m.self){
+                s += '<div class="row" style="margin-top:8px;align-items:center"><input type="number" id="tfChdSh" placeholder="আজ কত ঘণ্টা পড়লেন" step="any" min="0" value="' + esc(pp.studyH) + '"><input type="number" id="tfChdSp" placeholder="আজ কত পৃষ্ঠা পড়লেন" step="any" min="0" value="' + esc(pp.studyP) + '"><button class="btn ' + (pp.studyDone ? "ghost" : "") + ' small shrink" data-act="tf-chd-study-done">' + (pp.studyDone ? "✓ আজকের পড়া সম্পন্ন" : "📖 পড়েছি") + '</button></div>';
+              }
+              return s + '</div>';
+            }).join("")
+          + tfPubReqsHtml(["grp-" + S.tf.userId + "-" + ct])
+          + tfCheerHtml("team")
+          + '</div>';
+      }
+
+      }
       if(name==="settings"){
       // Settings — app settings only; profile fields live on the Profile page
       html += '<div class="card"><h2>👤 আমার প্রোফাইল</h2>'
@@ -2627,6 +2830,10 @@
       } else if(currentSection === "settings"){
         // Settings page: NO ad strips at all — just the back button and the cards
         html = '<div style="margin-top:14px"><button class="btn ghost small" data-act="back-home">← হোমে ফিরুন</button></div>'
+          + sectionHtml(currentSection);
+      } else if(currentSection === "friendslist" || currentSection === "chdetail"){
+        // Task-Friend sub-views: back goes to the Task Friend tab, not Home
+        html = '<div style="margin-top:14px"><button class="btn ghost small" data-act="goto-friends">← টাস্ক ফ্রেন্ডে ফিরুন</button></div>'
           + sectionHtml(currentSection);
       } else {
         html = '<div style="margin-top:14px"><button class="btn ghost small" data-act="back-home">← হোমে ফিরুন</button></div>'
@@ -2907,6 +3114,62 @@
               }).join("") : '')
         + '</div>';
     }
+    /* Which challenge detail view is open (E — one dedicated view per type) */
+    var tfChDetailType = "salah";
+    var TF_CH_ICON = { salah: "🕌", sadaqah: "💗", study: "📚" };
+    var TF_CH_DESC = {
+      salah: "প্রতিদিন পাঁচ ওয়াক্ত নামাজ — সবাই নিজের জায়গা থেকে পড়ে এখানে টিক দেবে।",
+      sadaqah: "প্রতিদিন মন থেকে দেওয়ার অভ্যাস — প্রত্যেকে নিজের সাধ্য অনুযায়ী লক্ষ্য ঠিক করবে, দেওয়াটাই মূল কথা।",
+      study: "প্রতিদিনের পড়ার লক্ষ্য — প্রত্যেকে নিজের লক্ষ্য নিজে ঠিক করবে, পড়া শেষ হলেই টিক।"
+    };
+    /* My currently RUNNING challenges — active group challenges + active
+       1-to-1 duels (icon list shared by the hero, scoreboard and Home card) */
+    function tfRunningList(){
+      var ch = S.tf.challenges, out = [];
+      ["salah","sadaqah","study"].forEach(function(t){ if(ch[t]) out.push({ ic: TF_CH_ICON[t], label: TF_CH_LABEL[t].replace(/^\S+\s/, "") }); });
+      (S.tf.duels || []).filter(function(d){ return d.status === "active"; }).forEach(function(d){
+        var df = (S.tf.friends || []).filter(function(x){ return x.id === d.friendId; })[0];
+        out.push({ ic: TF_CH_ICON[d.type] || "🎯", label: (TF_CH_LABEL[d.type] || d.type).replace(/^\S+\s/, "") + (df ? " · " + tfName(df) : "") });
+      });
+      return out;
+    }
+    function tfRunningIconsHtml(lg){
+      var list = tfRunningList();
+      if(!list.length) return '<span class="meta">এখনো কোনো টাস্ক চলমান নেই</span>';
+      return list.map(function(x){ return '<span class="tf-run-ic'+(lg ? " lg" : "")+'" title="'+esc(x.label)+'"><span class="ri">'+x.ic+'</span>'+(lg ? "" : esc(x.label))+'</span>'; }).join("");
+    }
+    /* Friends block — "বন্ধু তালিকা" + count + tiny round faces + "বন্ধুদের দেখুন";
+       opens the full friends-list view. Used in the TF hero panel and the
+       Profile hero (both are white-on-gradient surfaces). */
+    function tfFriendsBlockHtml(){
+      var fr = S.tf.friends || [];
+      var faces = fr.length
+        ? '<span class="tf-faces-xs">' + fr.slice(0, 8).map(function(f){ return tfAvatar(f); }).join("") + (fr.length > 8 ? '<span class="tf-more">+'+bn(fr.length - 8)+'</span>' : '') + '</span>'
+        : '<span style="font-size:1.3rem;line-height:1">👥</span>';
+      return '<button class="tf-friends-block" data-act="open-section" data-sec="friendslist">'
+        + '<span class="tfb-t">👥 বন্ধু তালিকা</span>' + faces
+        + '<span class="tfb-c">' + (fr.length ? 'আপনার <b>'+bn(fr.length)+' জন</b> বন্ধু আছে' : 'এখনো কোনো বন্ধু নেই') + '</span>'
+        + '<span class="tfb-go">বন্ধুদের দেখুন →</span></button>';
+    }
+    /* Bigger progress ring for the redesigned scoreboard self panel */
+    function tfRingBig(m, ds){
+      var frac = tfFrac(m, ds), c = 2*Math.PI*38;
+      return '<span class="tf-ringbig"><svg width="88" height="88" viewBox="0 0 88 88">'
+        + '<circle cx="44" cy="44" r="38" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="6"/>'
+        + '<circle cx="44" cy="44" r="38" fill="none" stroke="#ffd34d" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+(c*(1-frac)).toFixed(1)+'"/></svg>'
+        + tfAvatar(m, true) + '</span>';
+    }
+    /* Members I selected for one group challenge (checkbox picker in the
+       detail view). Until a selection is saved, the whole team takes part —
+       exactly the old whole-team behaviour. */
+    function tfChMembers(type){
+      var saved = (S.tf.chMembers || {})[type];
+      if(saved) return saved.slice();
+      return (S.tf.friends || []).map(function(f){ return f.id; });
+    }
+    function tfChMemberCount(type){
+      return 1 + tfChMembers(type).length;
+    }
     function renderFriends(){
       tfEnsureId();
       var ds = todayStr(), ch = S.tf.challenges, members = tfMembers();
@@ -2917,7 +3180,8 @@
       // Friend-request inbox — very top of the Task Friend page
       var reqs = S.tf.requests || [], cinvs = S.tf.chInvites || [];
       var pubPd = tfPubData(), pubReqs = (pubPd && pubPd.online) ? (pubPd.pendingForMe || []) : [], pendTotal = reqs.length + cinvs.length + pubReqs.length;
-      html += '<div class="card tf-inbox"><h2>🔔 বন্ধুর অনুরোধ ও আমন্ত্রণ'+(pendTotal ? '<span class="tf-req-count">'+bn(pendTotal)+'টি অপেক্ষমাণ</span>' : '')+'</h2>'
+      html += '<div class="card tf-inbox"><div class="tf-inbox-bar"><span style="font-size:1.15rem;line-height:1">🔔</span><span class="ib-t">বন্ধুর অনুরোধ ও আমন্ত্রণ</span>'
+        + (pendTotal ? '<span class="tf-req-count">'+bn(pendTotal)+'টি অপেক্ষমাণ</span>' : '<span class="ib-none">কোনো অপেক্ষমাণ অনুরোধ নেই</span>') + '</div>'
         + (reqs.length ? reqs.map(function(r){
             return '<div class="tf-req">'+tfAvatar({ id: r.id, name: r.name, userId: r.userId })
               + '<div style="flex:1;min-width:0"><b>'+esc(r.nickname || r.name)+'</b>'+(r.nickname ? ' <span class="meta">(আসল নাম: '+esc(r.name)+')</span>' : '')
@@ -2940,16 +3204,11 @@
               + '<button class="btn small shrink" data-act="tf-pub-accept" data-id="' + r.id + '">✓ Accept</button>'
               + '<button class="btn ghost small shrink" data-act="tf-pub-decline" data-id="' + r.id + '">✕ Decline</button></div>';
           }).join("") : "")
-        + (!pendTotal ? '<p class="sub" style="margin:0">কোনো অপেক্ষমাণ আমন্ত্রণ নেই — বন্ধুদের পাঠানো চ্যালেঞ্জের আমন্ত্রণ এখানে আসবে; Accept করলেই যোগ হবে।</p>' : '')
-        + '</div>'
-      // Public challenges browser entry — 🌍 চলমান টাস্ক সমূহ
-        + '<div class="card tf-pub-entry"><div style="flex:1;min-width:0"><h2 style="margin:0">🌍 চলমান টাস্ক সমূহ</h2>'
-        + '<p class="sub" style="margin:2px 0 0">বন্ধু না থাকলেও সবার পাবলিক চ্যালেঞ্জে জয়েন করুন — ' + (pubPd && pubPd.online ? 'এখন <b>' + bn((pubPd.list || []).length) + 'টি</b> চ্যালেঞ্জ চলমান' : 'অনলাইন হলেই চলমান চ্যালেঞ্জগুলো দেখা যাবে') + '</p></div>'
-        + '<button class="btn gold shrink" data-act="open-section" data-sec="pubch">দেখুন →</button></div>'
-      // People search entry — 🔍 মানুষ খুঁজুন (same view as the Profile hero icon)
-        + '<button class="tf-search-entry" data-act="open-section" data-sec="psearch"><span style="font-size:1.3rem;line-height:1">🔍</span><span style="flex:1;min-width:0">মানুষ খুঁজুন — নাম বা ইউজারনেম দিয়ে<span style="display:block;font-weight:500;font-size:.87rem;opacity:.75">বন্ধু যোগ করুন বা চ্যালেঞ্জের জন্য মানুষ খুঁজুন</span></span><span style="font-size:1.2rem">→</span></button>';
+        + '</div>';
       // Hero banner — two panda friends, my profile + ID + contact toggle inside
-      html += '<div class="tf-hero">'+pandaPairSvg()
+      html += '<div class="tf-hero">'
+        + '<div class="tf-hero-searchwrap"><button class="tf-hero-search" data-act="open-section" data-sec="psearch" aria-label="বন্ধু খুঁজুন" title="বন্ধু খুঁজুন — নাম বা ইউজারনেম দিয়ে">🔍</button><div class="tf-hero-searchcap">বন্ধু খুঁজুন</div></div>'
+        + pandaPairSvg()
         + '<h2>🤝 টাস্ক ফ্রেন্ড</h2>'
         + '<div class="tf-sub">বন্ধুরা মিলে ভালো কাজের মজার প্রতিযোগিতা — নামাজ, সাদাকা আর পড়াশোনায় কে এগিয়ে, দেখা যাক!</div>'
         + '<button class="tf-add-cta" data-act="tf-goto-add">➕ নতুন বন্ধু অ্যাড করুন</button>'
@@ -2960,6 +3219,7 @@
           + '<div class="tf-prof-idrow"><span class="tf-id">'+esc(S.tf.userId)+'</span><button class="btn gold small" data-act="tf-copy">📋 কপি করুন</button></div>'
           + (prof.username ? '<div class="tf-prof-user">👤 ইউজারনেম: <b>'+esc(prof.username)+'</b></div>' : "")
           + '</div>'
+          + tfFriendsBlockHtml()
           + '<button class="btn small" data-act="tf-profile-edit" style="background:#fff;color:#12352a;align-self:flex-start;flex:none">✏️ এডিট</button></div>')
         + '<div class="tf-prof-meta">'
         + (prof.bio ? '<span>✍️ '+esc(prof.bio)+'</span>' : "")
@@ -3005,42 +3265,14 @@
       } else if(per.prize){
         perBanner = '<div class="tf-prize">🏆 <b>পুরস্কার:</b> '+esc(per.prize)+' <span class="meta">(সময়সীমা: সীমাহীন — চ্যালেঞ্জ চলতেই থাকবে)</span></div>';
       }
-      // Friends strip — directly under the profile: small faces + "আপনার X জন
-      // বন্ধু অ্যাড হয়েছে"; click to expand each friend's details with a ⋯ menu
-      // (block / remove). Blocked friends are listed at the bottom for unblocking.
-      html += '<div class="card tf-fstrip"><button class="tf-fstrip-head" data-act="tf-friends-toggle">'
-        + (friendsOnly.length ? '<span class="tf-faces">' + friendsOnly.slice(0, 8).map(function(f){ return tfAvatar(f); }).join("") + '</span>' : '<span style="font-size:1.55rem;line-height:1">👥</span>')
-        + '<span class="tf-fstrip-txt">আপনার <b>' + bn(friendsOnly.length) + ' জন</b> বন্ধু অ্যাড হয়েছে' + (friendsOnly.length ? ' — বিস্তারিত দেখতে চাপ দিন' : '') + '</span>'
-        + '<span class="tf-fstrip-chev">' + (tfFriendsOpen ? "▲ লুকান" : "▼ দেখুন") + '</span></button>';
-      if(tfFriendsOpen){
-        if(friendsOnly.length){
-          html += friendsOnly.map(function(f){
-            var ff = tfFrac(f, ds);
-            return '<div class="tf-frow">' + tfAvatar(f)
-              + '<div style="flex:1;min-width:0"><b>' + esc(tfName(f)) + '</b>' + (f.nickname && f.nickname !== f.name ? ' <span class="meta">(আসল নাম: ' + esc(f.name) + ')</span>' : '')
-              + '<div class="meta">' + esc(f.userId || "") + (f.username ? ' · 👤 ' + esc(f.username) : "") + ' · আজ ' + bn(Math.round(ff * 100)) + '% সম্পন্ন</div></div>'
-              + '<button class="icon-btn tf-dots" data-act="tf-menu" data-id="' + f.id + '" aria-label="' + esc(tfName(f)) + '-এর মেনু">⋯</button>'
-              + (tfMenuFor === f.id ? '<div class="tf-menu"><button data-act="tf-block" data-id="' + f.id + '">🚫 ব্লক করুন</button><button data-act="tf-del" data-id="' + f.id + '">🗑️ সরিয়ে দিন</button></div>' : '')
-              + '</div>';
-          }).join("");
-        } else {
-          html += '<div class="empty" style="margin-top:8px">এখনো কোনো বন্ধু অ্যাড হয়নি — নিচের স্কোরবোর্ডের পাশের বক্স থেকে বন্ধুর সঠিক TF-কোড/ইউজারনেম দিয়ে অনুরোধ পাঠান।</div>';
-        }
-        var blockedList = S.tf.blocked || [];
-        if(blockedList.length){
-          html += '<div class="tf-subhead" style="margin-top:12px">🚫 ব্লক করা বন্ধু</div>' + blockedList.map(function(x){
-            return '<div class="tf-frow"><span class="tf-av" style="background:#8a8a8a">' + esc((x.name || "?").trim().charAt(0) || "?") + '</span>'
-              + '<div style="flex:1;min-width:0"><b>' + esc(x.name) + '</b><div class="meta">' + esc(x.userId || "") + '</div></div>'
-              + '<button class="btn ghost small shrink" data-act="tf-unblock" data-id="' + x.id + '">🔓 আনব্লক</button></div>';
-          }).join("");
-        }
-      }
-      html += '</div>';
+      // Under the hero: start-a-new-task button + icons of my running tasks
+      html += '<div class="card" style="padding:13px 15px"><button class="btn gold" data-act="tf-jump" data-sec="tfCreatedSec" style="font-size:1.02rem;font-weight:800;padding:11px 22px">➕ নতুন টাস্ক শুরু করুন</button>'
+        + '<div class="tf-run-wrap"><span class="tf-run-label">🏃 চলমান টাস্ক</span>' + tfRunningIconsHtml(false) + '</div></div>';
       html += '<div class="card"><h2>👥 আমাদের দল — আজকের স্কোরবোর্ড</h2><p class="sub">প্রত্যেকের আজকের অগ্রগতি এক নজরে — প্রোফাইল ছবির চারপাশের রিং যত ভরবে, দিনটা তত সফল!</p>'
         + perBanner
         + '<div class="tf-top-row">'
-        + '<div class="tf-mypanel'+(winner && winner.member.id==="me" ? " winner" : "")+'">'+tfRing(me, ds)
-          + '<div style="flex:1;min-width:0"><div class="mc-name" style="font-weight:700">'+esc(tfName(me))+' <span class="chip">আপনি</span></div>'
+        + '<div class="tf-mypanel'+(winner && winner.member.id==="me" ? " winner" : "")+'">'+tfRingBig(me, ds)
+          + '<div style="flex:1;min-width:0"><div class="mc-name" style="font-weight:800">'+esc(tfName(me))+' <span class="chip">আপনি</span></div>'
           + '<div class="meta" style="font-weight:600">আমার আজকের অগ্রগতি</div><div class="tf-pct">'+bn(Math.round(meF*100))+'% <span>সম্পন্ন</span></div>'
           + '<div class="tf-bar"><i style="width:'+Math.round(meF*100)+'%"></i></div>'
           + tfTaskBoxes(me, ds)
@@ -3061,6 +3293,7 @@
                 }).join("") + '</div>' : '')
           + '</div>'
         + '</div>'
+        + (tfRunningList().length ? '<div style="margin-top:11px"><span class="tf-run-row">' + tfRunningIconsHtml(true) + '</span></div>' : '')
         + '<div class="tf-navtiles">'
         + '<button class="tf-navtile created" data-act="tf-jump" data-sec="tfCreatedSec"><span class="nt-ic">🏆</span><span class="nt-main"><span class="nt-t">আমার তৈরি চ্যালেঞ্জ</span><span class="nt-s">'+(createdNames.length ? esc(createdNames.join(" · ")) : "এখনো কোনো চ্যালেঞ্জ তৈরি করেননি — নিচে গিয়ে শুরু করুন")+'</span></span><span class="nt-count">'+bn(createdCount)+'টি</span></button>'
         + '<button class="tf-navtile joined" data-act="tf-jump" data-sec="tfJoinedSec"><span class="nt-ic">🤝</span><span class="nt-main"><span class="nt-t">জয়েন করা চ্যালেঞ্জ</span><span class="nt-s">'+(joinedNames.length ? esc(joinedNames.join(" · ")) : "বন্ধুর আমন্ত্রণ Accept করলে এখানে দেখা যাবে")+'</span></span><span class="nt-count">'+bn(joinedArr.length)+'টি</span></button>'
@@ -3081,35 +3314,24 @@
               + '</div>'
             : '<div class="empty" style="margin-top:12px">এখনো কোনো বন্ধু যোগ হয়নি — পাশের বক্স থেকে বন্ধুর নাম ও সঠিক আইডি দিয়ে অনুরোধ পাঠান; Accept হলেই সে দলে যোগ হবে, তারপর একসাথে চ্যালেঞ্জ শুরু করুন!</div>')
         + '</div>';
-      // Challenge setup — box grid; ticking Salah opens today's five waqt boxes right under it
-      var meP = tfProg("me", ds), meSalahCount = FIVE.filter(function(k){ return meP.salah[k]; }).length;
-      html += '<div class="card" id="tfCreatedSec"><h2>🏆 আমার তৈরি চ্যালেঞ্জ<span class="tf-sec-count">'+bn(createdCount)+'টি</span></h2><p class="sub">আপনি নিজে যেসব চ্যালেঞ্জ তৈরি করেছেন — দলীয় চ্যালেঞ্জ আর নির্দিষ্ট বন্ধুকে দেওয়া আলাদা চ্যালেঞ্জ — সব এক জায়গায়, এখানেই থাকে।</p>'
-        + '<div class="tf-subhead">👥 দলীয় চ্যালেঞ্জ সেট করুন</div><p class="sub">কোন কোন চ্যালেঞ্জে সবাই একসাথে অংশ নেবে বাছাই করুন — প্রত্যেকে নিজের অগ্রগতি নিজে টিক দেবে, সম্পূর্ণ সততার সাথে। সাদাকা ও পড়াশোনার লক্ষ্য প্রত্যেকে নিজের অগ্রগতি অংশে নিজে ঠিক করবে। একটি চ্যালেঞ্জে সর্বোচ্চ '+bn(TF_CH_MAX)+' জন থাকতে পারবে।</p>'
-        + '<div class="tf-ch-grid">'
-        + '<div class="ch-tile ch-green"><label class="checkline"><input type="checkbox" data-act-change="tf-ch-toggle" data-k="salah"'+(ch.salah?" checked":"")+'><span class="grow">🕌 নামাজ চ্যালেঞ্জ — প্রতিদিন পাঁচ ওয়াক্ত নামাজ পড়া</span></label>'
-        + '<div class="tf-ch-desc">এটা অনলাইন চ্যালেঞ্জ — প্রত্যেকে নিজের জায়গা থেকে নামাজ পড়ে এখানে টিক দেবে।</div>'
-        + (ch.salah
-            ? '<div style="margin-top:8px;border-top:1px dashed rgba(0,0,0,.15);padding-top:8px"><b style="font-size:.92rem">আজকের পাঁচ ওয়াক্ত — পড়লে টিক দিন:</b><div class="tf-ticks">'
-              + FIVE.map(function(k){ return '<button class="tf-tick'+(meP.salah[k]?" done":"")+'" data-act="tf-salah" data-mid="me" data-k="'+k+'">'+PRAYER_NAME[k]+(meP.salah[k]?" ✓ পড়েছি":"")+'</button>'; }).join("")
-              + '</div><div class="meta" style="margin-top:6px">আজ '+bn(meSalahCount)+'/৫ ওয়াক্ত সম্পন্ন</div></div>'
-            : "")
+      // Challenge setup — three big, clear type cards. ALL setup (targets,
+      // deadline/prize, member picking, per-member progress, encouragement)
+      // lives inside each type's own detail view (the "chdetail" section).
+      html += '<div class="card" id="tfCreatedSec"><h2>🏆 আমার তৈরি চ্যালেঞ্জ<span class="tf-sec-count">'+bn(createdCount)+'টি</span></h2><p class="sub">আপনি নিজে যেসব চ্যালেঞ্জ তৈরি করেছেন — দলীয় চ্যালেঞ্জ আর নির্দিষ্ট বন্ধুকে দেওয়া আলাদা চ্যালেঞ্জ — সব এক জায়গায়, এখানেই থাকে। যেকোনো কার্ডে চাপ দিলেই সেই চ্যালেঞ্জের সব সেটআপ, সদস্য বাছাই আর অগ্রগতি ভেতরে পাবেন।</p>'
+        + '<div class="tf-chtypes">'
+        + ["salah","sadaqah","study"].map(function(t){
+            var on = !!ch[t], cls = t === "salah" ? "ch-green" : (t === "sadaqah" ? "ch-rose" : "ch-blue");
+            return '<button class="tf-chtype ' + cls + (on ? " on" : "") + '" data-act="tf-ch-open" data-t="' + t + '">'
+              + '<span class="ct-ic">' + TF_CH_ICON[t] + '</span>'
+              + '<span class="ct-t" style="display:block">' + TF_CH_LABEL[t].replace(/^\S+\s/, "") + '</span>'
+              + '<span class="ct-d" style="display:block">' + TF_CH_DESC[t] + '</span>'
+              + '<span class="ct-state" style="display:block">' + (on ? '✅ চালু আছে · ' + bn(tfChMemberCount(t)) + ' জন সদস্য' : '⏸ এখনো শুরু হয়নি') + '</span>'
+              + '<span class="ct-btn">' + (on ? 'বিস্তারিত দেখুন →' : 'এখনই শুরু করুন →') + '</span></button>';
+          }).join("")
         + '</div>'
-        + '<div class="ch-tile ch-rose"><label class="checkline"><input type="checkbox" data-act-change="tf-ch-toggle" data-k="sadaqah"'+(ch.sadaqah?" checked":"")+'><span class="grow">💗 সাদাকা চ্যালেঞ্জ — প্রতিদিন মন থেকে দেওয়ার অভ্যাস</span></label>'
-        + '<div class="tf-ch-desc">প্রত্যেকে নিজের সাধ্য অনুযায়ী দৈনিক লক্ষ্য নিজে ঠিক করবে — দেওয়াটাই মূল কথা। প্রতিদিন নিজের অগ্রগতি অংশে "আজকে দিয়েছি" চাপলেই হবে।</div></div>'
-        + '<div class="ch-tile ch-blue"><label class="checkline"><input type="checkbox" data-act-change="tf-ch-toggle" data-k="study"'+(ch.study?" checked":"")+'><span class="grow">📚 পড়াশোনা চ্যালেঞ্জ — প্রতিদিনের পড়ার লক্ষ্য</span></label>'
-        + '<div class="tf-ch-desc">প্রত্যেকে নিজের পড়ার লক্ষ্য নিজে ঠিক করবে (যেমন প্রতিদিন ১ ঘণ্টা) — পড়া শেষ হলে "পড়েছি" চাপলেই আজকের পড়া সম্পন্ন দেখাবে।</div></div>'
-        + '</div>'
-        + '<div class="tf-period"><h3 style="margin:0 0 3px;font-size:1.02rem">⏳ সময়সীমা ও 🏆 পুরস্কার <span class="meta">(ঐচ্ছিক)</span></h3>'
-        + '<p class="sub" style="margin:0 0 8px">দল মিলে চাইলে চ্যালেঞ্জের সময়সীমা ও পুরস্কার ঠিক করুন — না সেট করলেও চ্যালেঞ্জ আগের মতোই চলবে। পুরস্কারের কথা স্কোরবোর্ডে সবাই দেখতে পাবে; সময় শেষ হলে পুরো সময়ের সর্বোচ্চ গড় অগ্রগতির সদস্য বিজয়ী হিসেবে হাইলাইট হবে।</p>'
-        + '<div class="row"><div><label class="f">সময়সীমা</label><select id="tfPerMode"><option value="unlimited"'+(per.mode!=="date" ? " selected" : "")+'>সীমাহীন — চলতেই থাকবে</option><option value="date"'+(per.mode==="date" ? " selected" : "")+'>নির্দিষ্ট তারিখ পর্যন্ত</option></select></div>'
-        + '<div><label class="f">শেষ তারিখ (তারিখ মোডে)</label><input type="date" id="tfPerEnd" value="'+esc(per.end)+'"></div></div>'
-        + '<label class="f">পুরস্কার — সেরা সদস্য যা পাবে</label><input type="text" id="tfPerPrize" maxlength="120" value="'+esc(per.prize)+'" placeholder="যেমন: বিজয়ীকে সবাই মিলে একটি ভালো বই উপহার দেবে">'
-        + '<div style="margin-top:9px"><button class="btn gold small" data-act="tf-period-save">💾 সময়সীমা ও পুরস্কার সেভ করুন</button></div></div>'
         + '<div class="hadith-box"><p class="ar" dir="rtl">إِنَّ الصِّدْقَ يَهْدِي إِلَى الْبِرِّ، وَإِنَّ الْبِرَّ يَهْدِي إِلَى الْجَنَّةِ، وَإِنَّ الْكَذِبَ يَهْدِي إِلَى الْفُجُورِ، وَإِنَّ الْفُجُورَ يَهْدِي إِلَى النَّارِ</p>'
         + '<p style="margin:6px 0 0">রাসূলুল্লাহ ﷺ বলেছেন: "সত্য নেকীর দিকে পথ দেখায়, আর নেকী জান্নাতের দিকে নিয়ে যায়। আর মিথ্যা পাপাচারের দিকে নিয়ে যায়, আর পাপাচার জাহান্নামের দিকে নিয়ে যায়।" — তাই নিজের অগ্রগতি সবসময় সততার সাথে লিখুন; যা করেননি, তা হয়েছে বলে লিখবেন না।</p>'
-        + '<p class="sub" style="margin:4px 0 0">সহীহ বুখারী ৬০৯৪; সহীহ মুসলিম ২৬০৭</p></div>'
-        + tfPubReqsHtml(["grp-" + S.tf.userId + "-salah", "grp-" + S.tf.userId + "-sadaqah", "grp-" + S.tf.userId + "-study"])
-        + tfCheerHtml("team");
+        + '<p class="sub" style="margin:4px 0 0">সহীহ বুখারী ৬০৯৪; সহীহ মুসলিম ২৬০৭</p></div>';
       // Per-friend challenges (duels) — challenge one specific friend, not the whole group
       var duels = S.tf.duels || [], duelFriends = members.slice(1);
       var DUEL_LABEL = { salah: "🕌 নামাজ চ্যালেঞ্জ", sadaqah: "💗 সাদাকা চ্যালেঞ্জ", study: "📚 পড়াশোনা চ্যালেঞ্জ" };
@@ -3803,6 +4025,86 @@
             save(); renderAll(); toast("জয়েন করা চ্যালেঞ্জ ছেড়ে দেওয়া হয়েছে"); break; }
         case "tf-jump": { var secEl = document.getElementById(b.getAttribute("data-sec"));
             if(secEl){ secEl.scrollIntoView({ behavior:"smooth", block:"start" }); secEl.classList.remove("tf-sec-flash"); void secEl.offsetWidth; secEl.classList.add("tf-sec-flash"); } break; }
+        case "tf-ch-open": tfChDetailType = b.getAttribute("data-t") || "salah"; window._chdState = "idle"; window._chdResults = null; openSection("chdetail"); break;
+        case "tf-unfriend": window._flConfirm = id; renderAll(); break;
+        case "tf-unfriend-no": window._flConfirm = ""; renderAll(); break;
+        case "tf-chd-off": S.tf.challenges[tfChDetailType] = false; save(); switchTab("friends"); toast("চ্যালেঞ্জ বন্ধ করা হয়েছে"); break;
+        case "tf-chd-study-done": { var cp = tfProg("me", ds);
+            if(cp.studyDone){ cp.studyDone = false; }
+            else { var chv = num("tfChdSh"), cpv = num("tfChdSp");
+              if(chv > 0) cp.studyH = chv; if(cpv > 0) cp.studyP = cpv;
+              var cg = tfGoalById("me");
+              if(!(+cp.studyH > 0) && cg.studyH > 0) cp.studyH = cg.studyH;
+              if(!(+cp.studyP > 0) && cg.studyP > 0) cp.studyP = cg.studyP;
+              cp.studyDone = true; }
+            save(); renderAll(); if(cp.studyDone) toast("আজকের পড়া সম্পন্ন, আলহামদুলিল্লাহ"); break; }
+        case "tf-chd-usearch": { var cq = val("tfChdUq");
+            window._chdQuery = cq;
+            if(!cq){ window._chdResults = []; window._chdState = "done"; renderAll(); break; }
+            if(!(window.TFB && TFB.searchUsers)){ window._chdResults = null; window._chdState = "offline"; renderAll(); break; }
+            window._chdState = "loading"; renderAll();
+            TFB.searchUsers(cq).then(function(res){
+              if(res && res.ok){ window._chdResults = res.results || []; window._chdState = "done"; }
+              else { window._chdResults = null; window._chdState = "offline"; }
+              if(typeof currentTab !== "undefined" && currentTab === "section" && typeof currentSection !== "undefined" && currentSection === "chdetail") renderAll();
+            });
+            break; }
+        case "tf-chd-uadd": { var cr = (window._chdResults || []).filter(function(x){ return x.tfId === id; })[0];
+            if(!cr) break;
+            if(cr.tfId === S.tf.userId) return toast("এটা আপনার নিজের কোড — নিজেকে আমন্ত্রণ পাঠানো যাবে না।");
+            if((S.tf.blocked || []).some(function(x){ return x.userId === cr.tfId; })) return toast("🚫 এই ব্যবহারকারী ব্লক করা আছে — আগে আনব্লক করে আবার চেষ্টা করুন");
+            var cfr = (S.tf.friends || []).filter(function(f){ return f.userId === cr.tfId; })[0];
+            if(cfr){
+              if(!S.tf.duels) S.tf.duels = [];
+              if(S.tf.duels.some(function(d){ return d.friendId === cfr.id && d.type === tfChDetailType; })) return toast("এই বন্ধুকে এই চ্যালেঞ্জ ইতিমধ্যে দেওয়া আছে");
+              S.tf.duels.push({ id: uid(), friendId: cfr.id, type: tfChDetailType, status: "pending", date: ds });
+              if(!S.tf.chMembers) S.tf.chMembers = {};
+              var ccur = tfChMembers(tfChDetailType); if(ccur.indexOf(cfr.id) < 0){ ccur.push(cfr.id); S.tf.chMembers[tfChDetailType] = ccur; }
+              S.tf.feed.push({ id: uid(), text: "🎯 " + tfName(cfr) + "-কে আলাদা চ্যালেঞ্জ পাঠানো হয়েছে", date: ds, time: nowHM() });
+              save(); renderAll(); toast("চ্যালেঞ্জের আমন্ত্রণ পাঠানো হয়েছে — Accept হলেই শুরু হবে"); break;
+            }
+            if(!S.tf.outgoing) S.tf.outgoing = [];
+            if(S.tf.outgoing.some(function(o){ return o.userId === cr.tfId; })) return toast("এই বন্ধুর অনুরোধ ইতিমধ্যে পাঠানো আছে (অপেক্ষমাণ)");
+            if((S.tf.requests || []).some(function(r){ return r.userId === cr.tfId; })) return toast("এই কোডের একটি অনুরোধ ইতিমধ্যে অপেক্ষমাণ আছে");
+            if(window.TFB && TFB.online()){ TFB.sendRequest(cr.name || "বন্ধু", cr.tfId, "", true, ds); break; }
+            S.tf.outgoing.push({ id: uid(), name: cr.name || "বন্ধু", nickname: "", userId: cr.tfId, username: cr.username || "", date: ds });
+            S.tf.feed.push({ id: uid(), text: "📨 " + (cr.name || "বন্ধু") + "-কে বন্ধুর অনুরোধ পাঠানো হয়েছে", date: ds, time: nowHM() });
+            save(); renderAll(); toast("বন্ধুর অনুরোধ পাঠানো হয়েছে — Accept হলেই তাকে এই চ্যালেঞ্জে যোগ করা যাবে"); break; }
+        case "tf-chd-save": { var ct2 = tfChDetailType;
+            var selBoxes = document.querySelectorAll(".tf-chd-mem"), selIds2 = [];
+            selBoxes.forEach(function(x){ if(x.checked) selIds2.push(x.getAttribute("data-fid")); });
+            if(1 + selIds2.length > TF_CH_MAX) return toast("একটি চ্যালেঞ্জে সর্বোচ্চ ১৫ জন থাকতে পারবে");
+            var cmode = val("tfChdPerMode") || "unlimited";
+            var cend = cmode === "date" ? (val("tfChdPerEnd") || "") : "";
+            if(cmode === "date" && !cend) return toast("শেষ তারিখ বেছে নিন — অথবা 'সীমাহীন' বেছে নিন");
+            if(cmode === "date" && cend < ds) return toast("শেষ তারিখ আজ বা ভবিষ্যতের হতে হবে");
+            var oldPer2 = tfPeriod();
+            S.tf.period = { mode: cmode, end: cend, prize: val("tfChdPerPrize") || "", start: (cmode === "date" && cend !== oldPer2.end) ? ds : (oldPer2.start || ds) };
+            if(!S.tf.goals) S.tf.goals = {};
+            var gg2 = tfGoalById("me"), upd2 = { sadAmt: gg2.sadAmt, studyH: gg2.studyH, studyP: gg2.studyP, sadFreq: gg2.sadFreq, sadCustom: gg2.sadCustom, sadStart: gg2.sadStart };
+            if(ct2 === "sadaqah"){
+              upd2.sadAmt = num("tfChdSadAmt");
+              var nfq = val("tfChdSadFreq") || "daily", ncu = Math.max(1, Math.round(num("tfChdSadCustom") || 1));
+              if(nfq !== gg2.sadFreq || (nfq === "custom" && ncu !== (+gg2.sadCustom || 0))) upd2.sadStart = ds;
+              upd2.sadFreq = nfq; upd2.sadCustom = ncu;
+            }
+            if(ct2 === "study"){ upd2.studyH = num("tfChdStudyH"); upd2.studyP = num("tfChdStudyP"); }
+            S.tf.goals.me = upd2;
+            var oldSel2 = tfChMembers(ct2);
+            if(!S.tf.chMembers) S.tf.chMembers = {};
+            S.tf.chMembers[ct2] = selIds2;
+            if(!S.tf.duels) S.tf.duels = [];
+            selIds2.forEach(function(fid){
+              if(oldSel2.indexOf(fid) < 0 && !S.tf.duels.some(function(d){ return d.friendId === fid && d.type === ct2; }) && !(S.tf.joined || []).some(function(j){ return j.friendId === fid && j.type === ct2; })){
+                S.tf.duels.push({ id: uid(), friendId: fid, type: ct2, status: "pending", date: ds });
+                var nf2 = (S.tf.friends || []).filter(function(x){ return x.id === fid; })[0];
+                if(nf2) S.tf.feed.push({ id: uid(), text: "🎯 " + tfName(nf2) + "-কে " + (TF_CH_LABEL[ct2] || ct2) + "-এর আমন্ত্রণ পাঠানো হয়েছে", date: ds, time: nowHM() });
+              }
+            });
+            var wasOn = !!S.tf.challenges[ct2];
+            S.tf.challenges[ct2] = true;
+            S.tf.feed.push({ id: uid(), text: (wasOn ? "✏️ " : "🏆 ") + (TF_CH_LABEL[ct2] || ct2) + (wasOn ? " আপডেট করা হয়েছে" : " তৈরি হয়েছে"), date: ds, time: nowHM() });
+            save(); switchTab("friends"); toast(wasOn ? "সেভ হয়েছে ✅" : "চ্যালেঞ্জ তৈরি হয়েছে — আলহামদুলিল্লাহ 🏆"); break; }
         case "tf-del": { var fr = S.tf.friends.find(function(x){ return x.id === id; });
             S.tf.friends = S.tf.friends.filter(function(x){ return x.id !== id; });
             if(fr) S.tf.feed.push({ id: uid(), text: "👋 " + fr.name + "-কে গ্রুপ থেকে সরানো হয়েছে", date: ds, time: nowHM() });
