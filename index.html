@@ -813,6 +813,11 @@
       .tf-duel{border:1.5px solid var(--line2);border-radius:var(--r-md);padding:10px 12px;margin-top:10px;background:var(--card2)}
       /* Public challenges (🌍 চলমান টাস্ক সমূহ) */
       .tf-pub-entry{display:flex;gap:10px;align-items:center}
+      /* People search entry (🔍 মানুষ খুঁজুন) — top of the Task Friend page */
+      .tf-search-entry{display:flex;gap:10px;align-items:center;width:100%;margin-top:14px;padding:15px 16px;
+        border-radius:var(--r-lg);border:1.5px dashed var(--brand);background:var(--card);color:var(--ink);
+        font:inherit;font-weight:700;font-size:1.02rem;cursor:pointer;text-align:left;box-shadow:var(--shadow)}
+      .tf-search-entry:active{transform:scale(.99)}
       .tf-pub-total{display:inline-block;background:var(--card2);border:1.5px solid var(--line2);border-radius:999px;padding:5px 14px;font-size:.95rem}
       .tf-pub-item{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line2)}
       .tf-pub-item:last-child{border-bottom:none}
@@ -923,6 +928,12 @@
       .prof-hero-av.ph{display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:2.35rem}
       .prof-hero-main{flex:1;min-width:200px}
       .prof-hero-name{font-size:1.55rem;font-weight:800;line-height:1.25;text-shadow:0 2px 10px rgba(0,0,0,.28)}
+      .prof-hero-namerow{display:flex;align-items:flex-start;gap:10px}
+      .prof-hero-namerow .prof-hero-name{flex:1;min-width:0}
+      .prof-hero-search{flex:none;width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.65);
+        background:rgba(255,255,255,.18);font-size:1.15rem;line-height:1;cursor:pointer;color:#fff;
+        display:inline-flex;align-items:center;justify-content:center;padding:0}
+      .prof-hero-search:active{transform:scale(.93)}
       .prof-hero-idlabel{font-size:.87rem;opacity:.94;margin-top:6px}
       .prof-hero-idrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:7px}
       .prof-hero .tf-id{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.7);color:#fff}
@@ -2389,6 +2400,27 @@
       S.documents.forEach(function(d){ refreshDocFiles(d.id); });
     }
     var currentSection = "habits";
+    /* One row of the 🔍 people-search results. The add button always keys
+       off the result's exact TF-ID — a name match alone never adds anyone. */
+    function psResultRow(r){
+      var isSelf = r.tfId === S.tf.userId;
+      var isFriend = (S.tf.friends || []).some(function(f){ return f.userId === r.tfId; });
+      var isBlocked = (S.tf.blocked || []).some(function(f){ return f.userId === r.tfId; });
+      var isPending = (S.tf.outgoing || []).some(function(o){ return o.userId === r.tfId; })
+        || (S.tf.requests || []).some(function(x){ return x.userId === r.tfId; });
+      var av = r.photo ? '<img class="tf-av" src="'+esc(r.photo)+'" alt="">'
+        : '<span class="tf-av" style="background:'+tfColor({ id: r.tfId, userId: r.tfId, name: r.name })+'">'+esc((r.name || "?").trim().charAt(0) || "?")+'</span>';
+      var act;
+      if(isSelf) act = '<span class="chip gold shrink">আপনি নিজে</span>';
+      else if(isFriend) act = '<span class="chip shrink">✓ বন্ধু</span>';
+      else if(isBlocked) act = '<span class="chip shrink">🚫 ব্লক করা</span>';
+      else if(isPending) act = '<span class="chip shrink">⏳ অনুরোধ পাঠানো হয়েছে</span>';
+      else act = '<button class="btn small shrink" data-act="ps-add" data-id="'+esc(r.tfId)+'">➕ বন্ধু হিসেবে যোগ করুন</button>';
+      return '<div class="tf-req">'+av
+        + '<div style="flex:1;min-width:0"><b>'+esc(r.name || "ব্যবহারকারী")+'</b>'
+        + '<div class="meta">'+(r.username ? '👤 @'+esc(r.username)+' · ' : '')+esc(r.tfId)+'</div></div>'
+        + act + '</div>';
+    }
     function sectionHtml(name){
       var ds = todayStr(), log = dayLog(ds);
       var html = "";
@@ -2472,7 +2504,8 @@
       html += '<div class="card"><h2>👤 আমার প্রোফাইল</h2>'
         + '<div class="prof-hero"><div class="prof-hero-in">'
         + (S.settings.photo ? '<img class="prof-hero-av" src="'+S.settings.photo+'" alt="প্রোফাইল ছবি">' : '<span class="prof-hero-av ph" style="background:'+tfColor(tfMembers()[0])+'">'+pInit+'</span>')
-        + '<div class="prof-hero-main"><div class="prof-hero-name">'+esc(S.settings.name || "আপনার নাম")+'</div>'
+        + '<div class="prof-hero-main"><div class="prof-hero-namerow"><div class="prof-hero-name">'+esc(S.settings.name || "আপনার নাম")+'</div>'
+        + '<button class="prof-hero-search" data-act="open-section" data-sec="psearch" aria-label="মানুষ খুঁজুন" title="মানুষ খুঁজুন — নাম বা ইউজারনেম দিয়ে">🔍</button></div>'
         + '<div class="prof-hero-idlabel">আমার TF-আইডি — বন্ধুদের এটা দিলেই তারা আমাকে তাদের গ্রুপে যোগ করতে পারবে:</div>'
         + '<div class="prof-hero-idrow"><span class="tf-id">'+esc(S.tf.userId)+'</span><button class="btn gold small" data-act="tf-copy">📋 কপি করুন</button><span class="badge lock">🔒 অটো-তৈরি — বদলানো যায় না</span></div>'
         + (pp.username ? '<div><span class="prof-hero-user">👤 ইউজারনেম: <b>'+esc(pp.username)+'</b></span></div>' : '<div class="prof-hero-nouser">👤 এখনো ইউজারনেম সেট করা হয়নি — নিচে এডিট করে নিজের পছন্দের ইউজারনেম দিন (ইংরেজি অক্ষর + সংখ্যা মিলিয়ে)।</div>')
@@ -2537,6 +2570,30 @@
             + '</div></div>'
             + (isMember ? tfPubReqsHtml([c.id]) : '');
         });
+      }
+      html += '</div>';
+
+      }
+      if(name==="psearch"){
+      // 🔍 মানুষ খুঁজুন — people search by username or profile name.
+      // Directory data comes from the Firebase module (TFB.searchUsers);
+      // state survives re-renders via window._psState/_psResults/_psQuery.
+      var psState = window._psState || "idle", psRes = window._psResults;
+      html += '<div class="card"><h2>🔍 মানুষ খুঁজুন</h2>'
+        + '<p class="sub">বন্ধুর <b>ইউজারনেম</b> বা <b>প্রোফাইল নাম</b> লিখে খুঁজুন — তালিকা থেকে সরাসরি বন্ধুর অনুরোধ পাঠাতে পারবেন। তবে কাউকে একদম ঠিকঠাক যোগ করতে তার <b>TF-আইডি</b> বা <b>ইউজারনেম</b>টাই সবচেয়ে নির্ভুল।</p>'
+        + '<div class="tf-add-row"><input type="text" id="psQuery" placeholder="ইউজারনেম বা নাম লিখুন" value="'+esc(window._psQuery || "")+'"><button class="btn shrink" data-act="ps-search">🔍 খুঁজুন</button></div>';
+      if(psState === "offline"){
+        html += '<div class="empty" style="margin-top:12px">📴 অনলাইন হলেই মানুষ খোঁজা যাবে — ইন্টারনেট সংযোগ দিয়ে আবার চেষ্টা করুন। আপনার নিজের সবকিছু আগের মতোই চলবে।</div>';
+      } else if(psState === "loading"){
+        html += '<div class="empty" style="margin-top:12px">⏳ খোঁজা হচ্ছে…</div>';
+      } else if(psState === "done"){
+        if(!psRes || !psRes.length){
+          html += '<div class="empty" style="margin-top:12px">কাউকে পাওয়া যায়নি — ইউজারনেম বা নামের বানান ঠিক আছে কিনা দেখে আবার খুঁজুন।</div>';
+        } else {
+          html += '<div style="margin-top:8px">' + psRes.map(function(r){ return psResultRow(r); }).join("") + '</div>';
+        }
+      } else {
+        html += '<div class="empty" style="margin-top:12px">যাকে খুঁজছেন তার ইউজারনেম বা নাম লিখে "🔍 খুঁজুন" চাপুন।</div>';
       }
       html += '</div>';
 
@@ -2888,7 +2945,9 @@
       // Public challenges browser entry — 🌍 চলমান টাস্ক সমূহ
         + '<div class="card tf-pub-entry"><div style="flex:1;min-width:0"><h2 style="margin:0">🌍 চলমান টাস্ক সমূহ</h2>'
         + '<p class="sub" style="margin:2px 0 0">বন্ধু না থাকলেও সবার পাবলিক চ্যালেঞ্জে জয়েন করুন — ' + (pubPd && pubPd.online ? 'এখন <b>' + bn((pubPd.list || []).length) + 'টি</b> চ্যালেঞ্জ চলমান' : 'অনলাইন হলেই চলমান চ্যালেঞ্জগুলো দেখা যাবে') + '</p></div>'
-        + '<button class="btn gold shrink" data-act="open-section" data-sec="pubch">দেখুন →</button></div>';
+        + '<button class="btn gold shrink" data-act="open-section" data-sec="pubch">দেখুন →</button></div>'
+      // People search entry — 🔍 মানুষ খুঁজুন (same view as the Profile hero icon)
+        + '<button class="tf-search-entry" data-act="open-section" data-sec="psearch"><span style="font-size:1.3rem;line-height:1">🔍</span><span style="flex:1;min-width:0">মানুষ খুঁজুন — নাম বা ইউজারনেম দিয়ে<span style="display:block;font-weight:500;font-size:.87rem;opacity:.75">বন্ধু যোগ করুন বা চ্যালেঞ্জের জন্য মানুষ খুঁজুন</span></span><span style="font-size:1.2rem">→</span></button>';
       // Hero banner — two panda friends, my profile + ID + contact toggle inside
       html += '<div class="tf-hero">'+pandaPairSvg()
         + '<h2>🤝 টাস্ক ফ্রেন্ড</h2>'
@@ -2992,6 +3051,7 @@
           + '<p>বন্ধুর নাম ও তার <b>সঠিক</b> TF-কোড (যেমন TF-XXXXXX) অথবা ইউজারনেম (অক্ষর + সংখ্যা) বসান — আইডি ভুল হলে অনুরোধ পৌঁছাবে না। চাইলে পছন্দের <b>ডাকনাম</b>ও দিন — দলে সেই নামেই দেখা যাবে। বন্ধুর সংখ্যার কোনো সীমা নেই — যতজন খুশি যোগ করুন (এখন আপনিসহ '+bn(members.length)+' জন)। তবে একটি চ্যালেঞ্জে সর্বোচ্চ '+bn(TF_CH_MAX)+' জন থাকতে পারবে।</p></div></div>'
           + '<div class="tf-add-row"><input type="text" id="tfName" placeholder="বন্ধুর আসল নাম"><input type="text" id="tfUid" placeholder="TF-কোড বা ইউজারনেম (সঠিকটা)"><input type="text" id="tfNick" placeholder="ডাকনাম (ঐচ্ছিক)"><button class="btn shrink" data-act="tf-add">📨 অনুরোধ পাঠান</button></div>'
           + '<p class="tf-add-note">📨 অনুরোধ পাঠালে তা নিচে "পাঠানো অনুরোধ" তালিকায় থাকবে — বন্ধু Accept করলেই দলে যোগ হবে।</p>'
+          + '<div style="margin-top:8px"><button class="btn ghost small" data-act="open-section" data-sec="psearch">🔍 নাম/ইউজারনেম দিয়ে খুঁজুন</button></div>'
           + ((S.tf.outgoing || []).length ? '<div style="margin-top:9px"><b style="font-size:.92rem">📤 পাঠানো অনুরোধ — অপেক্ষমাণ</b>'
               + (S.tf.outgoing || []).map(function(o){
                   return '<div class="tf-req"><span class="tf-av" style="background:' + tfColor({ id: o.id, userId: o.userId }) + '">' + esc((o.name || "?").trim().charAt(0) || "?") + '</span>'
@@ -3447,6 +3507,13 @@
       if(authState().signedIn) hideLogin();
       renderAll();
     };
+    /* Called by the Firebase module when its publish-time guard finds my
+       username already claimed by another user — warn once per session. */
+    var userConflictWarned = false;
+    window.tfUsernameConflict = function(){
+      if(userConflictWarned) return; userConflictWarned = true;
+      toast("আপনার ইউজারনেমটি অন্য একজনের সাথে মিলে গেছে — নতুন ইউজারনেম সেট করুন");
+    };
     /* Compact account card for the Settings page (top area, by the profile card) */
     function accountCardHtml(){
       var a = authState();
@@ -3483,6 +3550,44 @@
       document.getElementById("ipLater").addEventListener("click", closeIp);
       document.getElementById("ipX").addEventListener("click", closeIp);
       document.getElementById("ipGo").addEventListener("click", function(){ closePopup(); setTimeout(doAppInstall, 80); });
+    }
+
+    /* Profile save (Profile page form "pf" / Task Friend form "tf") with a
+       GLOBAL username-uniqueness check. When the username changed, it is
+       verified against the Firestore directory (TFB.checkUsername) BEFORE
+       anything is saved: taken → reject with a clear message and stay in
+       the form; offline/unavailable → save anyway with a soft note
+       (offline use is never hard-blocked). All field values are captured
+       up-front so the async check cannot lose them. */
+    function profileSave(kind){
+      var isPf = kind === "pf";
+      var v = {
+        name: val(isPf ? "pfName" : "tfpName"),
+        dob: val(isPf ? "pfDob" : "tfpDob"),
+        addr: val(isPf ? "pfAddr" : "tfpAddr"),
+        user: val(isPf ? "pfUser" : "tfpUser"),
+        bio: val(isPf ? "pfBio" : "tfpBio")
+      };
+      var old = (S.tf.profile && S.tf.profile.username) || "";
+      if(v.user && v.user !== old && !validUsername(v.user)) return toast("ইউজারনেমে ইংরেজি অক্ষর ও সংখ্যা দুটোই থাকতে হবে — শুধু A–Z ও 0–9, মোট ৫–১০ ক্যারেক্টার");
+      if(v.user && S.tf.friends.some(function(f){ return (f.userId||"").toUpperCase() === v.user.toUpperCase() || (f.username||"").toUpperCase() === v.user.toUpperCase(); })) return toast("এই ইউজারনেমে ইতিমধ্যে একজন বন্ধু যোগ আছে");
+      var apply = function(offlineNote){
+        if(!S.tf.profile) S.tf.profile = { dob:"", address:"", username:"", bio:"" };
+        S.tf.profile.username = v.user; S.tf.profile.dob = v.dob; S.tf.profile.address = v.addr; S.tf.profile.bio = v.bio;
+        S.settings.name = v.name;
+        if(isPf) window._pfEdit = false; else window._tfProfEdit = false;
+        save(); updateGreeting(); renderAll();
+        toast(offlineNote ? "প্রোফাইল সেভ হয়েছে — তবে অফলাইন থাকায় ইউজারনেম যাচাই করা যায়নি" : "প্রোফাইল সেভ হয়েছে");
+      };
+      if(!v.user || v.user === old){ apply(false); return; }
+      if(window.TFB && TFB.checkUsername){
+        toast("ইউজারনেম যাচাই করা হচ্ছে…");
+        TFB.checkUsername(v.user, S.tf.userId).then(function(res){
+          if(res && res.ok) apply(false);
+          else if(res && res.reason === "taken") toast("এই ইউজারনেমটি ইতিমধ্যে অন্য কেউ ব্যবহার করছে — আরেকটা ইউজারনেম দিন");
+          else apply(true);
+        }, function(){ apply(true); });
+      } else apply(true);
     }
 
     /* ================= Global click/change delegation ================= */
@@ -3547,24 +3652,10 @@
         case "auth-switch": if(window.TFB && TFB.signOutAccount){ TFB.signOutAccount().then(function(){ authMode = "login"; showLogin(); }); } else { authMode = "login"; showLogin(); } break;
         case "pf-edit": window._pfEdit = true; renderAll(); break;
         case "pf-cancel": window._pfEdit = false; renderAll(); break;
-        case "pf-save": { var pun = val("pfUser");
-            var punOld = (S.tf.profile && S.tf.profile.username) || "";
-            if(pun && pun !== punOld && !validUsername(pun)) return toast("ইউজারনেমে ইংরেজি অক্ষর ও সংখ্যা দুটোই থাকতে হবে — শুধু A–Z ও 0–9, মোট ৫–১০ ক্যারেক্টার");
-            if(pun && S.tf.friends.some(function(f){ return (f.userId||"").toUpperCase() === pun.toUpperCase() || (f.username||"").toUpperCase() === pun.toUpperCase(); })) return toast("এই ইউজারনেমে ইতিমধ্যে একজন বন্ধু যোগ আছে");
-            if(!S.tf.profile) S.tf.profile = { dob:"", address:"", username:"", bio:"" };
-            S.tf.profile.username = pun; S.tf.profile.dob = val("pfDob"); S.tf.profile.address = val("pfAddr"); S.tf.profile.bio = val("pfBio");
-            S.settings.name = val("pfName");
-            window._pfEdit = false; save(); updateGreeting(); renderAll(); toast("প্রোফাইল সেভ হয়েছে"); break; }
+        case "pf-save": profileSave("pf"); break;
         case "tf-profile-edit": window._tfProfEdit = true; renderAll(); break;
         case "tf-profile-cancel": window._tfProfEdit = false; renderAll(); break;
-        case "tf-profile-save": { var un = val("tfpUser");
-            var unOld = (S.tf.profile && S.tf.profile.username) || "";
-            if(un && un !== unOld && !validUsername(un)) return toast("ইউজারনেমে ইংরেজি অক্ষর ও সংখ্যা দুটোই থাকতে হবে — শুধু A–Z ও 0–9, মোট ৫–১০ ক্যারেক্টার");
-            if(un && S.tf.friends.some(function(f){ return (f.userId||"").toUpperCase() === un.toUpperCase() || (f.username||"").toUpperCase() === un.toUpperCase(); })) return toast("এই ইউজারনেমে ইতিমধ্যে একজন বন্ধু যোগ আছে");
-            if(!S.tf.profile) S.tf.profile = { dob:"", address:"", username:"", bio:"" };
-            S.tf.profile.username = un; S.tf.profile.dob = val("tfpDob"); S.tf.profile.address = val("tfpAddr"); S.tf.profile.bio = val("tfpBio");
-            S.settings.name = val("tfpName");
-            window._tfProfEdit = false; save(); updateGreeting(); renderAll(); toast("প্রোফাইল সেভ হয়েছে"); break; }
+        case "tf-profile-save": profileSave("tf"); break;
         case "tf-add": { var fn = val("tfName"), fu = val("tfUid").toUpperCase(), nk = val("tfNick");
             if(!fn) return toast("বন্ধুর নাম লিখুন");
             /* Strict format check — a made-up or malformed code/username shows
@@ -3588,6 +3679,31 @@
                in my own inbox; the friend joins when they accept. */
             S.tf.outgoing.push({ id: uid(), name: fn, nickname: nk, userId: fu, username: fuIsCode ? "" : fu, date: ds });
             S.tf.feed.push({ id: uid(), text: "📨 " + fn + "-কে বন্ধুর অনুরোধ পাঠানো হয়েছে", date: ds, time: nowHM() });
+            save(); renderAll(); toast("অনুরোধ পাঠানো হয়েছে — বন্ধু Accept করলেই দলে যোগ হবে"); break; }
+        case "ps-search": { var pq = val("psQuery");
+            window._psQuery = pq;
+            if(!pq){ window._psResults = []; window._psState = "done"; renderAll(); break; }
+            if(!(window.TFB && TFB.searchUsers)){ window._psResults = null; window._psState = "offline"; renderAll(); break; }
+            window._psState = "loading"; renderAll();
+            TFB.searchUsers(pq).then(function(res){
+              if(res && res.ok){ window._psResults = res.results || []; window._psState = "done"; }
+              else { window._psResults = null; window._psState = "offline"; }
+              if(typeof currentTab !== "undefined" && currentTab === "section" && typeof currentSection !== "undefined" && currentSection === "psearch") renderAll();
+            });
+            break; }
+        case "ps-add": { var psr = (window._psResults || []).filter(function(x){ return x.tfId === id; })[0];
+            if(!psr) break;
+            if(psr.tfId === S.tf.userId) return toast("এটা আপনার নিজের কোড — নিজেকে বন্ধুর অনুরোধ পাঠানো যাবে না।");
+            if((S.tf.blocked || []).some(function(x){ return x.userId === psr.tfId; })) return toast("🚫 এই ব্যবহারকারী ব্লক করা আছে — আগে আনব্লক করে আবার চেষ্টা করুন");
+            if(S.tf.friends.some(function(f){ return f.userId === psr.tfId; })) return toast("এই বন্ধু ইতিমধ্যে দলে আছে");
+            if(!S.tf.outgoing) S.tf.outgoing = [];
+            if(S.tf.outgoing.some(function(o){ return o.userId === psr.tfId; })) return toast("এই বন্ধুর অনুরোধ ইতিমধ্যে পাঠানো আছে (অপেক্ষমাণ)");
+            if((S.tf.requests || []).some(function(r){ return r.userId === psr.tfId; })) return toast("এই কোডের একটি অনুরোধ ইতিমধ্যে অপেক্ষমাণ আছে");
+            /* Online: the module's request flow, keyed by the result's exact
+               TF-ID. Offline: the same local-only flow as the add-friend box. */
+            if(window.TFB && TFB.online()){ TFB.sendRequest(psr.name || "বন্ধু", psr.tfId, "", true, ds); break; }
+            S.tf.outgoing.push({ id: uid(), name: psr.name || "বন্ধু", nickname: "", userId: psr.tfId, username: psr.username || "", date: ds });
+            S.tf.feed.push({ id: uid(), text: "📨 " + (psr.name || "বন্ধু") + "-কে বন্ধুর অনুরোধ পাঠানো হয়েছে", date: ds, time: nowHM() });
             save(); renderAll(); toast("অনুরোধ পাঠানো হয়েছে — বন্ধু Accept করলেই দলে যোগ হবে"); break; }
         case "tf-out-accept": { var og = (S.tf.outgoing || []).find(function(x){ return x.id === id; });
             if(og){
@@ -4096,6 +4212,7 @@
   var acctUser = null, acctProvider = ""; /* any signed-in account: "google" | "password" */
   var listenerUnsubs = []; /* Firestore listener unsubscribes (for identity adoption) */
   var lastPubJson = "", pubTimer = null, renderTimer = null;
+  var claimUpper = "", claimStatus = "none"; /* my username claim: none|checking|ok|conflict */
   var friendUnsubs = {}; /* friend tfId -> scoreboard unsubscribe fn */
 
   function myProfile(){
@@ -4113,14 +4230,43 @@
     if(p.studyDone) studyMin = Math.max(studyMin, targetMin);
     return { date: ds, salah: salah, salahTotal: 5, studyMin: studyMin, studyTargetMin: targetMin, sadaqah: !!p.sadaqah };
   }
+  /* Publish-time username-claim guard: before my username is written to
+     the directory, confirm no OTHER user's doc already holds the same
+     usernameUpper. While unverified (or on conflict) publish() writes my
+     doc WITHOUT the username fields; on conflict the UI is warned once
+     via window.tfUsernameConflict. A network error never blocks the
+     claim — the save-path check (checkUsername) is the primary guard. */
+  async function verifyUsernameClaim(upper){
+    var taken = false;
+    try {
+      var qs = await fs.getDocs(fs.query(fs.collection(db, "users"), fs.where("usernameUpper", "==", upper), fs.limit(2)));
+      qs.forEach(function(d){ if(d.id !== myTf) taken = true; });
+    } catch(e){ /* directory unreachable — treat as free (see note above) */ }
+    if(claimUpper !== upper) return; /* username changed while checking */
+    if(taken){
+      claimStatus = "conflict";
+      window._tfUserConflict = true;
+      if(typeof window.tfUsernameConflict === "function"){ try { window.tfUsernameConflict(); } catch(e){} }
+    } else {
+      claimStatus = "ok";
+      window._tfUserConflict = false;
+    }
+    lastPubJson = "";
+    publish();
+  }
   function publish(){
     if(!ready || !myTf) return;
     var prof = myProfile();
     var photo = (window.S && S.settings && S.settings.photo) || "";
+    var wantUpper = (prof.username || "").toUpperCase();
+    var includeUser = false;
+    if(!wantUpper){ claimUpper = ""; claimStatus = "none"; }
+    else if(wantUpper !== claimUpper){ claimUpper = wantUpper; claimStatus = "checking"; verifyUsernameClaim(wantUpper); }
+    else if(claimStatus === "ok") includeUser = true;
     var doc = {
       tfId: myTf,
-      username: prof.username,
-      usernameUpper: (prof.username || "").toUpperCase(),
+      username: includeUser ? prof.username : "",
+      usernameUpper: includeUser ? wantUpper : "",
       name: prof.name,
       /* profile photo only when it is a small data URL (under ~100 KB) */
       photo: (photo && photo.length <= 100 * 1024) ? photo : "",
@@ -4160,6 +4306,43 @@
     var q = fs.query(fs.collection(db, "users"), fs.where("usernameUpper", "==", code), fs.limit(1));
     var qs = await fs.getDocs(q);
     return qs.empty ? null : qs.docs[0].data();
+  }
+  /* Global username-uniqueness check, used by EVERY classic-side save
+     path before a username is set or changed. Resolves { ok:true } when
+     the name is free (or already my own doc's), { ok:false,
+     reason:"taken" } when another user's doc holds it, and { ok:false,
+     reason:"offline" } when the directory cannot be reached — callers
+     then save anyway with a soft note instead of hard-blocking. */
+  async function checkUsername(username, tfId){
+    var un = (username || "").trim();
+    if(!un) return { ok: true };
+    if(!ready || !db) return { ok: false, reason: "offline" };
+    try {
+      var qs = await fs.getDocs(fs.query(fs.collection(db, "users"), fs.where("usernameUpper", "==", un.toUpperCase()), fs.limit(2)));
+      var mine = tfId || myTf, taken = false;
+      qs.forEach(function(d){ if(d.id !== mine) taken = true; });
+      return taken ? { ok: false, reason: "taken" } : { ok: true };
+    } catch(e){ return { ok: false, reason: "offline" }; }
+  }
+  /* People search for the 🔍 view: the directory is small (test phase),
+     so fetch it and filter client-side — username prefix match
+     (case-insensitive) first, then profile-name substring matches;
+     at most 20 results. */
+  async function searchUsers(q){
+    var query = (q || "").trim().toLowerCase();
+    if(!query) return { ok: true, results: [] };
+    if(!ready || !db) return { ok: false, reason: "offline", results: [] };
+    try {
+      var snap = await fs.getDocs(fs.collection(db, "users"));
+      var unMatches = [], nameMatches = [];
+      snap.forEach(function(d){
+        var u = d.data() || {};
+        var row = { tfId: u.tfId || d.id, name: u.name || "", username: u.username || "", photo: u.photo || "" };
+        if((u.username || "").toLowerCase().indexOf(query) === 0) unMatches.push(row);
+        else if((u.name || "").toLowerCase().indexOf(query) >= 0) nameMatches.push(row);
+      });
+      return { ok: true, results: unMatches.concat(nameMatches).slice(0, 20) };
+    } catch(e){ return { ok: false, reason: "offline", results: [] }; }
   }
   async function sendRequest(fn, fu, nk, fuIsCode, ds){
     var target = null;
@@ -4765,6 +4948,8 @@
       cancelRequest: cancelRequest,
       removeFriend: removeFriend,
       pubData: pubData,
+      checkUsername: checkUsername,
+      searchUsers: searchUsers,
       pubJoinRequest: pubJoinRequest,
       pubAcceptRequest: pubAcceptRequest,
       pubDeclineRequest: pubDeclineRequest,
