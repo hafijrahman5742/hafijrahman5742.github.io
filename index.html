@@ -171,6 +171,20 @@
         font-weight:800;font-size:1rem;padding:10px 24px;border-radius:999px;
         box-shadow:0 5px 16px rgba(0,0,0,.35),0 0 0 2px rgba(255,255,255,.35)}
       .tf-home .btn.tf-open:hover{filter:brightness(1.07)}
+      /* App install / download card (Home) */
+      .install-card{position:relative;overflow:hidden;border:none;border-radius:var(--r-lg);margin-top:14px;
+        padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:7px;color:#fff;
+        background:linear-gradient(135deg,#5b3a8e 0%,#7c4dff 45%,#1d7fd1 100%)}
+      .install-card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;
+        background-image:radial-gradient(rgba(255,255,255,.85) 1.2px,transparent 1.4px);background-size:22px 22px}
+      .install-card>*{position:relative;z-index:1}
+      .install-card h2{font-size:1.12rem;margin:0;color:#fff;text-align:center}
+      .install-card .inst-line{font-size:.95rem;line-height:1.55;text-align:center;color:#fff}
+      .install-card .btn{margin-top:auto;align-self:center}
+      .install-card .btn.inst-btn{background:linear-gradient(90deg,#ffd34d,#ffab1a);color:#3a2400;border:none;
+        font-weight:800;font-size:1rem;padding:10px 24px;border-radius:999px;
+        box-shadow:0 5px 16px rgba(0,0,0,.35),0 0 0 2px rgba(255,255,255,.35)}
+      .install-card .btn.inst-btn:hover{filter:brightness(1.07)}
       /* Sadaqah — slim full-width strip under the duo row */
       .sadaqah-mini{background:var(--gold-soft);border:1.5px solid var(--gold);border-radius:var(--r-lg);
         padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
@@ -1606,6 +1620,85 @@
         + '</div>';
     }
 
+    /* ================= PWA INSTALL =================
+       "Download / Install app" card: uses the browser's native install
+       prompt when available; otherwise shows friendly manual steps in
+       the app's standard modal. Works whatever icons the manifest has. */
+    var deferredInstallPrompt = null;
+    function appInstalled(){
+      try{ return !!((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true); }catch(e){ return false; }
+    }
+    function refreshInstallUI(){
+      // Same guard as the sync layer: never yank the view while typing.
+      var a = document.activeElement;
+      if(a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT")) return;
+      renderAll();
+    }
+    window.addEventListener("beforeinstallprompt", function(e){
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      refreshInstallUI();
+    });
+    window.addEventListener("appinstalled", function(){
+      deferredInstallPrompt = null;
+      window._justInstalled = true;
+      refreshInstallUI();
+      toast("আলহামদুলিল্লাহ, অ্যাপটি ইনস্টল হয়েছে ✅");
+    });
+    function installCardHtml(){
+      if(appInstalled())
+        return '<div class="install-card"><h2>✅ অ্যাপটি ইতিমধ্যে ইনস্টল করা আছে</h2>'
+          + '<div class="inst-line">হোম স্ক্রিনের TaskBuddy আইকন থেকে অ্যাপটি খুলুন।</div></div>';
+      if(window._justInstalled)
+        return '<div class="install-card"><h2>✅ অ্যাপটি ইনস্টল করা আছে</h2>'
+          + '<div class="inst-line">হোম স্ক্রিনে TaskBuddy আইকন যোগ হয়েছে — এখন থেকে সেখান থেকেই খুলুন।</div></div>';
+      return '<div class="install-card"><h2>📲 অ্যাপটি ডাউনলোড / ইনস্টল করুন</h2>'
+        + '<div class="inst-line">একবার ইনস্টল করলেই হোম স্ক্রিন থেকে এক ট্যাপে অ্যাপ খুলবে — দ্রুত চলবে, ইন্টারনেট ছাড়াও অনেক কিছু কাজ করবে।</div>'
+        + '<button class="btn inst-btn" data-act="app-install">📲 অ্যাপটি ডাউনলোড / ইনস্টল করুন</button></div>';
+    }
+    function installSettingsHtml(){
+      if(appInstalled() || window._justInstalled)
+        return '<p class="sub">✅ অ্যাপটি ইতিমধ্যে ইনস্টল করা আছে — হোম স্ক্রিনের TaskBuddy আইকন থেকে খুলুন।</p>';
+      return '<p class="sub">অ্যাপটি ফোনের হোম স্ক্রিনে যোগ করে নিন — তারপর এক ট্যাপেই খুলবে, ঠিক ডাউনলোড করা অ্যাপের মতো।</p>'
+        + '<button class="btn" data-act="app-install">📲 অ্যাপটি ডাউনলোড / ইনস্টল করুন</button>';
+    }
+    function isIOSDevice(){
+      var ua = navigator.userAgent || "";
+      return /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    }
+    function showInstallHelp(){
+      if(popupOpen){ toast("আগের পপ-আপটি আগে বন্ধ করুন"); return; }
+      popupOpen = true;
+      var steps = isIOSDevice()
+        ? '<p style="text-align:left;line-height:2">১. নিচের <b>Share (⬆️)</b> বাটনে ট্যাপ করুন<br>২. তালিকা থেকে <b>“Add to Home Screen”</b> চাপুন<br>৩. <b>Add</b> করুন — অ্যাপটি হোম স্ক্রিনে চলে আসবে।</p>'
+        : '<p style="text-align:left;line-height:2">১. ব্রাউজারের মেনু <b>(⋮)</b> খুলুন<br>২. <b>“Add to Home screen” / “Install app”</b> চাপুন<br>৩. <b>Install / Add</b> করুন — অ্যাপটি হোম স্ক্রিনে চলে আসবে।</p>'
+          + '<p>💡 সবচেয়ে ভালো হয় এই লিংকটি <b>Chrome</b> ব্রাউজারে খুললে — ফেসবুক/টেলিগ্রামের ভেতরের ব্রাউজারে ইনস্টল অপশন নাও থাকতে পারে।</p>';
+      var root = document.getElementById("modalRoot");
+      root.innerHTML = '<div class="modal-back"><div class="modal" role="dialog" aria-modal="true">'
+        + '<button class="m-x" id="instX" aria-label="বন্ধ করুন">✕</button>'
+        + '<div class="m-emoji">📲</div><h2>অ্যাপটি ইনস্টল করুন</h2>'
+        + steps
+        + '<div class="m-btns"><button class="btn gold" id="instOk">বুঝেছি 👍</button></div></div></div>';
+      var closeInst = function(){ closePopup(); setTimeout(checkPopups, 400); };
+      document.getElementById("instOk").addEventListener("click", closeInst);
+      document.getElementById("instX").addEventListener("click", closeInst);
+    }
+    function doAppInstall(){
+      if(appInstalled() || window._justInstalled){ toast("অ্যাপটি ইতিমধ্যে ইনস্টল করা আছে ✅"); return; }
+      if(deferredInstallPrompt){
+        var p = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        try{ p.prompt(); }catch(e){ showInstallHelp(); return; }
+        if(p.userChoice && p.userChoice.then){
+          p.userChoice.then(function(choice){
+            if(!(choice && choice.outcome === "accepted")) refreshInstallUI();
+          }, function(){ refreshInstallUI(); });
+        }
+        return;
+      }
+      showInstallHelp();
+    }
+
     /* ================= HOME ================= */
     function renderHome(){
       var ds = todayStr(), log = dayLog(ds);
@@ -1664,6 +1757,9 @@
                  : '<div class="small">এখনো পরিকল্পনা সেট করা হয়নি</div>')
         + (pending.length ? '<div class="small"><b style="color:var(--red)">আজসহ বকেয়া '+bn(pending.length)+' দিনের সাদাকা বাকি!</b></div>' : '<div class="small">আলহামদুলিল্লাহ, বকেয়া নেই।</div>')
         + '<button class="btn gold small" data-act="goto-money">সাদাকা সেকশন খুলুন</button></div>';
+
+      // App install / download card — prominent, right under the top row
+      html += installCardHtml();
 
       // Today's most important task — bright highlight card, right under the score row
       var tt = (S.topTask && S.topTask.date===ds) ? S.topTask : null;
@@ -2357,6 +2453,7 @@
         + '<div><label class="f">দেশ</label><input type="text" id="setCountry" value="'+esc(S.settings.country)+'"></div></div>'
         + '<div style="margin-top:12px"><button class="btn" data-act="settings-save">সেটিংস সেভ করুন</button></div>'
         + '<p class="sub" style="margin-top:12px">সব ডেটা শুধু এই ব্রাউজারেই থাকে। ডেটা মুছতে চাইলে ব্রাউজারের সাইট-ডেটা পরিষ্কার করুন।</p></div>'
+        + '<div class="card"><h2>📲 অ্যাপ ইনস্টল</h2>' + installSettingsHtml() + '</div>'
         + '<div class="card"><h2>কী বদলানো যায়, কী যায় না</h2>' + changeRulesHtml() + '</div>';
 
       }
@@ -3157,6 +3254,7 @@
         case "ann-close": if(S.annDismissed.indexOf(id)<0){ S.annDismissed.push(id); save(); } renderAll(); break;
         case "goto-money": switchTab("money"); break;
         case "goto-friends": switchTab("friends"); break;
+        case "app-install": doAppInstall(); break;
         case "goto-time": switchTab("time"); break;
         case "theme-set": S.settings.theme = b.getAttribute("data-theme") || "green"; save(); applyTheme(); renderAll(); toast("থিম বদল হয়েছে"); break;
         case "photo-remove": S.settings.photo = ""; save(); updateGreeting(); renderAll(); toast("প্রোফাইল ছবি মোছা হয়েছে"); break;
@@ -3194,7 +3292,7 @@
             var fuIsCode = fu.indexOf("TF-") === 0;
             if(fuIsCode){ if(!/^TF-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/.test(fu)) return toast("সঠিক কোড/ইউজারনেম দিন"); }
             else if(!validUsername(fu)) return toast("সঠিক কোড/ইউজারনেম দিন");
-            if(fu === S.tf.userId || (S.tf.profile && fu === (S.tf.profile.username || "").toUpperCase())) return toast("এটা আপনার নিজের কোড/ইউজারনেম — নিজেকে অনুরোধ পাঠানো যায় না");
+            if(fu === S.tf.userId || (S.tf.profile && fu === (S.tf.profile.username || "").toUpperCase())) return toast("এটা আপনার নিজের কোড — নিজেকে বন্ধুর অনুরোধ পাঠানো যাবে না।");
             if((S.tf.blocked || []).some(function(x){ return x.userId === fu; })) return toast("🚫 এই বন্ধুকে ব্লক করা হয়েছে — বন্ধু তালিকার ব্লক তালিকা থেকে আনব্লক করে আবার চেষ্টা করুন");
             if(S.tf.friends.some(function(f){ return f.userId === fu; })) return toast("এই বন্ধু ইতিমধ্যে দলে আছে");
             if(!S.tf.outgoing) S.tf.outgoing = [];
@@ -3788,7 +3886,7 @@
       return;
     }
     if(!target || !target.tfId){ toast("সঠিক কোড/ইউজারনেম দিন"); return; }
-    if(target.tfId === myTf){ toast("এটা আপনার নিজের কোড/ইউজারনেম — নিজেকে অনুরোধ পাঠানো যায় না"); return; }
+    if(target.tfId === myTf){ toast("এটা আপনার নিজের কোড — নিজেকে বন্ধুর অনুরোধ পাঠানো যাবে না।"); return; }
     if(findLocalFriend(target.tfId)){ toast("এই বন্ধু ইতিমধ্যে দলে আছে"); return; }
     var prof = myProfile();
     try {
@@ -3866,14 +3964,37 @@
     });
   }
 
+  /* ---------- self-request guard (defense in depth) ----------
+     A request to myself must NEVER sit in my inbox or my outgoing list.
+     Local entries store the entered identifier in userId, so an entry is
+     "self" when its userId is my TF-ID or my own username. Any such entry
+     that slipped in (older build, another device, a Firestore doc created
+     before the send-side checks existed) is pruned on boot and on merge. */
+  function isSelfRef(x){
+    if(!x || !x.userId) return false;
+    if(myTf && x.userId === myTf) return true;
+    var un = (myProfile().username || "").toUpperCase();
+    return !!un && (x.userId || "").toUpperCase() === un;
+  }
+  function pruneSelfRequests(){
+    var changed = false;
+    var rq = (S.tf.requests || []).filter(function(x){ return !isSelfRef(x); });
+    if(rq.length !== (S.tf.requests || []).length){ S.tf.requests = rq; changed = true; }
+    var og = (S.tf.outgoing || []).filter(function(x){ return !isSelfRef(x); });
+    if(og.length !== (S.tf.outgoing || []).length){ S.tf.outgoing = og; changed = true; }
+    return changed;
+  }
+
   /* ---------- realtime listeners: inbox, outgoing, friends ---------- */
   function startListeners(){
     var qIn = fs.query(fs.collection(db, "requests"), fs.where("toTfId", "==", myTf), fs.where("status", "==", "pending"));
     fs.onSnapshot(qIn, function(snap){
       var changed = false, seen = {};
+      if(pruneSelfRequests()) changed = true;
       snap.forEach(function(d){
         seen[d.id] = true;
         var r = d.data();
+        if(r.fromTfId === myTf) return; /* a request from myself is never shown in my own inbox */
         if((S.tf.requests || []).some(function(x){ return x.fbId === d.id; })) return;
         if(findLocalFriend(r.fromTfId)) return;
         if((S.tf.blocked || []).some(function(x){ return x.userId === r.fromTfId; })) return;
@@ -3882,7 +4003,7 @@
         changed = true;
       });
       var before = (S.tf.requests || []).length;
-      S.tf.requests = (S.tf.requests || []).filter(function(x){ return !x.fbId || seen[x.fbId]; });
+      S.tf.requests = (S.tf.requests || []).filter(function(x){ return !isSelfRef(x) && (!x.fbId || seen[x.fbId]); });
       if(S.tf.requests.length !== before) changed = true;
       if(changed){ save(); scheduleRender(); }
     }, function(){});
@@ -3890,8 +4011,10 @@
     var qOut = fs.query(fs.collection(db, "requests"), fs.where("fromTfId", "==", myTf));
     fs.onSnapshot(qOut, function(snap){
       var changed = false;
+      if(pruneSelfRequests()) changed = true;
       snap.forEach(function(d){
         var r = d.data();
+        if(r.toTfId === myTf) return; /* self-request doc — never process it */
         var og = (S.tf.outgoing || []).filter(function(x){ return x.fbId === d.id; })[0];
         if(!og) return;
         if(r.status === "accepted"){
@@ -4042,6 +4165,7 @@
       googleLogout: googleLogout,
       googleState: function(){ return window._tfGoogle || { signedIn: false }; }
     };
+    if(pruneSelfRequests()) save(); /* clear any stuck self-request from local state on load */
     publish();
     startListeners();
     syncFriendListeners();
