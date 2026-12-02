@@ -1063,6 +1063,22 @@
       .auth-guest{margin-top:15px;background:none;border:none;color:var(--ink2);font:inherit;font-size:.92rem;
         text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:2.25rem;padding:4px 8px}
       .auth-guest-btn{width:100%;margin-top:16px}
+      /* === Stage C: account block, language switch, missed-waqt notice, login close === */
+      .auth-x{position:absolute;top:10px;right:12px;z-index:3;background:var(--card2);border:1px solid var(--line2);
+        color:var(--ink2);width:34px;height:34px;min-height:34px;border-radius:50%;font-size:.95rem;cursor:pointer;line-height:1}
+      .auth-guest-sub{color:var(--ink2);font-size:.88rem;margin-top:7px}
+      .acct-block{display:flex;gap:12px;align-items:flex-start}
+      .acct-av{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--gold)}
+      .acct-av.ph{display:flex;align-items:center;justify-content:center;background:var(--gold);color:#fff;font-weight:800;font-size:1.35rem}
+      .lang-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+      .lang-label{font-weight:700;font-size:.95rem}
+      .lang-btn{border:1.5px solid var(--line2);background:var(--card2);color:var(--ink);border-radius:999px;
+        padding:5px 16px;font:inherit;font-weight:700;font-size:.92rem;cursor:pointer;min-height:2.1rem}
+      .lang-btn.on{background:var(--brand);border-color:var(--brand);color:#fff}
+      .tf-missed{display:flex;gap:9px;align-items:center;flex-wrap:wrap;background:var(--amber-soft,#fdf3d7);
+        border:1.5px solid var(--gold);border-radius:var(--r-sm);padding:9px 11px;margin-top:10px;font-size:.95rem;line-height:1.5}
+      .notify-row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+      .notify-note{color:var(--ink2);font-size:.9rem;margin-top:6px}
       /* === Stage A: compact Task Friend pass + named groups + cheers === */
       .tf-hero{padding:16px 13px 12px}
       .tf-hero h2{font-size:1.28rem}
@@ -1572,7 +1588,7 @@
     var LS_KEY = "pd_public_v1";
     function defaultState(){
       return {
-        settings:{ name:"", currency:"EGP", budget:0, cashStart:0, city:"Cairo", country:"Egypt", theme:"green", photo:"" },
+        settings:{ name:"", currency:"EGP", budget:0, cashStart:0, city:"Cairo", country:"Egypt", theme:"green", photo:"", notify:false },
         account:{ signedIn:false, provider:"", name:"", email:"", uid:"" },
         expenses:[], cashAdds:[], debts:[], todos:[], routine:[], habits:[],
         dayLogs:{}, reminders:[], countdowns:[], documents:[],
@@ -1866,6 +1882,7 @@
       var tfBadge = document.getElementById("tfTabBadge");
       if(tfBadge){ var pubPdB = (window.TFB && TFB.pubData) ? TFB.pubData() : null; var reqCount = (S.tf.requests || []).length + (S.tf.chInvites || []).length + ((pubPdB && pubPdB.online) ? (pubPdB.pendingForMe || []).length : 0); tfBadge.textContent = bn(reqCount); tfBadge.hidden = !reqCount; }
       if(keepY) window.scrollTo(0, keepY);
+      applyI18n();
     }
 
     /* ================= Panda illustration (inline SVG) ================= */
@@ -3010,7 +3027,10 @@
               + '<p class="sub" style="margin-top:6px">বন্ধুরা আপনার TF-কোড ('+esc(S.tf.userId)+') অথবা এই ইউজারনেম — যেকোনো একটা দিয়েই আপনাকে যোগ করতে পারবে। TF-কোডটি অটো-তৈরি, বদলানো যায় না।</p>'
               + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="pf-save">💾 প্রোফাইল সেভ করুন</button><button class="btn ghost" data-act="pf-cancel">বাতিল</button></div></div>'
             : '<div style="margin-top:12px"><button class="btn" data-act="pf-edit">✏️ প্রোফাইল এডিট করুন</button> <button class="btn ghost" data-act="goto-friends">🤝 টাস্ক ফ্রেন্ডে যান</button></div>')
+        + langSwitchHtml()
         + '</div>';
+      // Stage C: unified account block (merged from Settings) — right below the hero
+      html += '<div class="card"><h2>🔐 আমার অ্যাকাউন্ট</h2>' + accountBlockHtml() + '</div>';
       // Compact challenge shortcuts — joined/created summary + public browser entry
       var pCreated = [];
       (S.tf.groups || []).forEach(function(g){ pCreated.push((TF_CH_LABEL[g.type] || g.type) + " · " + g.name); });
@@ -3211,9 +3231,13 @@
       html += '<div class="card"><h2>👤 আমার প্রোফাইল</h2>'
         + '<p class="sub">ছবি, নাম, TF-আইডি, ইউজারনেম, জন্ম তারিখ ও ঠিকানা — সব প্রোফাইল তথ্য এখন আলাদা প্রোফাইল পেজে।</p>'
         + '<button class="btn" data-act="open-section" data-sec="profile">👤 প্রোফাইল খুলুন</button></div>'
-        + '<div class="card"><h2>🔐 আমার অ্যাকাউন্ট</h2>' + accountCardHtml() + '</div>'
+        + '<div class="card" style="padding:12px 14px"><button class="btn ghost" data-act="open-section" data-sec="profile" style="width:100%;text-align:left">🔐 অ্যাকাউন্ট ও প্রোফাইল → প্রোফাইল পেজে</button></div>'
         + '<div class="card"><h2>⚙ অ্যাপ সেটিংস</h2>'
         + settingsExtraHtml()
+        + '<h3 style="margin-top:14px">🔔 নোটিফিকেশন</h3>'
+        + '<label class="checkline"><input type="checkbox" data-act-change="notify-toggle"' + (S.settings.notify ? " checked" : "") + '><span class="grow">🔔 অ্যাপ নোটিফিকেশন চালু করুন</span></label>'
+        + '<p class="notify-note">' + notifyNoteText() + '</p>'
+        + langSwitchHtml()
         + '<div class="row"><div><label class="f">মুদ্রা (Currency)</label><select id="setCurrency">'+currencyOptionsHtml()+'</select></div>'
         + '<div><label class="f">মাসিক বাজেট ('+esc(cur())+')</label><input type="number" id="setBudgetSet" step="any" min="0" value="'+(+S.settings.budget||0)+'"></div></div>'
         + '<div class="row"><div><label class="f">নামাজের শহর</label><input type="text" id="setCity" value="'+esc(S.settings.city)+'"></div>'
@@ -3891,6 +3915,8 @@
         + '</div>';
       // Received cheers — right at the top, so a cheer is never missed
       html += tfReceivedFeedHtml();
+      // Stage C: friend missed-waqt notice (after Maghrib, synced salah < 3/5)
+      html += tfMissedNoticeHtml(ds);
       // Hero banner — two panda friends, my profile + ID + contact toggle inside
       html += '<div class="tf-hero">'
         + '<div class="tf-hero-searchwrap"><button class="tf-hero-search" data-act="open-section" data-sec="psearch" aria-label="বন্ধু খুঁজুন" title="বন্ধু খুঁজুন — নাম বা ইউজারনেম দিয়ে">🔍</button><div class="tf-hero-searchcap">বন্ধু খুঁজুন</div></div>'
@@ -4404,11 +4430,18 @@
       var r = document.getElementById("loginRoot"); if(!r) return;
       var create = authMode === "create";
       r.innerHTML = '<div class="auth-back"><div class="auth-card" role="dialog" aria-modal="true" aria-label="লগইন">'
+        + '<button class="auth-x" data-act="auth-guest" aria-label="বন্ধ করুন — অতিথি হিসেবে ঢুকুন">✕</button>'
         + '<img class="auth-logo" src="icon-192.png" alt="TaskBuddy">'
         + '<div class="auth-name">TaskBuddy</div>'
         + '<div class="auth-tag">আপনার ব্যক্তিগত ড্যাশবোর্ড — খরচ, সময়, ইবাদত আর টাস্ক ফ্রেন্ড, সব একসাথে</div>'
-        + '<button class="btn g-btn" data-act="auth-google">'+authGSvg()+'Google দিয়ে লগইন করুন</button>'
+        /* Stage C reorder: guest FIRST (prominent), then Google, then email —
+           Google's redirect fallback can leave the installed PWA, so the
+           no-login path is the safest default at the top. */
+        + '<button class="btn gold" data-act="auth-guest" style="width:100%;font-size:1.02rem">👋 অতিথি হিসেবে চালিয়ে যান</button>'
+        + '<div class="auth-guest-sub">লগইন ছাড়াই অ্যাপ ব্যবহার করুন — পরে যেকোনো সময় লগইন করা যাবে</div>'
         + '<div class="auth-div"><span>অথবা</span></div>'
+        + '<button class="btn g-btn" data-act="auth-google">'+authGSvg()+'Google দিয়ে লগইন করুন</button>'
+        + '<div class="auth-div"><span>অথবা ইমেইল দিয়ে</span></div>'
         + '<div class="auth-tabs" role="tablist"><button type="button" data-act="auth-mode" data-mode="login" class="'+(create ? "" : "on")+'">লগইন</button><button type="button" data-act="auth-mode" data-mode="create" class="'+(create ? "on" : "")+'">একাউন্ট তৈরি করুন</button></div>'
         + '<div class="auth-err" id="authErr" role="alert"></div>'
         + (create
@@ -4422,9 +4455,9 @@
             + '<label class="f">জিমেইল / ইমেইল</label><input type="email" id="liEmail" autocomplete="email" placeholder="you@gmail.com">'
             + '<label class="f">পাসওয়ার্ড</label><input type="password" id="liPass" autocomplete="current-password" placeholder="পাসওয়ার্ড">'
             + '<button class="btn" data-act="auth-login">লগইন করুন</button></div>')
-        + '<button class="btn ghost auth-guest-btn" data-act="auth-guest">অতিথি হিসেবে অ্যাপে ঢুকুন — পরে লগইন করা যাবে</button>'
         + '</div></div>';
       document.body.style.overflow = "hidden";
+      applyI18n();
       r.onkeydown = function(e){
         if(e.key !== "Enter") return;
         var b = r.querySelector(authMode === "create" ? '[data-act="auth-create"]' : '[data-act="auth-login"]');
@@ -4565,6 +4598,31 @@
         /* accounts — login screen, header pill, settings card */
         case "auth-open": authMode = "login"; showLogin(); break;
         case "auth-guest": authMarkGuest(); hideLogin(); break;
+        case "lang-set": { var nl = b.getAttribute("data-lang") || "bn";
+            try{ localStorage.setItem("tb_lang", nl); }catch(e){}
+            renderAll(); if(loginOpen()) renderLogin();
+            toast(nl === "en" ? "Language set to English" : "ভাষা বাংলায় সেট হয়েছে"); break; }
+        case "tf-missed-remind": { var mf = (S.tf.friends || []).filter(function(x){ return x.id === id; })[0];
+            if(!mf) break;
+            var mGrp = tfGroupsOfType("salah").filter(function(g){ return (g.memberIds || []).indexOf(id) >= 0; })[0];
+            var mJoin = (S.tf.joined || []).filter(function(j){ return j.type === "salah" && j.friendId === id; })[0];
+            if(mGrp){
+              tfGroupSel = { kind: "own", id: mGrp.id }; tfGroupExpanded = id;
+              var mDoc = tfGroupDocId(mGrp);
+              tfCheerSel[mDoc] = tfCheerSel[mDoc] || {}; tfCheerSel[mDoc].to = id; tfCheerSel[mDoc].msg = 0;
+              openSection("groupview");
+            } else if(mJoin){
+              tfGroupSel = { kind: "joined", id: mJoin.id }; tfGroupExpanded = id;
+              var mDoc2 = mJoin.pubId || mJoin.id;
+              tfCheerSel[mDoc2] = tfCheerSel[mDoc2] || {}; tfCheerSel[mDoc2].to = id; tfCheerSel[mDoc2].msg = 0;
+              openSection("groupview");
+            } else {
+              tfChDetailType = "salah";
+              tfCheerSel["team"] = tfCheerSel["team"] || {}; tfCheerSel["team"].to = id; tfCheerSel["team"].msg = 0;
+              openSection("chdetail");
+            }
+            setTimeout(function(){ var ca = document.getElementById("tfCheerAnchor"); if(ca) ca.scrollIntoView({ behavior: "smooth", block: "center" }); }, 80);
+            toast("রিমাইন্ডার বার্তা বেছে দেওয়া হয়েছে — পাঠিয়ে দিন 💌"); break; }
         case "auth-mode": authMode = b.getAttribute("data-mode") || "login"; renderLogin(); break;
         case "auth-google": { authErr("");
             if(!(window.TFB && TFB.googleLogin)){ toast("লগইনের জন্য ইন্টারনেট সংযোগ লাগবে — সংযোগ দিয়ে আবার চেষ্টা করুন"); break; }
@@ -5118,6 +5176,21 @@
         /* Creating a group challenge: its members are the whole team — cap 15 */
         if(el.checked && tfMembers().length > TF_CH_MAX){ el.checked = false; toast("একটি চ্যালেঞ্জে সর্বোচ্চ ১৫ জন থাকতে পারবে"); return; }
         S.tf.challenges[el.getAttribute("data-k")] = el.checked; save(); renderAll();
+      } else if(act==="notify-toggle"){
+        if(el.checked){
+          if(!notifySupported()){ el.checked = false; toast("এই ব্রাউজারে নোটিফিকেশন সাপোর্ট নেই — অ্যাপের ভিতরের রিমাইন্ডার পপ-আপ আগের মতোই আসবে"); }
+          else if(Notification.permission === "granted"){ S.settings.notify = true; save(); toast("নোটিফিকেশন চালু হয়েছে 🔔"); renderAll(); }
+          else if(Notification.permission === "denied"){ el.checked = false; S.settings.notify = false; save(); toast("ব্রাউজারে নোটিফিকেশন বন্ধ (blocked) আছে — সাইট সেটিংস থেকে Allow করুন"); renderAll(); }
+          else {
+            try {
+              Notification.requestPermission().then(function(p){
+                if(p === "granted"){ S.settings.notify = true; toast("নোটিফিকেশন চালু হয়েছে 🔔"); }
+                else { S.settings.notify = false; toast("নোটিফিকেশনের অনুমতি দেওয়া হয়নি — চাইলে পরে আবার চেষ্টা করুন"); }
+                save(); renderAll();
+              }, function(){ toast("নোটিফিকেশন চালু করা যায়নি — আবার চেষ্টা করুন"); renderAll(); });
+            } catch(e){ el.checked = false; toast("নোটিফিকেশন চালু করা যায়নি — আবার চেষ্টা করুন"); }
+          }
+        } else { S.settings.notify = false; save(); toast("নোটিফিকেশন বন্ধ করা হয়েছে"); renderAll(); }
       }
     });
 
@@ -5204,6 +5277,7 @@
     updateGreeting();
     updateAuthPill();
     renderHome();
+    applyI18n();
     fillAds();
     loadPrayers();
     tickClock();
@@ -5238,9 +5312,16 @@
 
     /* ================= Pop-up ads =================
        Attractive pop-ups appear periodically at varying positions
-       (top / left / right) on every tab and sub-view. Mostly Rushd
+       (top / left / right) on most tabs and sub-views. Mostly Rushd
        Academy, occasionally the Telegram bot. One at a time, always
-       with a clear ✕; after a close, the next waits 90–150 seconds. */
+       with a clear ✕.
+       Stage C (owner: "মানুষ বিরক্ত হচ্ছে" — people are annoyed):
+       frequency reduced — the FIRST pop-up comes no earlier than 60s
+       after the app opens, the gap between pop-ups is 4–6 minutes, and
+       the behaviour alternates: odd-numbered pop-ups auto-close after
+       12s, even-numbered ones stay until closed manually with ✕.
+       Never over a modal or the login screen, never on the Settings
+       or Profile pages. */
     var ADPOP = [
       { cls:"promo-a", tag:"Rushd Academy", text:"অনলাইনে কুরআন ও আরবি শিখুন — প্রথম ৩টি ক্লাস সম্পূর্ণ ফ্রি!" },
       { cls:"promo-e", tag:"Rushd Academy — প্রবাসীদের জন্য", text:"ইউরোপ, আমেরিকা, অস্ট্রেলিয়া, কানাডা — যেখানেই থাকুন, কোরআন শেখা এখন আপনার হাতের মুঠোয়।" },
@@ -5249,12 +5330,21 @@
       { cls:"promo-b", tag:"Islamic Info Bot", text:"কুরআন, হাদিস, ফিকহ, যাকাত — সবকিছু এক টেলিগ্রাম বটে, সম্পূর্ণ ফ্রি!", bot:true }
     ];
     var adPopEl = null, adPopTimer = null;
+    var adBootTs = Date.now(), adPopCount = 0, adPopLastClose = 0, adAutoTimer = null;
     function scheduleAdPopup(delay){
+      /* Enforce the Stage C minimum gaps whatever the caller asked for:
+         first pop-up ≥60s after app open; later ones ≥4 min after the
+         previous close (closeAdPopup already asks for 4–6 min). */
+      var earliest = adPopCount === 0 ? adBootTs + 60000 : adPopLastClose + 240000;
+      delay = Math.max(delay || 0, earliest - Date.now());
       clearTimeout(adPopTimer);
       adPopTimer = setTimeout(showAdPopup, delay);
     }
     function showAdPopup(){
-      if(adPopEl || popupOpen || funEl || document.hidden){ scheduleAdPopup(12000); return; }
+      if(adPopEl || popupOpen || funEl || document.hidden || loginOpen()
+         || (currentTab === "section" && (currentSection === "settings" || currentSection === "profile"))){
+        scheduleAdPopup(12000); return;
+      }
       var ad = ADPOP[Math.floor(Math.random()*ADPOP.length)];
       var pos = ["top","left","right"][Math.floor(Math.random()*3)];
       var el = document.createElement("div");
@@ -5267,13 +5357,20 @@
       el.querySelector(".ap-x").addEventListener("click", closeAdPopup);
       document.body.appendChild(el);
       adPopEl = el;
-      setTimeout(function(){ if(adPopEl===el) closeAdPopup(); }, 30000);
+      adPopCount++;
+      /* Alternate: odd pop-ups auto-close after 12s; even ones wait for ✕ */
+      clearTimeout(adAutoTimer);
+      if(adPopCount % 2 === 1){
+        adAutoTimer = setTimeout(function(){ if(adPopEl===el) closeAdPopup(); }, 12000);
+      }
     }
     function closeAdPopup(){
+      clearTimeout(adAutoTimer);
       if(adPopEl){ adPopEl.remove(); adPopEl = null; }
-      scheduleAdPopup(90000 + Math.random()*60000);
+      adPopLastClose = Date.now();
+      scheduleAdPopup(240000 + Math.random()*120000); /* next in 4–6 minutes */
     }
-    scheduleAdPopup(15000);
+    scheduleAdPopup(60000);
 
     /* ================= Fun rotating notifications =================
        Playful little notification bubbles with rotating Rushd Academy /
@@ -5315,6 +5412,205 @@
       scheduleFun(60000 + Math.random()*45000);
     }
     scheduleFun(25000);
+
+    /* ================= Stage C: Notifications =================
+       Settings toggle (S.settings.notify) + the Notification API.
+       A notification is fired ONLY when the user enabled the toggle
+       AND the browser permission is "granted" — never otherwise.
+       (a) Timed tasks: today's reminders / social tasks / timed links
+       with a set time get one notification ~10 minutes before their
+       time (checked every 60s; each item fires once per day, tracked
+       in localStorage tb_notif_fired). Everything is local and simply
+       does nothing offline or when the API is unavailable. */
+    function notifySupported(){ return typeof Notification !== "undefined" && !!Notification && typeof Notification.requestPermission === "function"; }
+    function notifyEnabled(){
+      return !!S.settings.notify && notifySupported() && Notification.permission === "granted";
+    }
+    function notifyNoteText(){
+      if(!notifySupported()) return "ℹ️ এই ব্রাউজারে নোটিফিকেশন সাপোর্ট নেই — তবু অ্যাপের ভিতরের রিমাইন্ডার পপ-আপ আগের মতোই আসবে।";
+      if(Notification.permission === "denied") return "⚠️ ব্রাউজারে নোটিফিকেশন বন্ধ (blocked) আছে — চালু করতে ব্রাউজারের সাইট সেটিংস থেকে এই সাইটের Notifications Allow করুন।";
+      if(S.settings.notify && Notification.permission === "granted") return "✅ নোটিফিকেশন চালু আছে — কোনো কাজের নির্ধারিত সময় শেষের দিকে এলেই জানিয়ে দেওয়া হবে।";
+      if(S.settings.notify) return "নোটিফিকেশন চালু করতে উপরের সুইচটি আবার চাপুন — ব্রাউজার অনুমতি চাইবে।";
+      return "চালু করলে আজকের সময়-বাঁধা কাজগুলোর (রিমাইন্ডার, সোশ্যাল কাজ, Zoom-জাতীয় লিংক) নির্ধারিত সময় শেষের দিকে এলেই নোটিফিকেশন পাবেন।";
+    }
+    function fireNotification(title, body){
+      if(!notifyEnabled()) return;
+      try { new Notification(title, { body: body, icon: "icon-192.png" }); } catch(e){}
+    }
+    var notifFired = {};
+    try { notifFired = JSON.parse(localStorage.getItem("tb_notif_fired") || "{}") || {}; } catch(e){ notifFired = {}; }
+    function notifMarkFired(key){
+      notifFired[key] = 1;
+      try { localStorage.setItem("tb_notif_fired", JSON.stringify(notifFired)); } catch(e){}
+    }
+    function checkTaskNotifications(){
+      if(!notifyEnabled()) return;
+      var ds = todayStr(), nowMs = Date.now();
+      var items = [];
+      S.reminders.forEach(function(r){
+        if(r.done || r.date !== ds || !r.time) return;
+        if(r.snoozeUntil && r.snoozeUntil > nowDT()) return;
+        items.push({ key: "rem_" + r.id + "_" + ds, label: r.title, time: r.time });
+      });
+      S.socialTasks.forEach(function(t){
+        if(t.done || t.date !== ds || !t.time) return;
+        if(t.snoozeUntil && t.snoozeUntil > nowDT()) return;
+        var acc = S.socialAccounts.find(function(a){ return a.id === t.accountId; });
+        items.push({ key: "soc_" + t.id + "_" + ds, label: (acc ? acc.platform + " — " : "") + t.text, time: t.time });
+      });
+      S.timedLinks.forEach(function(x){
+        if(x.done || x.date !== ds || !x.time) return;
+        if(x.snoozeUntil && x.snoozeUntil > nowDT()) return;
+        items.push({ key: "tl_" + x.id + "_" + ds, label: x.title, time: x.time });
+      });
+      items.forEach(function(it){
+        if(notifFired[it.key]) return;
+        var t = it.time;
+        if(!t) return;
+        var target = new Date(ds + "T" + t + ":00").getTime();
+        var diff = target - nowMs;
+        if(diff <= 10 * 60000 && diff > -5 * 60000){
+          notifMarkFired(it.key);
+          fireNotification("⏰ কাজের সময় শেষের দিকে…", it.label + " — নির্ধারিত সময় " + fmtTime12(t) + "। প্রস্তুত হয়ে নিন!");
+        }
+      });
+    }
+    setInterval(checkTaskNotifications, 60000);
+    setTimeout(checkTaskNotifications, 6000);
+
+    /* ================= Stage C: friend missed-waqt notice (Task Friend tab) =================
+       After Maghrib (local prayer time), if a SYNCED friend's public
+       summary for today shows fewer than 3 of 5 salah done, an in-app
+       notice appears at the top of the Task Friend tab with a button
+       that jumps straight to the encourage UI for that friend. */
+    function tfMissedNoticeHtml(ds){
+      var t = prayerData ? prayerData.timings : FALLBACK_TIMINGS;
+      if(!t || !t.maghrib) return "";
+      var nowHM = pad2(new Date().getHours()) + ":" + pad2(new Date().getMinutes());
+      if(nowHM < t.maghrib) return "";
+      var prog = (S.tf.progress || {})[ds] || {};
+      var out = "";
+      (S.tf.friends || []).forEach(function(f){
+        var p = prog[f.id];
+        if(!p || !p._remote || !p.salah) return; /* only synced public summaries */
+        var c = FIVE.filter(function(k){ return p.salah[k]; }).length;
+        if(c < 3){
+          out += '<div class="tf-missed"><span style="flex:1;min-width:180px">🕌 আপনার বন্ধু <b>' + esc(tfName(f)) + '</b> আজ নামাজে পিছিয়ে আছে (' + bn(c) + '/৫ ওয়াক্ত) — রিমাইন্ডার দিন 💌</span>'
+            + '<button class="btn small gold shrink" data-act="tf-missed-remind" data-id="' + f.id + '">💌 রিমাইন্ডার দিন</button></div>';
+        }
+      });
+      return out ? '<div style="margin-top:11px">' + out + '</div>' : "";
+    }
+
+    /* ================= Stage C: unified account block (Profile page) =================
+       The old Settings "🔐 আমার অ্যাকাউন্ট" card now lives here, merged
+       into the Profile page: photo = uploaded photo, else the Google
+       photo (when signed in with Google), else an initial avatar. */
+    function accountBlockHtml(){
+      var a = authState();
+      var gPhoto = (window._tfGoogle && window._tfGoogle.photo) || "";
+      var photo = S.settings.photo || gPhoto || "";
+      var name = a.name || S.settings.name || "";
+      var init = esc((name || "আ").trim().charAt(0) || "আ");
+      var av = photo
+        ? '<img class="acct-av" src="' + esc(photo) + '" alt="অ্যাকাউন্ট ছবি">'
+        : '<span class="acct-av ph">' + init + '</span>';
+      if(a.signedIn){
+        return '<div class="acct-block">' + av + '<div style="flex:1;min-width:0">'
+          + '<div style="font-weight:800;font-size:1.05rem">' + esc(name || "আমার অ্যাকাউন্ট") + '</div>'
+          + (a.email ? '<div style="color:var(--ink2);font-size:.93rem;overflow-wrap:anywhere">📧 ' + esc(a.email) + '</div>' : '')
+          + '<div class="meta">' + (a.provider === "google" ? "Google অ্যাকাউন্ট দিয়ে লগইন করা আছে" : "ইমেইল অ্যাকাউন্ট দিয়ে লগইন করা আছে") + '</div>'
+          + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><button class="btn small" data-act="auth-logout">লগআউট</button><button class="btn ghost small" data-act="auth-switch">অন্য অ্যাকাউন্ট দিয়ে লগইন</button></div>'
+          + '</div></div>'
+          + '<p class="sub" style="margin:10px 0 0">অন্য Gmail দিয়ে লগইন করলে সেই অ্যাকাউন্টের আলাদা আইডি ও তথ্য আসবে — প্রতিটি অ্যাকাউন্টের তথ্য সম্পূর্ণ আলাদা থাকে।</p>';
+      }
+      return '<div class="acct-block">' + av + '<div style="flex:1;min-width:0">'
+        + '<div style="font-weight:800;font-size:1.05rem">লগইন করা নেই</div>'
+        + '<p class="sub" style="margin:3px 0 0">লগইন করলে আপনার অ্যাকাউন্ট সব ডিভাইসে একই থাকবে; নাম, ছবি, বন্ধু আর প্রোগ্রেস হারাবে না।</p>'
+        + '<button class="btn" data-act="auth-open" style="margin-top:9px">লগইন / একাউন্ট তৈরি করুন</button>'
+        + '</div></div>';
+    }
+
+    /* ================= Stage C: language switcher (বাংলা / English) — phase 1 =================
+       Translates the main UI chrome only: tab bar, main section
+       headers, common buttons, the login screen and Settings labels.
+       Approach: an exact-match dictionary applied to text nodes of
+       headings / buttons / labels after each render (renderAll and
+       renderLogin call applyI18n). User content, ads, duas and data
+       entries are NOT translated. Choice persists in localStorage
+       tb_lang; default বাংলা. */
+    function tbLang(){
+      try { return localStorage.getItem("tb_lang") === "en" ? "en" : "bn"; } catch(e){ return "bn"; }
+    }
+    var I18N_EN = {
+      "হোম": "Home", "খরচ": "Expenses", "সময়": "Time", "ইবাদত": "Worship",
+      "🤝 টাস্ক ফ্রেন্ড": "🤝 Task Friend", "ভল্ট": "Vault", "টুলস": "Tools", "লিংক": "Links",
+      "🏆 আজকের দিনের স্কোর": "🏆 Today's Score", "💰 এই মাসের হিসাব": "💰 This Month's Accounts",
+      "💰 টাকার হিসাব": "💰 Money Accounts", "🧾 খরচ যোগ করুন": "🧾 Add Expense",
+      "🤲 সাদাকা বক্স": "🤲 Sadaqah Box", "🤲 সাদাকা": "🤲 Sadaqah", "🤝 ধার-দেনা": "🤝 Loans & Debts",
+      "🕌 যাকাত ক্যালকুলেটর": "🕌 Zakat Calculator", "🕌 নামাজের সময়": "🕌 Prayer Times",
+      "📖 আজকের আমল": "📖 Today's Amal", "⏱ স্টপওয়াচ": "⏱ Stopwatch", "🎯 ফোকাস টাইমার": "🎯 Focus Timer",
+      "📚 পড়াশোনার রুটিন": "📚 Study Routine", "✅ আজকের কাজের তালিকা": "✅ Today's Task List",
+      "🎯 আজকের সবচেয়ে গুরুত্বপূর্ণ কাজ": "🎯 Today's Most Important Task", "🐼 পান্ডা রিমাইন্ডার": "🐼 Panda Reminder",
+      "📝 কুইক নোট": "📝 Quick Note", "📂 আরও অপশন": "📂 More Options", "🔥 অভ্যাস ট্র্যাকার": "🔥 Habit Tracker",
+      "🌙 ঘুম, এনার্জি ও মুড লগ": "🌙 Sleep, Energy & Mood Log", "📱 ডিজিটাল ওয়েলবিং — আজকের স্ক্রিন টাইম": "📱 Digital Wellbeing — Today's Screen Time",
+      "📱 সোশ্যাল মিডিয়া কন্ট্রোল": "📱 Social Media Control", "🏆 আমার করা কাজ": "🏆 My Completed Work",
+      "🗂 ডকুমেন্ট ভল্ট": "🗂 Document Vault", "🧰 টুলস": "🧰 Tools", "🔗 লিংকসমূহ": "🔗 Links",
+      "👤 আমার প্রোফাইল": "👤 My Profile", "🔐 আমার অ্যাকাউন্ট": "🔐 My Account", "⚙ অ্যাপ সেটিংস": "⚙ App Settings",
+      "📲 অ্যাপ ইনস্টল": "📲 Install App", "কী বদলানো যায়, কী যায় না": "What Can & Cannot Be Changed",
+      "🏆 আমার চ্যালেঞ্জ": "🏆 My Challenges", "👥 আমাদের দল — আজকের স্কোরবোর্ড": "👥 Our Team — Today's Scoreboard",
+      "👥 বন্ধু তালিকা": "👥 Friend List", "💌 উৎসাহ": "💌 Encouragement", "🌍 চলমান টাস্ক সমূহ": "🌍 Ongoing Tasks",
+      "🔍 মানুষ খুঁজুন": "🔍 Find People", "⏰ রিমাইন্ডার": "⏰ Reminders", "🤝 টাস্ক ফ্রেন্ড": "🤝 Task Friend",
+      "👥 সদস্যরা": "👥 Members", "⚙️ গ্রুপ সেটিংস": "⚙️ Group Settings", "📊 সদস্যদের আজকের অগ্রগতি": "📊 Members' Progress Today",
+      "🔔 নোটিফিকেশন": "🔔 Notifications", "🎨 অ্যাপের থিম": "🎨 App Theme",
+      "যোগ করুন": "Add", "সেভ করুন": "Save", "💾 সেভ করুন": "💾 Save", "বন্ধ করুন": "Close", "এখন নয়": "Not now",
+      "✓ সম্পন্ন করলাম": "✓ Done", "লগইন": "Login", "লগআউট": "Logout", "লগইন করুন": "Log in",
+      "একাউন্ট তৈরি করুন": "Create account", "Google দিয়ে লগইন করুন": "Continue with Google",
+      "অতিথি হিসেবে চালিয়ে যান": "Continue as guest", "👋 অতিথি হিসেবে চালিয়ে যান": "👋 Continue as guest",
+      "অথবা": "or", "অথবা ইমেইল দিয়ে": "or with email",
+      "আপনার নাম": "Your name", "জিমেইল / ইমেইল": "Gmail / Email", "পাসওয়ার্ড": "Password",
+      "ইউজারনেম (ইংরেজি অক্ষর + সংখ্যা, ৫–১০)": "Username (letters + numbers, 5–10)",
+      "পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)": "Password (at least 6 characters)",
+      "আপনার ব্যক্তিগত ড্যাশবোর্ড — খরচ, সময়, ইবাদত আর টাস্ক ফ্রেন্ড, সব একসাথে": "Your personal dashboard — expenses, time, worship and Task Friend, all together",
+      "লগইন ছাড়াই অ্যাপ ব্যবহার করুন — পরে যেকোনো সময় লগইন করা যাবে": "Use the app without logging in — you can log in any time later",
+      "অন্য অ্যাকাউন্ট দিয়ে লগইন": "Sign in with another account", "লগইন / একাউন্ট তৈরি করুন": "Login / Create account",
+      "👤 প্রোফাইল খুলুন": "👤 Open Profile", "সেটিংস সেভ করুন": "Save settings",
+      "মুদ্রা (Currency)": "Currency", "নামাজের শহর": "Prayer city", "দেশ": "Country",
+      "📋 কপি করুন": "📋 Copy", "✏️ প্রোফাইল এডিট করুন": "✏️ Edit profile", "💾 প্রোফাইল সেভ করুন": "💾 Save profile",
+      "বাতিল": "Cancel", "🤝 টাস্ক ফ্রেন্ডে যান": "🤝 Go to Task Friend", "← হোমে ফিরুন": "← Back to Home",
+      "← টাস্ক ফ্রেন্ডে ফিরুন": "← Back to Task Friend", "📲 অ্যাপটি ডাউনলোড / ইনস্টল করুন": "📲 Download / Install the app",
+      "🔔 অ্যাপ নোটিফিকেশন চালু করুন": "🔔 Turn on app notifications",
+      "🔐 অ্যাকাউন্ট ও প্রোফাইল → প্রোফাইল পেজে": "🔐 Account & Profile → on the Profile page",
+      "🌐 ভাষা / Language:": "🌐 Language:"
+    };
+    var I18N_BN = null;
+    function i18nMap(){
+      if(tbLang() === "en") return I18N_EN;
+      if(!I18N_BN){ I18N_BN = {}; for(var k in I18N_EN) I18N_BN[I18N_EN[k]] = k; }
+      return I18N_BN;
+    }
+    function applyI18n(){
+      var map = i18nMap();
+      document.documentElement.lang = tbLang() === "en" ? "en" : "bn";
+      var sel = "#tabBar button, #authPill button, #loginRoot .auth-card, main h2, main h3, main button, main label.f, main .tf-subhead, main .lang-label, footer .rf-line";
+      var els = document.querySelectorAll(sel);
+      els.forEach(function(el){
+        var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+        var nodes = [], n;
+        while((n = walker.nextNode())) nodes.push(n);
+        nodes.forEach(function(node){
+          var raw = node.nodeValue, trimmed = raw.trim();
+          if(!trimmed || !map[trimmed]) return;
+          node.nodeValue = raw.replace(trimmed, map[trimmed]);
+        });
+      });
+    }
+    function langSwitchHtml(){
+      var l = tbLang();
+      return '<div class="lang-row"><span class="lang-label">🌐 ভাষা / Language:</span>'
+        + '<button class="lang-btn' + (l === "bn" ? " on" : "") + '" data-act="lang-set" data-lang="bn">বাংলা</button>'
+        + '<button class="lang-btn' + (l === "en" ? " on" : "") + '" data-act="lang-set" data-lang="en">English</button></div>';
+    }
 
     </script>
   <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
