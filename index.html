@@ -324,6 +324,7 @@
       .btn.gold{background:var(--gold);color:#fff}
       .btn.ghost{background:var(--card2);color:var(--ink);border:1.5px solid var(--line)}
       .btn.danger{background:var(--red-soft);color:var(--red);border:1.5px solid var(--red)}
+      .btn.red-solid{background:#dc2626;color:#fff;border:1.5px solid #dc2626}
       .btn.small{padding:5px 13px;min-height:2.25rem;font-size:.92rem}
       .btn:disabled{opacity:.5;cursor:default}
       .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
@@ -3119,9 +3120,7 @@
             + '<div style="flex:1;min-width:0"><b>' + esc(tfName(f)) + '</b>' + (f.nickname && f.nickname !== f.name ? ' <span class="meta">(আসল নাম: ' + esc(f.name) + ')</span>' : '')
             + '<div class="meta">' + esc(f.userId || "") + (f.username ? ' · 👤 ' + esc(f.username) : '') + ' · আজ ' + bn(Math.round(ff * 100)) + '% সম্পন্ন</div>'
             + tfTaskBoxes(f, fld) + '</div>'
-            + (window._flConfirm === f.id
-                ? '<span class="tf-confirm">সত্যিই আনফ্রেন্ড করবেন? <button class="btn small shrink" data-act="tf-del" data-id="' + f.id + '">হ্যাঁ, আনফ্রেন্ড</button> <button class="btn ghost small shrink" data-act="tf-unfriend-no">না</button></span>'
-                : '<span class="tf-flist-actions"><button class="btn ghost small shrink" data-act="tf-block" data-id="' + f.id + '">🚫 ব্লক</button><button class="btn ghost small shrink" data-act="tf-unfriend" data-id="' + f.id + '">👋 আনফ্রেন্ড</button></span>')
+            + '<span class="tf-flist-actions"><button class="btn ghost small shrink" data-act="tf-block" data-id="' + f.id + '">🚫 ব্লক</button><button class="btn ghost small shrink" data-act="tf-del" data-id="' + f.id + '">👋 আনফ্রেন্ড</button></span>'
             + '</div>';
         }).join("");
       }
@@ -3191,7 +3190,7 @@
         html += cres.length ? '<div style="margin-top:6px">' + cres.map(function(r){ return chdResultRow(r, ct); }).join("") + '</div>' : '<div class="empty" style="margin-top:10px">কাউকে পাওয়া যায়নি — বানান ঠিক আছে কিনা দেখে আবার খুঁজুন।</div>';
       }
       html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn gold" data-act="tf-grp-create">➕ নতুন গ্রুপ তৈরি করুন</button><button class="btn" data-act="tf-chd-save">💾 ' + (chOn ? 'সেভ করুন' : 'চ্যালেঞ্জ তৈরি করুন') + '</button>'
-        + (chOn ? '<button class="btn ghost" data-act="tf-chd-off">⏸ চ্যালেঞ্জ বন্ধ করুন</button>' : '')
+        + (chOn ? '<button class="btn danger" data-act="tf-chd-off">⏸ চ্যালেঞ্জ বন্ধ করুন</button>' : '')
         + '<button class="btn ghost" data-act="goto-friends">← টাস্ক ফ্রেন্ডে ফিরুন</button></div>'
         + '</div>';
       if(chOn){
@@ -3791,7 +3790,7 @@
         + '<p class="sub">' + (TF_CH_LABEL[type] || type) + ' · তৈরি করেছেন: <b>' + esc(ctx.creatorName || "") + '</b></p>'
         + '<div class="tf-pub-count">👥 ' + bn(ctx.members.length) + ' জন সদস্য · 🟢 ' + bn(tfOnlineCountOf(ctx.members)) + ' জন অনলাইনে</div>'
         + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn small" data-act="open-section" data-sec="groupmembers">👥 সদস্যদের বিস্তারিত</button>'
-        + (ctx.kind === "joined" ? '<button class="btn ghost small" data-act="tf-joined-del" data-id="' + ctx.joined.id + '">🚪 চ্যালেঞ্জ ছাড়ুন</button>' : '')
+        + (ctx.kind === "joined" ? '<button class="btn danger small" data-act="tf-joined-del" data-id="' + ctx.joined.id + '">🚪 চ্যালেঞ্জ ছেড়ে দিন</button>' : '')
         + '</div>'
         + (ctx.kind === "own" ? tfPubReqsHtml([ctx.docId]) : '')
         + '</div>';
@@ -3860,7 +3859,7 @@
           + '<div><label class="f">শেষ তারিখ</label><input type="date" id="tfGvPerEnd" value="' + esc(per3.end) + '"></div></div>'
           + '<label class="f">পুরস্কার</label><input type="text" id="tfGvPerPrize" maxlength="120" value="' + esc(per3.prize) + '"></div>'
           + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn gold" data-act="tf-grp-save">💾 সেভ করুন</button>'
-          + '<button class="btn ghost" data-act="tf-grp-close">⏸ গ্রুপ বন্ধ করুন</button></div></div>';
+          + '<button class="btn danger" data-act="tf-grp-close">🗑 গ্রুপ ডিলিট করুন</button></div></div>';
       }
       return html;
     }
@@ -4077,7 +4076,7 @@
         var fp = tfProg(f.id, ds);
         html += '<div class="tf-duel"><div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">'+tfAvatar(f)
           + '<div style="flex:1;min-width:0"><b>'+esc(tfName(f))+'</b> · <span class="chip gold">'+(DUEL_LABEL[d.type] || d.type)+'</span><div class="meta">শুধু আপনাদের দুজনের মধ্যের চ্যালেঞ্জ — আজকের অবস্থা:</div></div>'
-          + '<button class="icon-btn" data-act="tf-duel-del" data-id="'+d.id+'" aria-label="চ্যালেঞ্জ সরান" style="width:2rem;height:2rem;font-size:.85rem">✕</button></div>'
+          + '<button class="btn danger small shrink" data-act="tf-duel-del" data-id="'+d.id+'">🗑 ডুয়েল ডিলিট করুন</button></div>'
           + '<div class="tf-sum">'+tfBoxFor(f, ds, d.type)+'</div>';
         if(d.type === "salah"){
           html += '<div class="tf-ticks">' + FIVE.map(function(k){ return '<button class="tf-tick'+(fp.salah[k] ? " done" : "")+'" data-act="tf-salah" data-mid="'+f.id+'" data-k="'+k+'">'+PRAYER_NAME[k]+(fp.salah[k] ? " ✓ পড়েছি" : "")+'</button>'; }).join("") + '</div>';
@@ -4319,6 +4318,34 @@
       var closeDua = function(){ closePopup(); setTimeout(checkPopups, 400); };
       document.getElementById("duaOk").addEventListener("click", closeDua);
       document.getElementById("duaX").addEventListener("click", closeDua);
+    }
+    /* ============ Shared confirmation for destructive actions ============
+       ONE reusable two-step dialog for every delete / remove / leave /
+       decline in the app (owner's rule 2026-12-02: nothing destructive may
+       happen on a single tap — an accidental tap must never delete). Uses
+       the same #modalRoot + popupOpen gate as the other pop-ups, so ad
+       pop-ups never appear over it. */
+    var confirmPending = null;
+    function askConfirm(opts){
+      confirmPending = opts || {};
+      popupOpen = true;
+      var root = document.getElementById("modalRoot");
+      root.innerHTML = '<div class="modal-back"><div class="modal" role="alertdialog" aria-modal="true">'
+        + '<button class="m-x" id="cfX" aria-label="বন্ধ করুন">✕</button>'
+        + '<div class="m-emoji">' + (confirmPending.icon || "🗑️") + '</div>'
+        + '<h2>' + esc(confirmPending.title || "আপনি কি সত্যিই ডিলিট করতে চান?") + '</h2>'
+        + (confirmPending.message ? '<p>' + esc(confirmPending.message) + '</p>' : '')
+        + '<div class="m-btns">'
+        + '<button class="btn red-solid" id="cfYes">' + esc(confirmPending.confirmLabel || "হ্যাঁ, ডিলিট করুন") + '</button>'
+        + '<button class="btn ghost" id="cfNo">না, থাক</button>'
+        + '</div></div></div>';
+      document.getElementById("cfYes").addEventListener("click", function(){
+        var cb = confirmPending && confirmPending.onConfirm; confirmPending = null;
+        closePopup(); if(cb) cb();
+      });
+      var cancelFn = function(){ confirmPending = null; closePopup(); setTimeout(checkPopups, 400); };
+      document.getElementById("cfNo").addEventListener("click", cancelFn);
+      document.getElementById("cfX").addEventListener("click", cancelFn);
     }
     function tickSadaqah(){
       var pending = sadaqahPending(); if(!pending.length || !S.sadaqah.plan) return;
@@ -4566,6 +4593,55 @@
     /* ================= Global click/change delegation ================= */
     function val(id){ var el=document.getElementById(id); return el? el.value.trim() : ""; }
     function num(id){ var v=parseFloat(val(id)); return isNaN(v)? 0 : v; }
+    /* Every one-click DESTRUCTIVE action in the app routes through the
+       shared askConfirm() dialog first (see the interception in the click
+       delegation below). Non-destructive actions (ticks, toggles, saves,
+       timer resets, mark-done/settle, unblock, announcement dismiss) are
+       deliberately NOT in this set and stay one-click. */
+    var CONFIRM_ACTS = { "exp-del":1, "cash-del":1, "debt-del":1, "cd-del":1, "routine-del":1,
+      "todo-clear-done":1, "habit-del":1, "rem-del":1, "soc-del":1, "tl-del":1, "doc-del":1,
+      "file-del":1, "tool-remove":1, "link-del":1, "photo-remove":1,
+      "tf-del":1, "tf-block":1, "tf-duel-del":1, "tf-joined-del":1, "tf-grp-close":1, "tf-chd-off":1,
+      "tf-out-cancel":1, "tf-duel-decline":1, "tf-chinv-decline":1, "tf-req-decline":1, "tf-pub-decline":1 };
+    function confirmSpecFor(act, id){
+      var DM = "এটি ডিলিট হলে আর ফিরে পাওয়া যাবে না।";
+      function spec(t, m, l, i){ return { title: t, message: m || DM, label: l || "হ্যাঁ, ডিলিট করুন", icon: i || "🗑️" }; }
+      switch(act){
+        case "exp-del": return spec("এই খরচটি ডিলিট করবেন?");
+        case "cash-del": return spec("এই ক্যাশ এন্ট্রিটি ডিলিট করবেন?");
+        case "debt-del": return spec("এই ধার-দেনার এন্ট্রিটি ডিলিট করবেন?");
+        case "cd-del": return spec("এই কাউন্টডাউনটি ডিলিট করবেন?");
+        case "routine-del": return spec("রুটিনের এই আইটেমটি ডিলিট করবেন?");
+        case "todo-clear-done": return spec("সম্পন্ন কাজগুলো মুছে ফেলবেন?", "তালিকার সব সম্পন্ন (✓) কাজ একসাথে মুছে যাবে।");
+        case "habit-del": return spec("এই অভ্যাসটি ডিলিট করবেন?", "অভ্যাসটির আগের সব টিক-রেকর্ডও মুছে যাবে।");
+        case "rem-del": return spec("এই রিমাইন্ডারটি ডিলিট করবেন?");
+        case "soc-del": return spec("এই সোশ্যাল অ্যাকাউন্টটি ডিলিট করবেন?", "এর সাথে যুক্ত কাজের তালিকাও মুছে যাবে।");
+        case "tl-del": return spec("এই আইটেমটি ডিলিট করবেন?");
+        case "doc-del": return spec("এই ডকুমেন্টটি ডিলিট করবেন?", "ডকুমেন্টের সাথে যোগ করা সব ফাইলও মুছে যাবে।");
+        case "file-del": return spec("এই ফাইলটি ডিলিট করবেন?", "ফাইলটি ভল্ট থেকে স্থায়ীভাবে মুছে যাবে।");
+        case "tool-remove": return spec("এই ফাইলটি তালিকা থেকে সরাবেন?", "মূল ফাইলটি আপনার ডিভাইসে থেকেই যাবে — শুধু এই টুলের তালিকা থেকে সরবে।", "হ্যাঁ, সরান", "📄");
+        case "link-del": return spec("এই লিংক কার্ডটি ডিলিট করবেন?");
+        case "photo-remove": return spec("প্রোফাইল ছবিটি মুছে ফেলবেন?");
+        case "tf-del": { var f1 = (S.tf.friends || []).find(function(x){ return x.id === id; });
+          return spec("বন্ধুকে সরিয়ে দেবেন?", (f1 ? tfName(f1) : "এই বন্ধু") + " আপনার বন্ধু তালিকা থেকে সরে যাবে।", "হ্যাঁ, সরিয়ে দিন", "👋"); }
+        case "tf-block": { var f2 = (S.tf.friends || []).find(function(x){ return x.id === id; });
+          return spec("বন্ধুকে ব্লক করবেন?", (f2 ? tfName(f2) : "এই বন্ধু") + " ব্লক হয়ে যাবে — তার সাথে আপনার চলমান চ্যালেঞ্জগুলোও আপনার দিক থেকে বন্ধ হয়ে যাবে।", "হ্যাঁ, ব্লক করুন", "🚫"); }
+        case "tf-duel-del": { var d1 = (S.tf.duels || []).find(function(x){ return x.id === id; });
+          var f3 = d1 ? (S.tf.friends || []).find(function(x){ return x.id === d1.friendId; }) : null;
+          return spec("এই ডুয়েল চ্যালেঞ্জটি ডিলিট করবেন?", (f3 ? tfName(f3) + "-এর সাথে " : "") + "চলমান এই ১-বনাম-১ চ্যালেঞ্জটি মুছে যাবে।"); }
+        case "tf-duel-decline": return spec("চ্যালেঞ্জটি Decline করবেন?", "এই পেন্ডিং চ্যালেঞ্জটি মুছে যাবে।", "হ্যাঁ, Decline করুন", "✕");
+        case "tf-joined-del": return spec("এই চ্যালেঞ্জ ছেড়ে দেবেন?", "আপনি এই চ্যালেঞ্জ থেকে বের হয়ে যাবেন। আবার জয়েন করতে চাইলে নতুন করে অনুরোধ পাঠাতে হবে।", "হ্যাঁ, ছেড়ে দিন", "🚪");
+        case "tf-grp-close": { var nm = ""; try{ var cx = tfResolveGroupCtx(); if(cx) nm = cx.name; }catch(e){}
+          return spec("এই গ্রুপটি ডিলিট করবেন?", (nm ? "“" + nm + "” " : "এই ") + "গ্রুপটি পুরোপুরি মুছে যাবে এবং পাবলিক তালিকা থেকেও সরে যাবে।"); }
+        case "tf-chd-off": { var lb = TF_CH_LABEL[tfChDetailType] || "এই টাইপের";
+          return spec("এই টাইপের সব গ্রুপ বন্ধ করবেন?", lb + "-এর অধীনে আপনার তৈরি সব গ্রুপ মুছে যাবে।"); }
+        case "tf-out-cancel": return spec("পাঠানো অনুরোধটি বাতিল করবেন?", "বন্ধুটি আর এই অনুরোধটি পাবে না।", "হ্যাঁ, বাতিল করুন", "↩️");
+        case "tf-chinv-decline": return spec("আমন্ত্রণটি Decline করবেন?", "এই চ্যালেঞ্জের আমন্ত্রণটি মুছে যাবে।", "হ্যাঁ, Decline করুন", "✕");
+        case "tf-req-decline": return spec("বন্ধুর অনুরোধ Decline করবেন?", "এই বন্ধুর অনুরোধটি মুছে যাবে।", "হ্যাঁ, Decline করুন", "✕");
+        case "tf-pub-decline": return spec("জয়েনের অনুরোধ Decline করবেন?", "এই ব্যবহারকারীর জয়েনের অনুরোধটি বাতিল হয়ে যাবে।", "হ্যাঁ, Decline করুন", "✕");
+      }
+      return spec("আপনি কি সত্যিই ডিলিট করতে চান?");
+    }
     document.addEventListener("click", function(e){
       var star = e.target.closest && e.target.closest("[data-star]");
       if(star){
@@ -4577,6 +4653,25 @@
       }
       var b = e.target.closest && e.target.closest("[data-act]"); if(!b) return;
       var act = b.getAttribute("data-act"), id = b.getAttribute("data-id"), ds = todayStr();
+      /* Two-step guard: destructive actions open the shared confirm dialog
+         first; only the dialog's confirm button re-fires the real action
+         (with _cfBypass set, and re-resolving the button in case a
+         background re-render replaced it meanwhile). */
+      if(!window._cfBypass && CONFIRM_ACTS[act]){
+        var cspec = confirmSpecFor(act, id);
+        var csel = "[data-act=\"" + act + "\"]"
+          + (id ? "[data-id=\"" + id + "\"]" : "")
+          + (b.getAttribute("data-tool") ? "[data-tool=\"" + b.getAttribute("data-tool") + "\"]" : "")
+          + (b.getAttribute("data-idx") != null ? "[data-idx=\"" + b.getAttribute("data-idx") + "\"]" : "");
+        askConfirm({ title: cspec.title, message: cspec.message, confirmLabel: cspec.label, icon: cspec.icon,
+          onConfirm: function(){
+            var target = document.querySelector(csel) || (b.isConnected ? b : null);
+            if(!target) return;
+            window._cfBypass = true;
+            try{ target.click(); } finally{ window._cfBypass = false; }
+          } });
+        return;
+      }
       switch(act){
         case "open-section": openSection(b.getAttribute("data-sec")); break;
         case "back-home": switchTab("home"); break;
