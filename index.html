@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-title" content="TaskBuddy" />
     <meta name="description" content="TaskBuddy — ব্যক্তিগত ড্যাশবোর্ড: খরচ, সময়, ইবাদত, অভ্যাস, সাদাকা ও ডকুমেন্ট ভল্ট। সব ডেটা থাকে শুধু আপনার নিজের ডিভাইসে।" />
     <link rel="icon" type="image/png" sizes="192x192" href="icon.svg" />
-<link rel="apple-touch-icon" href="icon.svg" />
+<link rel="apple-touch-icon" href="icon-192.png" />
     <link rel="manifest" href="manifest.json" />
     <title>TaskBuddy — আমার ড্যাশবোর্ড</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1225,7 +1225,7 @@
     try { S = JSON.parse(localStorage.getItem(LS_KEY)) || defaultState(); }
     catch(e){ S = defaultState(); }
     (function(){ var d=defaultState(); for(var k in d){ if(S[k]===undefined) S[k]=d[k]; } for(var k2 in d.settings){ if(S.settings[k2]===undefined) S.settings[k2]=d.settings[k2]; } if(S.tf){ for(var k3 in d.tf){ if(S.tf[k3]===undefined) S.tf[k3]=d.tf[k3]; } } })();
-    function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){ toast("স্টোরেজ পূর্ণ হয়ে গেছে"); } }
+    function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){ toast("স্টোরেজ পূর্ণ হয়ে গেছে"); } if(window.TFB && TFB.onLocalSave) TFB.onLocalSave(); }
     function cur(){ return S.settings.currency || "EGP"; }
     function dayLog(ds){ if(!S.dayLogs[ds]) S.dayLogs[ds]={ prayers:{}, quranPages:0, quranSurah:"", morning:false, evening:false, post:{}, sleep:"", energy:0, mood:0, wnote:"", screenH:"", screenM:"" }; return S.dayLogs[ds]; }
 
@@ -3175,6 +3175,11 @@
             if(S.tf.outgoing.some(function(r){ return r.userId === fu; })) return toast("এই বন্ধুর অনুরোধ ইতিমধ্যে পাঠানো আছে (অপেক্ষমাণ)");
             if((S.tf.requests || []).some(function(r){ return r.userId === fu; })) return toast("এই কোডের একটি অনুরোধ ইতিমধ্যে অপেক্ষমাণ আছে");
             if(S.tf.friends.length + (S.tf.requests || []).length + S.tf.outgoing.length + 1 >= TF_MAX) return toast("সর্বোচ্চ ১০ জন সদস্য হয়ে গেছে");
+            /* Online mode (Firebase sync active): look the person up in the
+               online directory first — a code/username that belongs to nobody
+               shows an error and creates NO request. Offline or Firebase
+               unavailable, the local-only flow below runs unchanged. */
+            if(window.TFB && TFB.online()){ TFB.sendRequest(fn, fu, nk, fuIsCode, ds); break; }
             /* A sent request lives in the outgoing list only — it never lands
                in my own inbox; the friend joins when they accept. */
             S.tf.outgoing.push({ id: uid(), name: fn, nickname: nk, userId: fu, username: fuIsCode ? "" : fu, date: ds });
@@ -3188,7 +3193,9 @@
               S.tf.feed.push({ id: uid(), text: "🤝 " + (og.nickname || og.name) + " দলে যোগ হলো", date: ds, time: nowHM() });
               save(); renderAll(); toast("বন্ধু দলে যোগ হয়েছে — এখন তাকে চ্যালেঞ্জ দেওয়া যাবে");
             } break; }
-        case "tf-out-cancel": { S.tf.outgoing = (S.tf.outgoing || []).filter(function(x){ return x.id !== id; });
+        case "tf-out-cancel": { var ogx = (S.tf.outgoing || []).find(function(x){ return x.id === id; });
+            if(ogx && ogx.fbId && window.TFB) TFB.cancelRequest(ogx);
+            S.tf.outgoing = (S.tf.outgoing || []).filter(function(x){ return x.id !== id; });
             save(); renderAll(); toast("পাঠানো অনুরোধ বাতিল করা হয়েছে"); break; }
         case "tf-duel-open": { var dform = document.getElementById("tfDuelForm");
             if(dform){ dform.scrollIntoView({ behavior:"smooth", block:"center" }); dform.classList.remove("tf-sec-flash"); void dform.offsetWidth; dform.classList.add("tf-sec-flash");
@@ -3207,6 +3214,7 @@
               S.tf.joined = (S.tf.joined || []).filter(function(j){ return j.friendId !== id; });
               S.tf.chInvites = (S.tf.chInvites || []).filter(function(c){ return c.friendId !== id; });
               S.tf.feed.push({ id: uid(), text: "🚫 " + bf.name + "-কে ব্লক করা হয়েছে", date: ds, time: nowHM() });
+              if(bf.userId && window.TFB) TFB.removeFriend(bf.userId);
             }
             tfMenuFor = ""; save(); renderAll(); toast("বন্ধুকে ব্লক করা হয়েছে"); break; }
         case "tf-unblock": { var ub = (S.tf.blocked || []).find(function(x){ return x.id === id; });
@@ -3219,11 +3227,13 @@
               S.tf.friends.push({ id: uid(), name: rq.name, nickname: rq.nickname || "", userId: rq.userId, username: rq.username || "", dob: "", address: "" });
               S.tf.requests = S.tf.requests.filter(function(x){ return x.id !== id; });
               S.tf.feed.push({ id: uid(), text: "🤝 " + (rq.nickname || rq.name) + " দলে যোগ হলো", date: ds, time: nowHM() });
+              if(rq.fbId && window.TFB) TFB.acceptRequest(rq);
               save(); renderAll(); toast("বন্ধু দলে যোগ হয়েছে — এখন দুজনের দলেই দুজনকে দেখা যাবে");
             } break; }
         case "tf-req-decline": { var rq2 = (S.tf.requests || []).find(function(x){ return x.id === id; });
             S.tf.requests = (S.tf.requests || []).filter(function(x){ return x.id !== id; });
             if(rq2) S.tf.feed.push({ id: uid(), text: "🚫 " + rq2.name + "-এর বন্ধুর অনুরোধ Decline করা হয়েছে", date: ds, time: nowHM() });
+            if(rq2 && rq2.fbId && window.TFB) TFB.declineRequest(rq2);
             save(); renderAll(); toast("অনুরোধ Decline করা হয়েছে"); break; }
         case "tf-duel-send": { var dfid = val("tfDuelFriend"), dtype = val("tfDuelType") || "salah";
             var df = S.tf.friends.find(function(x){ return x.id === dfid; });
@@ -3274,6 +3284,7 @@
         case "tf-del": { var fr = S.tf.friends.find(function(x){ return x.id === id; });
             S.tf.friends = S.tf.friends.filter(function(x){ return x.id !== id; });
             if(fr) S.tf.feed.push({ id: uid(), text: "👋 " + fr.name + "-কে গ্রুপ থেকে সরানো হয়েছে", date: ds, time: nowHM() });
+            if(fr && fr.userId && window.TFB) TFB.removeFriend(fr.userId);
             tfMenuFor = ""; save(); renderAll(); break; }
         case "tf-goto-add": { var addBox = document.getElementById("tfAddBox");
             if(addBox){ addBox.scrollIntoView({ behavior:"smooth", block:"center" }); var nameInp = document.getElementById("tfName"); if(nameInp) setTimeout(function(){ try{ nameInp.focus({ preventScroll:true }); }catch(e){} }, 400); }
@@ -3651,5 +3662,269 @@
 
     </script>
   <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+<script type="module">
+/* ================= Task Friend — Firebase online sync =================
+   Additive layer on top of the local Task Friend system. Loads Firebase
+   (v10) from the CDN, signs in anonymously, and syncs ONLY:
+     • users/{tfId}            — public profile + today's public summary
+                                 (prayer count x/5, study minutes vs target,
+                                 sadaqah done yes/no — NEVER the amount)
+     • requests/{id}           — friend requests between TF-IDs
+     • users/{tfId}/friends/*  — accepted friendships (both directions)
+   If Firebase cannot load (offline, CDN blocked, auth fails) this module
+   quietly does nothing and the app keeps its local-only behavior. */
+(async function(){
+  "use strict";
+  var FB_CFG = {
+    apiKey: "AIzaSyBQLN0n73swofMyV4SrJk8OWVFchyGbvzA",
+    authDomain: "taskbuddy-c752c.firebaseapp.com",
+    projectId: "taskbuddy-c752c",
+    storageBucket: "taskbuddy-c752c.firebasestorage.app",
+    messagingSenderId: "887974965030",
+    appId: "1:887974965030:web:b70b23bbd737dc96399be7"
+  };
+  var fs = null, db = null, ready = false, myTf = "";
+  var lastPubJson = "", pubTimer = null, renderTimer = null;
+  var friendUnsubs = {}; /* friend tfId -> scoreboard unsubscribe fn */
+
+  function myProfile(){
+    var pr = (window.S && S.tf && S.tf.profile) || {};
+    return { name: (window.S && S.settings && S.settings.name) || "আপনি", username: pr.username || "" };
+  }
+  /* My public daily summary — sadaqah is a yes/no tick ONLY, never an amount */
+  function mySummary(){
+    var ds = todayStr();
+    var p = tfProgRO("me", ds);
+    var salah = FIVE.filter(function(k){ return p.salah && p.salah[k]; }).length;
+    var g = tfGoal(tfMembers()[0]);
+    var targetMin = Math.round((+g.studyH || 0) * 60);
+    var studyMin = Math.round((+p.studyH || 0) * 60);
+    if(p.studyDone) studyMin = Math.max(studyMin, targetMin);
+    return { date: ds, salah: salah, salahTotal: 5, studyMin: studyMin, studyTargetMin: targetMin, sadaqah: !!p.sadaqah };
+  }
+  function publish(){
+    if(!ready || !myTf) return;
+    var prof = myProfile();
+    var photo = (window.S && S.settings && S.settings.photo) || "";
+    var doc = {
+      tfId: myTf,
+      username: prof.username,
+      usernameUpper: (prof.username || "").toUpperCase(),
+      name: prof.name,
+      /* profile photo only when it is a small data URL (under ~100 KB) */
+      photo: (photo && photo.length <= 100 * 1024) ? photo : "",
+      public: mySummary(),
+      updatedAt: fs.serverTimestamp()
+    };
+    var j = JSON.stringify([doc.username, doc.name, doc.photo, doc.public]);
+    if(j === lastPubJson) return; /* nothing changed — skip the write */
+    lastPubJson = j;
+    fs.setDoc(fs.doc(db, "users", myTf), doc, { merge: true }).catch(function(){ lastPubJson = ""; });
+  }
+  function schedulePublish(){ clearTimeout(pubTimer); pubTimer = setTimeout(publish, 1200); }
+  /* Re-render after remote changes — but never yank the view while the
+     user is typing in a field; retry shortly instead. */
+  function scheduleRender(){
+    clearTimeout(renderTimer);
+    renderTimer = setTimeout(function(){
+      var a = document.activeElement;
+      if(a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT")){ scheduleRender(); return; }
+      renderAll();
+    }, 700);
+  }
+  function findLocalFriend(tfId){
+    return (S.tf.friends || []).filter(function(f){ return f.userId === tfId; })[0] || null;
+  }
+
+  /* ---------- friend requests ---------- */
+  async function lookupUser(code){
+    if(code.indexOf("TF-") === 0){
+      var snap = await fs.getDoc(fs.doc(db, "users", code));
+      return snap.exists() ? snap.data() : null;
+    }
+    var q = fs.query(fs.collection(db, "users"), fs.where("usernameUpper", "==", code), fs.limit(1));
+    var qs = await fs.getDocs(q);
+    return qs.empty ? null : qs.docs[0].data();
+  }
+  async function sendRequest(fn, fu, nk, fuIsCode, ds){
+    var target = null;
+    try { target = await lookupUser(fu); }
+    catch(e){
+      /* Lookup failed (network) — fall back to the local-only flow so the
+         app behaves exactly as it did before sync existed. */
+      S.tf.outgoing.push({ id: uid(), name: fn, nickname: nk, userId: fu, username: fuIsCode ? "" : fu, date: ds });
+      S.tf.feed.push({ id: uid(), text: "📨 " + fn + "-কে বন্ধুর অনুরোধ পাঠানো হয়েছে", date: ds, time: nowHM() });
+      save(); renderAll(); toast("অনুরোধ পাঠানো হয়েছে — বন্ধু Accept করলেই দলে যোগ হবে");
+      return;
+    }
+    if(!target || !target.tfId){ toast("সঠিক কোড/ইউজারনেম দিন"); return; }
+    if(target.tfId === myTf){ toast("এটা আপনার নিজের কোড/ইউজারনেম — নিজেকে অনুরোধ পাঠানো যায় না"); return; }
+    if(findLocalFriend(target.tfId)){ toast("এই বন্ধু ইতিমধ্যে দলে আছে"); return; }
+    var prof = myProfile();
+    try {
+      var ref = await fs.addDoc(fs.collection(db, "requests"), {
+        fromTfId: myTf, toTfId: target.tfId,
+        fromName: prof.name, fromUsername: prof.username,
+        toName: target.name || "", toUsername: target.username || "",
+        status: "pending", createdAt: fs.serverTimestamp()
+      });
+      if(!S.tf.outgoing) S.tf.outgoing = [];
+      S.tf.outgoing.push({ id: uid(), fbId: ref.id, name: target.name || fn, nickname: nk, userId: target.tfId, username: target.username || (fuIsCode ? "" : fu), date: ds });
+      S.tf.feed.push({ id: uid(), text: "📨 " + (target.name || fn) + "-কে বন্ধুর অনুরোধ পাঠানো হয়েছে", date: ds, time: nowHM() });
+      save(); renderAll(); toast("অনুরোধ পাঠানো হয়েছে — বন্ধু Accept করলেই দলে যোগ হবে");
+    } catch(e){ toast("অনুরোধ পাঠানো যায়নি — ইন্টারনেট চেক করে আবার চেষ্টা করুন"); }
+  }
+  async function acceptRequest(rq){
+    if(!rq || !rq.fbId) return;
+    try {
+      var prof = myProfile();
+      var batch = fs.writeBatch(db);
+      batch.update(fs.doc(db, "requests", rq.fbId), { status: "accepted" });
+      batch.set(fs.doc(db, "users", myTf, "friends", rq.userId), { tfId: rq.userId, name: rq.name || "", username: rq.username || "", since: fs.serverTimestamp() });
+      batch.set(fs.doc(db, "users", rq.userId, "friends", myTf), { tfId: myTf, name: prof.name, username: prof.username, since: fs.serverTimestamp() });
+      await batch.commit();
+    } catch(e){}
+  }
+  async function declineRequest(rq){
+    if(!rq || !rq.fbId) return;
+    try { await fs.updateDoc(fs.doc(db, "requests", rq.fbId), { status: "declined" }); } catch(e){}
+  }
+  async function cancelRequest(og){
+    if(!og || !og.fbId) return;
+    try { await fs.deleteDoc(fs.doc(db, "requests", og.fbId)); } catch(e){}
+  }
+  async function removeFriend(tfId){
+    if(!tfId) return;
+    try {
+      var batch = fs.writeBatch(db);
+      batch.delete(fs.doc(db, "users", myTf, "friends", tfId));
+      batch.delete(fs.doc(db, "users", tfId, "friends", myTf));
+      await batch.commit();
+    } catch(e){}
+  }
+
+  /* ---------- scoreboard: mirror each friend's public summary ---------- */
+  function syncFriendListeners(){
+    if(!ready) return;
+    var want = {};
+    (S.tf.friends || []).forEach(function(f){ if(f.userId) want[f.userId] = true; });
+    Object.keys(want).forEach(function(tfId){
+      if(friendUnsubs[tfId]) return;
+      friendUnsubs[tfId] = fs.onSnapshot(fs.doc(db, "users", tfId), function(snap){
+        if(!snap.exists()) return;
+        var u = snap.data(), pub = u && u.public;
+        var fr = findLocalFriend(tfId);
+        if(!fr || !pub || pub.date !== todayStr()) return;
+        var ds = todayStr();
+        if(!S.tf.progress[ds]) S.tf.progress[ds] = {};
+        var salah = {};
+        FIVE.forEach(function(k, i){ salah[k] = i < (+pub.salah || 0); });
+        var next = {
+          salah: salah, sadaqah: !!pub.sadaqah, sadAmt: "",
+          studyH: (+pub.studyMin || 0) / 60, studyP: "",
+          studyDone: (+pub.studyTargetMin || 0) > 0 && (+pub.studyMin || 0) >= (+pub.studyTargetMin || 0),
+          _remote: true
+        };
+        if(JSON.stringify(S.tf.progress[ds][fr.id]) !== JSON.stringify(next)){
+          S.tf.progress[ds][fr.id] = next;
+          save(); scheduleRender();
+        }
+      }, function(){});
+    });
+    Object.keys(friendUnsubs).forEach(function(tfId){
+      if(!want[tfId]){ try { friendUnsubs[tfId](); } catch(e){} delete friendUnsubs[tfId]; }
+    });
+  }
+
+  /* ---------- realtime listeners: inbox, outgoing, friends ---------- */
+  function startListeners(){
+    var qIn = fs.query(fs.collection(db, "requests"), fs.where("toTfId", "==", myTf), fs.where("status", "==", "pending"));
+    fs.onSnapshot(qIn, function(snap){
+      var changed = false, seen = {};
+      snap.forEach(function(d){
+        seen[d.id] = true;
+        var r = d.data();
+        if((S.tf.requests || []).some(function(x){ return x.fbId === d.id; })) return;
+        if(findLocalFriend(r.fromTfId)) return;
+        if((S.tf.blocked || []).some(function(x){ return x.userId === r.fromTfId; })) return;
+        if(!S.tf.requests) S.tf.requests = [];
+        S.tf.requests.push({ id: uid(), fbId: d.id, name: r.fromName || "বন্ধু", nickname: "", userId: r.fromTfId, username: r.fromUsername || "", date: todayStr() });
+        changed = true;
+      });
+      var before = (S.tf.requests || []).length;
+      S.tf.requests = (S.tf.requests || []).filter(function(x){ return !x.fbId || seen[x.fbId]; });
+      if(S.tf.requests.length !== before) changed = true;
+      if(changed){ save(); scheduleRender(); }
+    }, function(){});
+
+    var qOut = fs.query(fs.collection(db, "requests"), fs.where("fromTfId", "==", myTf));
+    fs.onSnapshot(qOut, function(snap){
+      var changed = false;
+      snap.forEach(function(d){
+        var r = d.data();
+        var og = (S.tf.outgoing || []).filter(function(x){ return x.fbId === d.id; })[0];
+        if(!og) return;
+        if(r.status === "accepted"){
+          S.tf.outgoing = S.tf.outgoing.filter(function(x){ return x.fbId !== d.id; });
+          if(!findLocalFriend(r.toTfId) && S.tf.friends.length + 1 < TF_MAX){
+            S.tf.friends.push({ id: uid(), name: r.toName || og.name, nickname: og.nickname || "", userId: r.toTfId, username: r.toUsername || og.username || "", dob: "", address: "", online: true });
+            S.tf.feed.push({ id: uid(), text: "🤝 " + (og.nickname || r.toName || og.name) + " দলে যোগ হলো", date: todayStr(), time: nowHM() });
+            toast("বন্ধু দলে যোগ হয়েছে — এখন তাকে চ্যালেঞ্জ দেওয়া যাবে");
+          }
+          changed = true;
+        } else if(r.status === "declined"){
+          S.tf.outgoing = S.tf.outgoing.filter(function(x){ return x.fbId !== d.id; });
+          changed = true;
+        }
+      });
+      if(changed){ save(); scheduleRender(); syncFriendListeners(); }
+    }, function(){});
+
+    fs.onSnapshot(fs.collection(db, "users", myTf, "friends"), function(snap){
+      var changed = false;
+      snap.forEach(function(d){
+        var f = d.data();
+        if(!f || !f.tfId) return;
+        if(findLocalFriend(f.tfId)) return;
+        if(S.tf.friends.length + 1 >= TF_MAX) return;
+        S.tf.friends.push({ id: uid(), name: f.name || "বন্ধু", nickname: "", userId: f.tfId, username: f.username || "", dob: "", address: "", online: true });
+        changed = true;
+      });
+      if(changed){ save(); scheduleRender(); }
+      syncFriendListeners();
+    }, function(){});
+  }
+
+  /* ---------- boot ---------- */
+  try {
+    var appMod = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js");
+    var authMod = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js");
+    fs = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js");
+    var app = appMod.initializeApp(FB_CFG);
+    var auth = authMod.getAuth(app);
+    db = fs.getFirestore(app);
+    await authMod.signInAnonymously(auth);
+    if(typeof tfEnsureId === "function") tfEnsureId();
+    myTf = (window.S && S.tf && S.tf.userId) || "";
+    if(!myTf) return;
+    ready = true;
+    window.TFB = {
+      online: function(){ return ready; },
+      onLocalSave: schedulePublish,
+      sendRequest: sendRequest,
+      acceptRequest: acceptRequest,
+      declineRequest: declineRequest,
+      cancelRequest: cancelRequest,
+      removeFriend: removeFriend
+    };
+    publish();
+    startListeners();
+    syncFriendListeners();
+  } catch(e){
+    /* Firebase unavailable — the app continues in local-only mode. */
+    ready = false;
+  }
+})();
+</script>
 </body>
 </html>
