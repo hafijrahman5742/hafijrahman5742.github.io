@@ -214,7 +214,11 @@
       .don-qr-box{display:inline-block;background:#fff;padding:10px;border-radius:14px;border:1.5px solid var(--line);line-height:0}
       .don-qr-svg{width:180px;height:180px;max-width:60vw}
       .don-qr-label{margin-top:8px;font-size:.88rem;color:var(--ink2)}
-      .foot-donate{text-align:center;margin:12px 0 2px}
+      .foot-donate{text-align:center;margin:14px 0 2px}
+      .foot-donate-btn{display:inline-block;border:none;cursor:pointer;font:inherit;font-weight:800;font-size:1rem;color:#fff;
+        padding:11px 30px;min-height:2.75rem;border-radius:999px;line-height:1.35;
+        background:linear-gradient(135deg,#c2185b 0%,#8e24aa 55%,#5e35b1 100%);box-shadow:var(--shadow)}
+      .foot-donate-btn:hover{filter:brightness(1.08)}
       /* Sadaqah — slim full-width strip under the duo row */
       .sadaqah-mini{background:var(--gold-soft);border:1.5px solid var(--gold);border-radius:var(--r-lg);
         padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
@@ -1060,7 +1064,8 @@
       .rules-box ul{margin:0;padding-left:20px;font-size:.93rem;line-height:1.65}
 
       /* Accounts — small login/logout pill in the header, above the next-prayer box */
-      .auth-pill{display:flex}
+      .auth-pill{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;row-gap:6px}
+      #authPill .donate-pill{margin-left:8px}
       .auth-pill button{border:1px solid rgba(255,216,115,.55);background:rgba(255,255,255,.14);color:#fff;
         font:inherit;font-size:.78rem;font-weight:700;border-radius:999px;padding:2px 13px;min-height:1.65rem;
         cursor:pointer;line-height:1.3;white-space:nowrap}
@@ -1424,6 +1429,7 @@
       <!-- FOOTER -->
       <footer>
         <div class="dev">অ্যাপ ডেভেলপার: হাফিজুর রহমান</div>
+        <div class="foot-donate"><button class="foot-donate-btn" data-act="open-section" data-sec="donate">💝 ডোনেশন করুন</button></div>
         <div class="socials">
           <a href="https://www.facebook.com/hafijur.rahman.4863" target="_blank" rel="noopener" aria-label="Facebook">
             <svg viewBox="0 0 24 24"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.3v3h2.4v7h2.8z"/></svg>
@@ -1458,7 +1464,6 @@
             <button class="btn gold" data-act="open-feedback">✉️ মতামত / মেসেজ পাঠান</button>
           </div>
         </div>
-        <div class="foot-donate"><button class="btn ghost small" data-act="open-section" data-sec="donate">💝 ডোনেশন</button></div>
         <div class="foot-small">এই অ্যাপের সব তথ্য শুধু আপনার নিজের ডিভাইসেই সংরক্ষিত থাকে।</div>
       </footer>
     </div>
@@ -4625,7 +4630,8 @@
       el.innerHTML = (authState().signedIn
         ? '<button type="button" data-act="auth-logout">লগআউট</button>'
         : '<button type="button" data-act="auth-open">লগইন</button>')
-        + langPillHtml();
+        + langPillHtml()
+        + '<button type="button" class="donate-pill" data-act="open-section" data-sec="donate">💝 ডোনেশন</button>';
     }
     function loginOpen(){
       var r = document.getElementById("loginRoot");
