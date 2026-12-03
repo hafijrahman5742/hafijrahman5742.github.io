@@ -637,6 +637,55 @@
 
       #faq .faq summary { padding-top: .55rem; padding-bottom: .55rem; }
 
+      /* ---------- Hero slim-down + bigger CTAs, compact class-times (v9) ---------- */
+      .hero-in { padding: .8rem 0 .95rem; gap: .9rem; }
+      @media (min-width: 960px) { .hero-in { padding: 1.25rem 0 1.4rem; gap: 1.2rem; } }
+      .hero .pill { padding: .34rem .9rem; font-size: .84rem; }
+      .hero h1 { font-size: clamp(1.85rem, 4.7vw, 2.8rem); margin-top: .55rem; }
+      .hero .bn-line { font-size: clamp(1rem, 2.2vw, 1.18rem); margin-top: .5rem; }
+      .hero .sub { font-size: .97rem; margin-top: .4rem; }
+      .hero-photo img { aspect-ratio: 16 / 8.4; }
+      .hero-note { margin-top: .5rem; font-size: .88rem; }
+
+      .hero-ctas { gap: .7rem; margin-top: .85rem; }
+      .hero-ctas .btn { min-height: 58px; padding: .9rem 1.9rem; font-size: 1.06rem; gap: .6rem; }
+      .hero-ctas .btn-green {
+        background: linear-gradient(135deg, #17a06b 0%, var(--green) 55%, var(--green-deep) 100%);
+        box-shadow: 0 18px 34px -14px rgba(8, 74, 46, .6), inset 0 1px 0 rgba(255, 255, 255, .25);
+      }
+      .hero-ctas .btn-green:hover {
+        background: linear-gradient(135deg, #17a06b 0%, var(--green) 55%, var(--green-deep) 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 22px 38px -14px rgba(8, 74, 46, .65), inset 0 1px 0 rgba(255, 255, 255, .25);
+      }
+      .hero-ctas .btn-outline {
+        background: var(--surface); border: 2px solid var(--green); color: var(--green-deep);
+        box-shadow: 0 10px 22px -14px rgba(8, 74, 46, .35);
+      }
+      .hero-ctas .btn-outline:hover { background: var(--green-pale); transform: translateY(-2px); }
+      @media (prefers-color-scheme: dark) {
+        .hero-ctas .btn-green { background: linear-gradient(135deg, #128354, #0e6b42 60%, #0a3d26); }
+        .hero-ctas .btn-green:hover { background: linear-gradient(135deg, #128354, #0e6b42 60%, #0a3d26); }
+        .hero-ctas .btn-outline { color: #a9e8c6; }
+      }
+      @media (max-width: 560px) { .hero-ctas .btn { flex: 1 1 auto; padding: .85rem 1.2rem; } }
+
+      .trust { padding-bottom: .2rem; }
+      .trust-in { padding: .65rem .95rem; }
+      @media (min-width: 960px) { .trust-in { padding: .7rem 1.2rem; } }
+
+      #times { padding-top: .75rem; }
+      #times .sec-head { margin-bottom: .6rem; }
+      #times .kicker { font-size: .85rem; }
+      #times .sec-head h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); margin-top: .25rem; }
+      #times .sec-head p { font-size: .9rem; margin-top: .3rem; }
+      #times .times-strip { gap: .45rem; }
+      #times .time-chip { padding: .28rem .75rem .28rem .32rem; gap: .45rem; }
+      #times .time-chip .flag { width: 26px; height: 26px; font-size: .66rem; }
+      #times .time-chip strong { font-size: .86rem; }
+      #times .time-chip .times-txt { font-size: .78rem; }
+      #times .times-note { font-size: .82rem; margin-top: .45rem; }
+
       body.lang-bn { font-family: "Hind Siliguri", "Plus Jakarta Sans", sans-serif; }
     </style>
   </head>
