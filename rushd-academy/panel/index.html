@@ -208,6 +208,19 @@
       <div class="auth-card" style="text-align:center">
         <h1 style="font-size:22px" id="pendingTitle">Account under review</h1>
         <p class="auth-sub" id="pendingMsg">Assalamu alaikum! Your account has been created and is waiting for approval by the academy admin. Once approved, you can log in and see your classes here.</p>
+        <form id="completeForm" class="hidden" autocomplete="on" style="text-align:left">
+          <div class="err" id="cpErr"></div>
+          <label class="f"><span>Full name</span><input type="text" id="cpName" required autocomplete="name" placeholder="Student or teacher name" /></label>
+          <label class="f"><span>I am joining as</span>
+            <select id="cpRole" required>
+              <option value="student">Student (or parent registering a child)</option>
+              <option value="teacher">Teacher</option>
+            </select>
+          </label>
+          <label class="f"><span>Phone / WhatsApp</span><input type="tel" id="cpPhone" required autocomplete="tel" placeholder="+880 1XXX-XXXXXX" /></label>
+          <label class="f"><span>Country</span><input type="text" id="cpCountry" placeholder="e.g. United Kingdom" /></label>
+          <button class="btn block gold" type="submit" id="cpBtn" style="margin-bottom:12px">Complete my profile</button>
+        </form>
         <button class="btn block" id="pendingOut">Sign out</button>
       </div>
     </div>
@@ -458,6 +471,37 @@ $("#signupForm").addEventListener("submit", async e => {
 });
 $("#signOutBtn").onclick = () => auth.signOut();
 $("#pendingOut").onclick = () => auth.signOut();
+$("#completeForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const cpErr = msg => { const el = $("#cpErr"); el.textContent = msg || ""; el.classList.toggle("show", !!msg); };
+  cpErr("");
+  if (!state.user) return;
+  const btn = $("#cpBtn"); btn.disabled = true; btn.textContent = "Saving…";
+  try {
+    // Same bootstrap rule as sign-up: the first profile ever becomes Admin.
+    let makeAdmin = false;
+    try { const any = await db.collection("users").limit(1).get(); makeAdmin = any.empty; } catch(_){}
+    const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || "Asia/Dhaka";
+    await db.collection("users").doc(state.user.uid).set({
+      name: $("#cpName").value.trim(),
+      email: state.user.email || "",
+      role: makeAdmin ? "admin" : $("#cpRole").value,
+      phone: $("#cpPhone").value.trim(),
+      isChild: false,
+      parentName: "",
+      parentPhone: "",
+      country: $("#cpCountry").value.trim(),
+      timezone: tz,
+      status: makeAdmin ? "active" : "pending",
+      createdAt: FieldValue.serverTimestamp()
+    });
+    toast(makeAdmin ? "Welcome! You are the first account — you are now the Admin." : "Profile completed — waiting for admin approval.");
+    location.reload();
+  } catch(err){
+    cpErr(friendlyAuthError(err));
+    btn.disabled = false; btn.textContent = "Complete my profile";
+  }
+});
 
 /* ---------------- auth state ---------------- */
 function showOnly(id){
@@ -472,20 +516,30 @@ if (bootFailed) {
     state.user = user; state.profile = null;
     if (!user) { showOnly("authView"); return; }
     try {
-      const doc = await db.collection("users").doc(user.uid).get();
+      // The sign-up profile write may land just after this listener fires,
+      // so retry the fetch a few times before concluding it is missing.
+      let doc = await db.collection("users").doc(user.uid).get();
+      for (let attempt = 0; !doc.exists && attempt < 4; attempt++) {
+        await new Promise(r => setTimeout(r, 900));
+        doc = await db.collection("users").doc(user.uid).get();
+      }
       if (!doc.exists) {
-        // Auth account without a profile (e.g. profile removed): treat as pending.
-        $("#pendingTitle").textContent = "Profile not found";
-        $("#pendingMsg").textContent = "This login has no academy profile. Please contact the academy admin, or sign up again with a different email.";
+        // Auth account exists but the profile write never finished:
+        // let the user complete sign-up here instead of a dead end.
+        $("#pendingTitle").textContent = "Finish your sign-up";
+        $("#pendingMsg").textContent = "Your login was created, but your sign-up did not finish — your academy profile is missing. Complete the short form below to finish setting up your account.";
+        $("#completeForm").classList.remove("hidden");
         showOnly("pendingView"); return;
       }
       state.profile = Object.assign({ id: doc.id }, doc.data());
       if (state.profile.status === "pending") {
+        $("#completeForm").classList.add("hidden");
         $("#pendingTitle").textContent = "Account under review";
         $("#pendingMsg").textContent = "Assalamu alaikum, " + state.profile.name + "! Your account is waiting for approval by the academy admin. Once approved, log in again to see your classes here.";
         showOnly("pendingView"); return;
       }
       if (state.profile.status === "inactive") {
+        $("#completeForm").classList.add("hidden");
         $("#pendingTitle").textContent = "Account deactivated";
         $("#pendingMsg").textContent = "This account has been deactivated by the academy admin. Please contact Rushd Academy on WhatsApp if you think this is a mistake.";
         showOnly("pendingView"); return;
