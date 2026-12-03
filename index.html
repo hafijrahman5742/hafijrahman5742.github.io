@@ -184,41 +184,6 @@
         font-weight:800;font-size:1rem;padding:10px 24px;border-radius:999px;
         box-shadow:0 5px 16px rgba(0,0,0,.35),0 0 0 2px rgba(255,255,255,.35)}
       .install-card .btn.inst-btn:hover{filter:brightness(1.07)}
-      /* Donation — support card on Home + the donate view */
-      .don-home{position:relative;overflow:hidden;border:none;border-radius:var(--r-lg);margin-top:14px;
-        padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;color:#fff;
-        background:linear-gradient(135deg,#c2185b 0%,#8e24aa 55%,#5e35b1 100%)}
-      .don-home::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;
-        background-image:radial-gradient(rgba(255,255,255,.85) 1.2px,transparent 1.4px);background-size:22px 22px}
-      .don-home>*{position:relative;z-index:1}
-      .don-home h2{font-size:1.08rem;margin:0;color:#fff;text-align:center;line-height:1.55}
-      .don-home .don-teaser{font-size:.92rem;line-height:1.6;text-align:center;color:rgba(255,255,255,.94)}
-      .don-home .btn.don-open{background:linear-gradient(90deg,#ffd34d,#ffab1a);color:#3a2400;border:none;
-        font-weight:800;font-size:1rem;padding:10px 24px;border-radius:999px;align-self:center;
-        box-shadow:0 5px 16px rgba(0,0,0,.35),0 0 0 2px rgba(255,255,255,.35)}
-      .don-home .btn.don-open:hover{filter:brightness(1.07)}
-      .don-card .don-title{font-size:1.15rem;line-height:1.6}
-      .don-card .don-body{font-size:.95rem;line-height:1.7}
-      .don-wlabel{font-weight:700;margin-top:14px}
-      .don-wallets{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-      .don-wchip{flex:1 1 70px;padding:10px 6px;border-radius:999px;border:2px solid var(--dwc);
-        background:transparent;color:var(--dwc);font-weight:800;font-size:.98rem;cursor:pointer;font-family:inherit}
-      .don-wchip.on{background:var(--dwc);color:#fff}
-      .don-panel{margin-top:14px;border:2px solid var(--dwc);border-radius:var(--r-lg);padding:18px 14px;text-align:center}
-      .don-wname{font-size:1.05rem;font-weight:800;color:var(--dwc)}
-      .don-num{font-size:2.1rem;font-weight:800;letter-spacing:1.5px;margin-top:4px;line-height:1.2}
-      .don-personal{font-size:.9rem;color:var(--ink2)}
-      .don-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
-      .don-steps{margin:14px auto 0;max-width:340px;text-align:left;display:grid;gap:5px;font-size:.94rem;color:var(--ink2)}
-      .don-qr{margin-top:18px;text-align:center}
-      .don-qr-box{display:inline-block;background:#fff;padding:10px;border-radius:14px;border:1.5px solid var(--line);line-height:0}
-      .don-qr-svg{width:180px;height:180px;max-width:60vw}
-      .don-qr-label{margin-top:8px;font-size:.88rem;color:var(--ink2)}
-      .foot-donate{text-align:center;margin:14px 0 2px}
-      .foot-donate-btn{display:inline-block;border:none;cursor:pointer;font:inherit;font-weight:800;font-size:1rem;color:#fff;
-        padding:11px 30px;min-height:2.75rem;border-radius:999px;line-height:1.35;
-        background:linear-gradient(135deg,#c2185b 0%,#8e24aa 55%,#5e35b1 100%);box-shadow:var(--shadow)}
-      .foot-donate-btn:hover{filter:brightness(1.08)}
       /* Sadaqah — slim full-width strip under the duo row */
       .sadaqah-mini{background:var(--gold-soft);border:1.5px solid var(--gold);border-radius:var(--r-lg);
         padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
@@ -1064,8 +1029,7 @@
       .rules-box ul{margin:0;padding-left:20px;font-size:.93rem;line-height:1.65}
 
       /* Accounts — small login/logout pill in the header, above the next-prayer box */
-      .auth-pill{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;row-gap:6px}
-      #authPill .donate-pill{margin-left:8px}
+      .auth-pill{display:flex}
       .auth-pill button{border:1px solid rgba(255,216,115,.55);background:rgba(255,255,255,.14);color:#fff;
         font:inherit;font-size:.78rem;font-weight:700;border-radius:999px;padding:2px 13px;min-height:1.65rem;
         cursor:pointer;line-height:1.3;white-space:nowrap}
@@ -1353,10 +1317,42 @@
       #tab-links .link-box .lb-actions{padding-top:4px}
       #tab-links .link-grid{gap:9px;margin-top:8px}
     </style>
-  </head>
-  <body>
+  <link rel="stylesheet" href="workspace.css"></head>
+  <body><svg aria-hidden="true" style="position:absolute;width:0;height:0"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></symbol><symbol id="i-money" viewBox="0 0 24 24"><path d="M3 6h16v3H4a2 2 0 0 1 0-4l13-2v3 M3 8v12h18V9H4 M16 13h5v4h-5z"/></symbol><symbol id="i-time" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 .1 0 M12 6v6l4 2"/></symbol><symbol id="i-worship" viewBox="0 0 24 24"><path d="M19 15A9 9 0 0 1 9 3a9 9 0 1 0 10 12z M17 4v4m-2-2h4"/></symbol><symbol id="i-friends" viewBox="0 0 24 24"><path d="M9 4a3 3 0 1 0 .1 0 M2 21v-2a7 7 0 0 1 14 0v2 M16 4a3 3 0 0 1 0 6m2 3a6 6 0 0 1 4 6"/></symbol><symbol id="i-vault" viewBox="0 0 24 24"><path d="M2 6h8l2 3h10v11H2z"/></symbol><symbol id="i-tools" viewBox="0 0 24 24"><path d="M4 8h16v13H4z M8 8V4h8v4 M4 12h16"/></symbol><symbol id="i-links" viewBox="0 0 24 24"><path d="M10 14l4-4 M8 11l-2 2a4 4 0 0 0 6 6l2-2 M10 7l2-2a4 4 0 0 1 6 6l-2 2"/></symbol><symbol id="i-profile" viewBox="0 0 24 24"><path d="M12 3a4 4 0 1 0 .1 0 M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16 M8 3v6m8 0v6m-7 0v6"/></symbol><symbol id="i-tasks" viewBox="0 0 24 24"><path d="M20 12v8H4V4h12 M8 10l4 4 9-10"/></symbol><symbol id="i-score" viewBox="0 0 24 24"><path d="M3 19h18 M6 15v-4m6 4V7m6 8V3"/></symbol><symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M4 17h16l-2-4V9A6 6 0 0 0 6 9v4z M10 20h4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><path d="M3 5h18v16H3z M7 2v6m10-6v6M3 11h18"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M4 19C0 9 9 4 21 3c-1 12-6 18-16 15 M4 21l11-12"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5 11-11"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol></svg>
     <div class="wrap">
-      <!-- HERO -->
+      <!-- TABS -->
+      <nav id="sideNav" class="tabs" aria-label="প্রধান ট্যাব">
+        <div class="brandmark"><i><svg class="tbicon" aria-hidden="true"><use href="#i-check"/></svg></i>TaskBuddy</div><div class="navlabel">WORKSPACE</div><div class="tabs-in" id="tabBar">
+          <button class="tab-btn active" data-tab="home"><svg class="tbicon" aria-hidden="true"><use href="#i-home"/></svg>হোম</button>
+          <button class="tab-btn" data-tab="money"><svg class="tbicon" aria-hidden="true"><use href="#i-money"/></svg>খরচ</button>
+          <button class="tab-btn" data-tab="time"><svg class="tbicon" aria-hidden="true"><use href="#i-time"/></svg>সময়</button>
+          <button class="tab-btn" data-tab="worship"><svg class="tbicon" aria-hidden="true"><use href="#i-worship"/></svg>ইবাদত</button>
+          <button class="tab-btn" data-tab="friends"><svg class="tbicon" aria-hidden="true"><use href="#i-friends"/></svg>টাস্ক ফ্রেন্ড<span class="tab-badge" id="tfTabBadge" hidden>০</span></button>
+          <button class="tab-btn" data-tab="vault"><svg class="tbicon" aria-hidden="true"><use href="#i-vault"/></svg>ভল্ট</button>
+          <button class="tab-btn" data-tab="tools"><svg class="tbicon" aria-hidden="true"><use href="#i-tools"/></svg>টুলস</button>
+          <button class="tab-btn" data-tab="links"><svg class="tbicon" aria-hidden="true"><use href="#i-links"/></svg>লিংক</button>
+          <button class="tab-btn set-btn prof-btn" data-act="open-section" data-sec="profile" aria-label="প্রোফাইল" title="প্রোফাইল"><svg class="tbicon" aria-hidden="true"><use href="#i-profile"/></svg>প্রোফাইল</button>
+          <button class="tab-btn set-btn" data-act="open-section" data-sec="settings" aria-label="সেটিংস" title="সেটিংস"><svg class="tbicon" aria-hidden="true"><use href="#i-settings"/></svg>সেটিংস</button>
+        </div>
+      </nav>
+
+      <!-- Rushd Academy ad — visible at the top of EVERY tab -->
+      <div id="adSlot"></div>
+
+      <div class="utility"><button id="drawer" aria-label="মেনু" aria-expanded="false" aria-controls="sideNav"><svg class="tbicon" aria-hidden="true"><use href="#i-menu"/></svg></button><b class="workspaceTitle">আমার ওয়ার্কস্পেস</b><span class="utilityDate"><svg class="tbicon" aria-hidden="true"><use href="#i-calendar"/></svg><span id="utilityDate"></span></span><div id="authPill" class="auth-pill"></div></div>
+      <main>
+        <section id="tab-home"></section>
+        <section id="tab-money" class="hidden"></section>
+        <section id="tab-time" class="hidden"></section>
+        <section id="tab-worship" class="hidden"></section>
+        <section id="tab-friends" class="hidden"></section>
+        <section id="tab-vault" class="hidden"></section>
+        <section id="tab-section" class="hidden"></section>
+        <section id="tab-tools" class="hidden"></section>
+        <section id="tab-links" class="hidden"></section>
+      </main>
+
+      <details class="older"><summary>প্রোফাইল, ঘড়ি ও নামাজের সময়</summary>      <!-- HERO -->
       <header class="hero">
         <div class="hero-info">
           <div class="hero-info-grid">
@@ -1383,7 +1379,7 @@
               </div>
             </div>
             <div class="hero-side">
-              <div class="auth-pill" id="authPill"></div>
+              
               <div class="next-prayer" id="nextPrayerBox">
                 <div class="np-label">পরের নামাজ</div>
                 <div class="np-name" id="npName">—</div>
@@ -1395,41 +1391,10 @@
         </div>
       </header>
 
-      <!-- TABS -->
-      <nav class="tabs" aria-label="প্রধান ট্যাব">
-        <div class="tabs-in" id="tabBar">
-          <button class="tab-btn active" data-tab="home">হোম</button>
-          <button class="tab-btn" data-tab="money">খরচ</button>
-          <button class="tab-btn" data-tab="time">সময়</button>
-          <button class="tab-btn" data-tab="worship">ইবাদত</button>
-          <button class="tab-btn" data-tab="friends">🤝 টাস্ক ফ্রেন্ড<span class="tab-badge" id="tfTabBadge" hidden>০</span></button>
-          <button class="tab-btn" data-tab="vault">ভল্ট</button>
-          <button class="tab-btn" data-tab="tools">টুলস</button>
-          <button class="tab-btn" data-tab="links">লিংক</button>
-          <button class="tab-btn set-btn prof-btn" data-act="open-section" data-sec="profile" aria-label="প্রোফাইল" title="প্রোফাইল">👤</button>
-          <button class="tab-btn set-btn" data-act="open-section" data-sec="settings" aria-label="সেটিংস" title="সেটিংস">⚙️</button>
-        </div>
-      </nav>
-
-      <!-- Rushd Academy ad — visible at the top of EVERY tab -->
-      <div id="adSlot"></div>
-
-      <main>
-        <section id="tab-home"></section>
-        <section id="tab-money" class="hidden"></section>
-        <section id="tab-time" class="hidden"></section>
-        <section id="tab-worship" class="hidden"></section>
-        <section id="tab-friends" class="hidden"></section>
-        <section id="tab-vault" class="hidden"></section>
-        <section id="tab-section" class="hidden"></section>
-        <section id="tab-tools" class="hidden"></section>
-        <section id="tab-links" class="hidden"></section>
-      </main>
-
+</details>
       <!-- FOOTER -->
       <footer>
         <div class="dev">অ্যাপ ডেভেলপার: হাফিজুর রহমান</div>
-        <div class="foot-donate"><button class="foot-donate-btn" data-act="open-section" data-sec="donate">💝 ডোনেশন করুন</button></div>
         <div class="socials">
           <a href="https://www.facebook.com/hafijur.rahman.4863" target="_blank" rel="noopener" aria-label="Facebook">
             <svg viewBox="0 0 24 24"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.3v3h2.4v7h2.8z"/></svg>
@@ -1471,7 +1436,7 @@
     <div id="modalRoot"></div>
     <div id="loginRoot"></div>
     <div id="toastRoot"></div>
-    <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
     <script>
     "use strict";
     /* ================= Helpers ================= */
@@ -1610,7 +1575,7 @@
       var slot = document.getElementById("adSlot"); if(!slot) return;
       // Settings & Profile pages: NO ads at all (owner's order) — hide the global top strip too.
       // Task Friend tab: no top ad strip either (owner's order) — in-page ads further down stay.
-      if(typeof currentTab!=="undefined" && (currentTab==="friends" || (currentTab==="section" && typeof currentSection!=="undefined" && (currentSection==="settings" || currentSection==="profile" || currentSection==="donate")))){ slot.innerHTML=""; slot.style.display="none"; return; }
+      if(typeof currentTab!=="undefined" && (currentTab==="friends" || (currentTab==="section" && typeof currentSection!=="undefined" && (currentSection==="settings" || currentSection==="profile")))){ slot.innerHTML=""; slot.style.display="none"; return; }
       slot.style.display="";
       var h = slimAdHtml(0);
       var dots = '<div class="dots">'+ADS.map(function(_,i){ return '<i class="'+(i===adIdx%ADS.length? "on" : "")+'"></i>'; }).join("")+'</div>';
@@ -1928,6 +1893,7 @@
     });
     function switchTab(name){
       var sameTab = (name === currentTab);
+      closeDrawer();
       currentTab = name;
       ["home","money","time","worship","friends","vault","tools","links","section"].forEach(function(t){
         document.getElementById("tab-"+t).classList.toggle("hidden", t!==name);
@@ -2267,6 +2233,47 @@
     }
 
     /* ================= HOME ================= */
+    function glyph(k){return '<svg class="tbicon" aria-hidden="true"><use href="#i-'+k+'"/></svg>';}
+    function localText(b,e){return tbLang()==='en'?e:b;}
+    function localNum(n){return tbLang()==='en'?String(n):bn(n);}
+    function closeDrawer(){document.body.classList.remove('drawerOpen');document.getElementById('drawer').setAttribute('aria-expanded','false');}
+    function setupWorkspace(){
+      var drawer=document.getElementById('drawer');
+      drawer.onclick=function(){drawer.setAttribute('aria-expanded',document.body.classList.toggle('drawerOpen'));};
+      document.addEventListener('click',function(e){if(!e.target.closest('#sideNav, #drawer'))closeDrawer();});
+      document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer();});
+      document.addEventListener('submit',function(e){if(e.target.id==='dashForm'){e.preventDefault();e.target.querySelector('[data-act]').click();document.getElementById('dashTask').focus();}});
+    }
+    function dashboard(ds,todos,done,score){
+      var t=localText,n=localNum;
+      var date=new Date().toLocaleDateString(tbLang()==='en'?'en-GB':'bn-BD',{weekday:'long',day:'numeric',month:'long'});
+      document.getElementById('utilityDate').textContent=date;
+      var title=t('আমার ড্যাশবোর্ড','My dashboard');
+      function metric(k,label,value,action,shade){
+        return '<button class="metric '+shade+'" '+action+'><i>'+glyph(k)+'</i><span>'+label+'</span><strong>'+value+'</strong></button>';
+      }
+      function quick(k,label,action,color){return '<button class="quick" '+action+'><i class="'+color+'">'+glyph(k)+'</i><b>'+label+'</b>'+glyph('chev')+'</button>';}
+      var tasks=todos.map(function(x){return '<label class="dashRow"><input type="checkbox" data-act-change="todo-toggle" data-id="'+esc(x.id)+'" '+(x.done?'checked':'')+'><span>'+esc(x.text)+'</span></label>';}).join('');
+      return '<header class="land"><div class="landDate">'+glyph('calendar')+esc(date)+'</div><h1>'+title+'</h1><p>'+t('কাজ, সময় ও ইবাদত — এক নজরে আপনার দিন।','Your tasks, time and worship in one place.')+'</p></header>'
+      +'<h2 class="dashHeading">'+t('আজকের সারসংক্ষেপ','Daily overview')+'</h2><div class="metrics">'
+      +metric('tasks',t('সম্পন্ন কাজ','Tasks completed'),n(done)+' / '+n(todos.length),'data-act="goto-time"','mint')
+      +metric('score',t('দিনের স্কোর','Daily score'),n(score)+'<small> / '+n(100)+'</small>','data-dash-score','lilac')
+      +metric('worship',t('আজকের সালাত','Daily prayers'),n(prayersDone(ds))+' / '+n(5),'data-dash-worship','sand')
+      +metric('money',t('মাসের খরচ','Monthly spending'),n(monthSpent())+'<small> '+esc(cur())+'</small>','data-act="goto-money"','sky')+'</div>'
+      +'<div class="panels"><section class="panel"><div class="panelHead"><h2>'+glyph('tasks')+t('আজকের কাজ','Today’s tasks')+'</h2><span>'+n(done)+' / '+n(todos.length)+'</span></div>'
+      +'<form id="dashForm"><input id="dashTask" aria-label="'+t('নতুন কাজ','New task')+'" placeholder="'+t('নতুন কাজ লিখুন…','Write a new task…')+'"><button type="button" data-act="todo-add">'+glyph('add')+t('যোগ করুন','Add task')+'</button><button type="submit" hidden></button></form>'
+      +(tasks||'<div class="dashEmpty"><i>'+glyph('tasks')+'</i><b>'+t('আজকের তালিকা খালি','Your task list is empty')+'</b><span>'+t('উপরে আপনার প্রথম কাজটি যোগ করুন।','Add your first task above.')+'</span></div>')+'</section>'
+      +'<section class="panel"><div class="panelHead"><h2>'+glyph('leaf')+t('দ্রুত অ্যাকশন','Quick actions')+'</h2></div>'
+      +quick('money',t('খরচ যোগ করুন','Add an expense'),'data-act="goto-expform"','sand')
+      +quick('bell',t('রিমাইন্ডার সেট করুন','Set a reminder'),'data-act="open-section" data-sec="reminders"','lilac')
+      +quick('time',t('ফোকাস টাইমার','Focus timer'),'data-focus-timer','mint')+'</section></div>';
+    }
+    document.addEventListener('click',function(e){
+      if(e.target.closest('[data-dash-worship]'))switchTab('worship');
+      if(e.target.closest('[data-focus-timer]')){switchTab('time');requestAnimationFrame(function(){document.querySelector('.fc-card').scrollIntoView();});}
+      if(e.target.closest('[data-dash-score]')){document.getElementById('homeExtra').open=true;document.querySelector('.score-card').scrollIntoView();}
+    });
+
     function renderHome(){
       var ds = todayStr(), log = dayLog(ds);
       var score = dayScore(ds);
@@ -2327,11 +2334,6 @@
                  : '<div class="small">এখনো পরিকল্পনা সেট করা হয়নি</div>')
         + (pending.length ? '<div class="small"><b style="color:var(--red)">আজসহ বকেয়া '+bn(pending.length)+' দিনের সাদাকা বাকি!</b></div>' : '<div class="small">আলহামদুলিল্লাহ, বকেয়া নেই।</div>')
         + '<button class="btn gold small" data-act="goto-money">সাদাকা সেকশন খুলুন</button></div>';
-
-      // Donation — support card for the free Islamic work (app + Telegram bot)
-      html += '<div class="don-home"><h2>💝 আমাদের ইসলামিক কাজগুলো আরও এগিয়ে নিতে আপনার সহযোগিতা প্রয়োজন</h2>'
-        + '<div class="don-teaser">এই অ্যাপ ও আমাদের ফ্রি টেলিগ্রাম বটসহ সব দ্বীনি কাজ সম্পূর্ণ ফ্রি চলছে — আপনার সাদকা/সহযোগিতায় এগুলো আরও উন্নত হবে, ইনশাআল্লাহ।</div>'
-        + '<button class="btn don-open" data-act="open-section" data-sec="donate">💝 সহযোগিতা করুন</button></div>';
 
       // Today's most important task — bright highlight card, right under the score row
       var tt = (S.topTask && S.topTask.date===ds) ? S.topTask : null;
@@ -2436,7 +2438,10 @@
       // Cinematic Rushd Academy banner near the bottom of Home
       html += cineAdHtml();
 
-      document.getElementById("tab-home").innerHTML = html;
+      var lastField=document.getElementById("dashTask"), draft=lastField ? lastField.value : "", restoreFocus=lastField && document.activeElement===lastField;
+      var oldOpen=document.querySelector("#homeExtra[open]");
+      document.getElementById("tab-home").innerHTML = dashboard(ds, todosToday, td, score) + '<details id="homeExtra" class="older" '+(oldOpen?'open':'')+'><summary>'+localText("আরও ড্যাশবোর্ড উইজেট","More dashboard widgets")+'</summary>'+html+'</details>';
+      var newField=document.getElementById("dashTask"); newField.value=draft; if(restoreFocus)newField.focus({preventScroll:true});
       var qn = document.getElementById("quickNote");
       qn.addEventListener("input", function(){ S.quickNote = qn.value; save(); });
     }
@@ -3008,20 +3013,6 @@
         + '<div class="meta">'+(r.username ? '👤 @'+esc(r.username)+' · ' : '')+esc(r.tfId)+'</div></div>'
         + act + '</div>';
     }
-    /* ================= Donation (সাদকা / সহযোগিতা) =================
-       One PERSONAL number works for all four wallets (বিকাশ/নগদ/রকেট/উপায়).
-       Bank details are not provided yet — the donate view renders an empty
-       #donBankSlot container so a bank block can be dropped in later
-       without restructuring the view. */
-    var DONATE_NUMBER = "01897224446";
-    var DON_WALLETS = [
-      { id:"bkash",  label:"বিকাশ", color:"#E2136E", pkg:"com.bkash.customerapp" },
-      { id:"nagad",  label:"নগদ",   color:"#EE4023", pkg:"com.konasl.nagad" },
-      { id:"rocket", label:"রকেট",  color:"#8C3494", pkg:"com.dbbl.mbs.apps.main" },
-      { id:"upay",   label:"উপায়", color:"#00B14F", pkg:"com.ucb.upay" }
-    ];
-    var donWallet = "bkash";
-    var DON_QR_SVG = '<svg class="don-qr-svg" viewBox="-2 -2 25 25" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR কোড: 01897224446"><rect x="-2" y="-2" width="25" height="25" fill="#ffffff"/><path d="M0 0h7v1h-7zM8 0h2v1h-2zM14 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM14 1h1v1h-1zM20 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h2v1h-2zM11 2h1v1h-1zM14 2h1v1h-1zM16 2h3v1h-3zM20 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM9 3h2v1h-2zM14 3h1v1h-1zM16 3h3v1h-3zM20 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h3v1h-3zM14 4h1v1h-1zM16 4h3v1h-3zM20 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h2v1h-2zM14 5h1v1h-1zM20 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h7v1h-7zM10 7h1v1h-1zM0 8h1v1h-1zM3 8h6v1h-6zM11 8h1v1h-1zM13 8h1v1h-1zM16 8h1v1h-1zM18 8h3v1h-3zM1 9h2v1h-2zM5 9h1v1h-1zM7 9h1v1h-1zM11 9h3v1h-3zM15 9h3v1h-3zM0 10h3v1h-3zM4 10h1v1h-1zM6 10h1v1h-1zM10 10h3v1h-3zM15 10h1v1h-1zM20 10h1v1h-1zM0 11h2v1h-2zM3 11h1v1h-1zM8 11h2v1h-2zM12 11h8v1h-8zM1 12h1v1h-1zM3 12h1v1h-1zM6 12h1v1h-1zM9 12h8v1h-8zM19 12h2v1h-2zM8 13h2v1h-2zM12 13h3v1h-3zM18 13h3v1h-3zM0 14h7v1h-7zM8 14h2v1h-2zM11 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM0 15h1v1h-1zM6 15h1v1h-1zM8 15h2v1h-2zM14 15h1v1h-1zM17 15h1v1h-1zM0 16h1v1h-1zM2 16h3v1h-3zM6 16h1v1h-1zM8 16h3v1h-3zM13 16h2v1h-2zM16 16h1v1h-1zM20 16h1v1h-1zM0 17h1v1h-1zM2 17h3v1h-3zM6 17h1v1h-1zM8 17h1v1h-1zM10 17h1v1h-1zM12 17h3v1h-3zM16 17h1v1h-1zM18 17h1v1h-1zM0 18h1v1h-1zM2 18h3v1h-3zM6 18h1v1h-1zM10 18h4v1h-4zM15 18h6v1h-6zM0 19h1v1h-1zM6 19h1v1h-1zM9 19h1v1h-1zM11 19h2v1h-2zM17 19h2v1h-2zM20 19h1v1h-1zM0 20h7v1h-7zM8 20h1v1h-1zM10 20h1v1h-1zM12 20h2v1h-2zM17 20h3v1h-3z" fill="#111111"/></svg>';
     function sectionHtml(name){
       var ds = todayStr(), log = dayLog(ds);
       var html = "";
@@ -3097,30 +3088,6 @@
       }).join("") + '</div>';
 
       }
-      if(name==="donate"){
-      // Donation — one personal number for বিকাশ/নগদ/রকেট/উপায়; pick a wallet,
-      // copy the number or open the wallet app, or scan the number QR.
-      var dw = DON_WALLETS.filter(function(x){ return x.id===donWallet; })[0] || DON_WALLETS[0];
-      html += '<div class="card don-card">'
-        + '<h2 class="don-title">💝 আমাদের ইসলামিক কাজগুলো আরও এগিয়ে নিতে আপনার সহযোগিতা প্রয়োজন</h2>'
-        + '<p class="sub don-body">এই অ্যাপ, আমাদের ফ্রি টেলিগ্রাম বট (Islamic Info) ও অন্যান্য দ্বীনি কাজ — সবই সম্পূর্ণ ফ্রি চলছে। আপনার সাদকা/সহযোগিতা পেলে এগুলো আরও উন্নত করা যাবে, ইনশাআল্লাহ। আল্লাহ আপনার দান কবুল করুন।</p>'
-        + '<div class="don-wlabel">যে ওয়ালেটে পাঠাতে চান, বেছে নিন:</div>'
-        + '<div class="don-wallets">' + DON_WALLETS.map(function(x){
-            return '<button class="don-wchip'+(x.id===dw.id ? " on" : "")+'" data-act="don-wallet" data-w="'+x.id+'" style="--dwc:'+x.color+'">'+x.label+'</button>';
-          }).join("") + '</div>'
-        + '<div class="don-panel" style="--dwc:'+dw.color+'">'
-        + '<div class="don-wname">'+dw.label+'</div>'
-        + '<div class="don-num" dir="ltr">'+DONATE_NUMBER+'</div>'
-        + '<div class="don-personal">(পার্সোনাল)</div>'
-        + '<div class="don-btns"><button class="btn" data-act="don-copy">📋 নম্বর কপি করুন</button>'
-        + '<button class="btn ghost" data-act="don-open-app" data-w="'+dw.id+'">📱 '+dw.label+' অ্যাপ খুলুন</button></div>'
-        + '<div class="don-steps"><div>১) '+dw.label+' অ্যাপটি খুলুন</div><div>২) \'সেন্ড মানি\' অপশনে যান</div><div>৩) এই নম্বরে আপনার সহযোগিতা পাঠান</div></div>'
-        + '</div>'
-        + '<div class="don-qr"><div class="don-qr-box">'+DON_QR_SVG+'</div><div class="don-qr-label">📷 নম্বরটি স্ক্যান করে নিন (এটি পেমেন্ট QR নয়)</div></div>'
-        + '<div id="donBankSlot"></div>'
-        + '</div>';
-
-      }
       if(name==="profile"){
       // Profile — same data as the Task Friend profile (name, photo, TF-ID, username, DOB, address, contact permission)
       tfEnsureId();
@@ -3165,7 +3132,6 @@
         + '</span></span><span class="nt-count">' + bn(pJoined.length + pCreated.length) + 'টি</span></button>'
         + '<button class="tf-navtile created" data-act="open-section" data-sec="pubch"><span class="nt-ic">➕</span><span class="nt-main"><span class="nt-t">নতুন চ্যালেঞ্জে জয়েন করুন</span><span class="nt-s">🌍 চলমান টাস্ক সমূহ — সবার পাবলিক চ্যালেঞ্জ দেখুন</span></span><span class="nt-count">🌍</span></button>'
         + '</div></div>';
-      html += '<div class="card" style="padding:12px 14px"><button class="btn ghost" data-act="open-section" data-sec="donate" style="width:100%;text-align:left">💝 ডোনেশন — আমাদের ইসলামিক কাজে সহযোগিতা করুন →</button></div>';
       html += '<div class="card"><h2>📲 অ্যাপ ইনস্টল</h2>' + installSettingsHtml() + '</div>';
       html += '<div class="card"><h2>কী বদলানো যায়, কী যায় না</h2>' + changeRulesHtml() + '</div>';
 
@@ -3379,8 +3345,8 @@
         // Profile page: profile at the very top, NO ads at all, back button at the very bottom
         html = sectionHtml(currentSection)
           + '<div style="margin-top:14px"><button class="btn ghost" data-act="back-home">← হোমে ফিরুন</button></div>';
-      } else if(currentSection === "settings" || currentSection === "donate"){
-        // Settings & Donate pages: NO ad strips at all — just the back button and the cards
+      } else if(currentSection === "settings"){
+        // Settings page: NO ad strips at all — just the back button and the cards
         html = '<div style="margin-top:14px"><button class="btn ghost small" data-act="back-home">← হোমে ফিরুন</button></div>'
           + sectionHtml(currentSection);
       } else if(currentSection === "groupmembers"){
@@ -4448,15 +4414,9 @@
     }
     function checkPopups(){
       if(popupOpen) return;
-      // Announcements first: at most one pop-up per announcement per day.
-      var ds = todayStr();
-      for(var i=0;i<ANNOUNCEMENTS.length;i++){
-        var a = ANNOUNCEMENTS[i];
-        if(a.popup && S.annPopupDay[a.id] !== ds){ showAnnouncement(a); return; }
-      }
       var q = collectPopups();
       if(q.length) showPopup(q[0]);
-      else maybeInstallPopup();
+
     }
     function showAnnouncement(a){
       popupOpen = true;
@@ -4630,8 +4590,7 @@
       el.innerHTML = (authState().signedIn
         ? '<button type="button" data-act="auth-logout">লগআউট</button>'
         : '<button type="button" data-act="auth-open">লগইন</button>')
-        + langPillHtml()
-        + '<button type="button" class="donate-pill" data-act="open-section" data-sec="donate">💝 ডোনেশন</button>';
+        + langPillHtml();
     }
     function loginOpen(){
       var r = document.getElementById("loginRoot");
@@ -4881,36 +4840,6 @@
         case "tf-copy": { var tid = S.tf.userId;
             if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(tid).then(function(){ toast("আইডি কপি হয়েছে: " + tid); }, function(){ toast("আপনার আইডি: " + tid); }); }
             else toast("আপনার আইডি: " + tid); break; }
-        /* donation — wallet picker, number copy, wallet-app launch */
-        case "don-wallet": donWallet = b.getAttribute("data-w") || "bkash"; renderAll(); break;
-        case "don-copy": {
-            var donCopyDone = function(){ toast("নম্বর কপি হয়েছে ✅"); };
-            var donCopyFallback = function(){
-              var ta = document.createElement("textarea");
-              ta.value = DONATE_NUMBER; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
-              document.body.appendChild(ta); ta.select();
-              try{ document.execCommand("copy"); donCopyDone(); }catch(e){ toast("নম্বর: " + DONATE_NUMBER); }
-              document.body.removeChild(ta);
-            };
-            if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(DONATE_NUMBER).then(donCopyDone, donCopyFallback); }
-            else donCopyFallback();
-            break; }
-        case "don-open-app": {
-            var donW = DON_WALLETS.filter(function(x){ return x.id === (b.getAttribute("data-w") || donWallet); })[0] || DON_WALLETS[0];
-            if(/Android/i.test(navigator.userAgent || "")){
-              toast(donW.label + " অ্যাপ খোলার চেষ্টা করা হচ্ছে…");
-              var donIfr = document.createElement("iframe");
-              donIfr.style.display = "none";
-              donIfr.src = "intent://#Intent;package=" + donW.pkg + ";action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end";
-              document.body.appendChild(donIfr);
-              setTimeout(function(){ if(donIfr.parentNode) donIfr.parentNode.removeChild(donIfr); }, 2500);
-              setTimeout(function(){
-                if(!document.hidden) toast("অ্যাপটি খুলতে পারা যাচ্ছে না — " + donW.label + " অ্যাপটি নিজে খুলে 'সেন্ড মানি'তে গিয়ে নম্বরটি বসান");
-              }, 1600);
-            } else {
-              toast(donW.label + " অ্যাপটি ফোনে খুলে 'সেন্ড মানি' অপশনে গিয়ে নম্বরটি বসান");
-            }
-            break; }
         /* accounts — login screen, header pill, settings card */
         case "auth-open": authMode = "login"; showLogin(); break;
         case "auth-guest": authMarkGuest(); hideLogin(); break;
@@ -5401,7 +5330,7 @@
         /* time */
         case "routine-add": { var rt=val("rtTime"), rtt=val("rtTitle"); if(!rtt) return toast("বিষয় লিখুন"); S.routine.push({id:uid(), time:rt||"06:00", title:rtt}); save(); renderAll(); break; }
         case "routine-del": S.routine = S.routine.filter(function(x){return x.id!==id;}); save(); renderAll(); break;
-        case "todo-add": { var tt=val("todoText"); if(!tt) return toast("কাজ লিখুন"); S.todos.push({id:uid(), text:tt, done:false, date:ds, completedAt:""}); save(); renderAll(); break; }
+        case "todo-add": { var tt=val(currentTab==="home"?"dashTask":"todoText"); if(!tt) return toast("কাজ লিখুন"); if(currentTab==="home")document.getElementById("dashTask").value=""; S.todos.push({id:uid(), text:tt, done:false, date:ds, completedAt:""}); save(); renderAll(); break; }
         case "toptask-save": { var tx=val("topTaskText"); if(!tx) return toast("আজকের সবচেয়ে গুরুত্বপূর্ণ কাজটা লিখুন"); S.topTask={date:ds, text:tx, done:false, missed:false, lastPopupTs:Date.now()}; window._ttEdit=false; window._ttNew=false; save(); renderAll(); toast("আজকের #১ কাজ সেট হয়েছে ⭐"); break; }
         case "toptask-done": if(S.topTask){ S.topTask.done=true; S.topTask.missed=false; save(); } renderAll(); toast("আলহামদুলিল্লাহ, আজকের সবচেয়ে গুরুত্বপূর্ণ কাজ সম্পন্ন ✓"); break;
         case "toptask-missed": if(S.topTask){ S.topTask.missed=true; S.topTask.done=false; save(); } renderAll(); showDuaPopup(); break;
@@ -5614,6 +5543,7 @@
     if(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").addEventListener){
       window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
     }
+    setupWorkspace();
     updateGreeting();
     updateAuthPill();
     renderHome();
@@ -5621,7 +5551,7 @@
     fillAds();
     loadPrayers();
     tickClock();
-    setTimeout(maybeShowLogin, 900);
+
     setInterval(tickClock, 1000);
     // Countdown motivational lines rotate every 4 seconds (Home + Time cards)
     var cdRotIdx = 0;
@@ -5639,8 +5569,8 @@
     document.addEventListener("visibilitychange", function(){
       if(document.hidden) return;
       setTimeout(checkPopups, 600);
-      if(!adPopEl && !popupOpen && !funEl) scheduleAdPopup(5000);
-      if(!funEl && !popupOpen && !adPopEl) scheduleFun(8000);
+
+
     });
     // Ad rotation — the top ad slot sits above <main>, so it rotates and
     // stays visible on every tab, not just Home.
@@ -5710,7 +5640,7 @@
       adPopLastClose = Date.now();
       scheduleAdPopup(240000 + Math.random()*120000); /* next in 4–6 minutes */
     }
-    scheduleAdPopup(60000);
+
 
     /* ================= Fun rotating notifications =================
        Playful little notification bubbles with rotating Rushd Academy /
@@ -5751,7 +5681,7 @@
       if(funEl){ funEl.remove(); funEl = null; }
       scheduleFun(60000 + Math.random()*45000);
     }
-    scheduleFun(25000);
+
 
     /* ================= Stage C: Notifications =================
        Settings toggle (S.settings.notify) + the Notification API.
@@ -5882,7 +5812,7 @@
     function tbLang(){
       try { return localStorage.getItem("tb_lang") === "en" ? "en" : "bn"; } catch(e){ return "bn"; }
     }
-    var I18N_EN = {
+    var I18N_EN = {"আমার ওয়ার্কস্পেস":"My workspace", "টাস্ক ফ্রেন্ড":"Task friends", "প্রোফাইল":"Profile", "সেটিংস":"Settings", "প্রোফাইল, ঘড়ি ও নামাজের সময়":"Profile, clock and prayer times",
       "হোম": "Home", "খরচ": "Expenses", "সময়": "Time", "ইবাদত": "Worship",
       "🤝 টাস্ক ফ্রেন্ড": "🤝 Task Friend", "ভল্ট": "Vault", "টুলস": "Tools", "লিংক": "Links",
       "🏆 আজকের দিনের স্কোর": "🏆 Today's Score", "💰 এই মাসের হিসাব": "💰 This Month's Accounts",
@@ -5921,10 +5851,7 @@
       "← টাস্ক ফ্রেন্ডে ফিরুন": "← Back to Task Friend", "📲 অ্যাপটি ডাউনলোড / ইনস্টল করুন": "📲 Download / Install the app",
       "🔔 অ্যাপ নোটিফিকেশন চালু করুন": "🔔 Turn on app notifications",
       "🔐 অ্যাকাউন্ট ও প্রোফাইল → প্রোফাইল পেজে": "🔐 Account & Profile → on the Profile page",
-      "🌐 ভাষা / Language:": "🌐 Language:",
-      "💝 আমাদের ইসলামিক কাজগুলো আরও এগিয়ে নিতে আপনার সহযোগিতা প্রয়োজন": "💝 Your support is needed to take our Islamic work further",
-      "💝 সহযোগিতা করুন": "💝 Support Us", "📋 নম্বর কপি করুন": "📋 Copy Number",
-      "💝 ডোনেশন": "💝 Donate"
+      "🌐 ভাষা / Language:": "🌐 Language:"
     };
     var I18N_BN = null;
     function i18nMap(){
@@ -5935,7 +5862,7 @@
     function applyI18n(){
       var map = i18nMap();
       document.documentElement.lang = tbLang() === "en" ? "en" : "bn";
-      var sel = "#tabBar button, #authPill button, #loginRoot .auth-card, main h2, main h3, main button, main label.f, main .tf-subhead, main .lang-label, footer .rf-line";
+      var sel = ".workspaceTitle, .older>summary, #tabBar button, #authPill button, #loginRoot .auth-card, main h2, main h3, main button, main label.f, main .tf-subhead, main .lang-label, footer .rf-line";
       var els = document.querySelectorAll(sel);
       els.forEach(function(el){
         var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
