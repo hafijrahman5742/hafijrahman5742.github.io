@@ -1,0 +1,1268 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#14532d" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <link rel="manifest" href="data:application/json;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiI2ZiZjVlOSIsImRlc2NyaXB0aW9uIjoiUnVzaGQgQWNhZGVteSBtYW5hZ2VtZW50IHBhbmVsIGZvciBhZG1pbiwgdGVhY2hlcnMgYW5kIHN0dWRlbnRzLiIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwibmFtZSI6IlJ1c2hkIEFjYWRlbXkgUGFuZWwiLCJzaG9ydF9uYW1lIjoiUnVzaGQgUGFuZWwiLCJzdGFydF91cmwiOiIuIiwidGhlbWVfY29sb3IiOiIjMTQ1MzJkIn0=" />
+    <title>Rushd Academy Panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#fbf5e9; --bg2:#f4ead3; --card:#fffdf7; --ink:#1d2b1f; --muted:#5c6b5e;
+        --green:#14532d; --green2:#166534; --green-soft:#e3efe0; --gold:#c19a1f; --gold-soft:#f7ecd0;
+        --red:#b3261e; --red-soft:#fbe9e7; --amber:#9a6a00; --amber-soft:#fdf3d7;
+        --line:#e2d7bd; --shadow:0 1px 3px rgba(60,45,10,.10),0 4px 14px rgba(60,45,10,.06);
+        --radius:12px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#10160f; --bg2:#182114; --card:#1b241a; --ink:#eef3e6; --muted:#a9b8a4;
+          --green:#7fc98f; --green2:#9ad7a8; --green-soft:#22381f; --gold:#e3c15c; --gold-soft:#3a3319;
+          --red:#ff9d94; --red-soft:#40201c; --amber:#f2cd72; --amber-soft:#3d3417;
+          --line:#33402e; --shadow:0 1px 3px rgba(0,0,0,.4);
+        }
+      }
+      *{box-sizing:border-box}
+      html{-webkit-text-size-adjust:100%}
+      body{margin:0;background:var(--bg);color:var(--ink);
+        font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Hind Siliguri",sans-serif;
+        font-size:15px;line-height:1.45}
+      .bn{font-family:"Hind Siliguri",system-ui,sans-serif}
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]),textarea,a.btn{min-height:2.25rem}
+      h1,h2,h3{font-family:"Iowan Old",Palatino,Georgia,serif;line-height:1.2;margin:0}
+      a{color:var(--green2)}
+      .wrap{max-width:1060px;margin:0 auto;padding:0 14px 90px}
+      /* ---------- splash / auth ---------- */
+      .splash{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;gap:14px;text-align:center}
+      .brand-mark{width:64px;height:64px;border-radius:18px;background:var(--green);color:#fdf6dd;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:30px;font-weight:700;box-shadow:var(--shadow)}
+      @media (prefers-color-scheme: dark){.brand-mark{color:#10160f}}
+      .spinner{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--green);animation:spin 0.9s linear infinite}
+      @keyframes spin{to{transform:rotate(360deg)}}
+      @media (prefers-reduced-motion: reduce){.spinner{animation:none}}
+      .auth-card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px 18px;width:100%;max-width:430px;text-align:left}
+      .auth-card h1{font-size:24px}
+      .auth-sub{color:var(--muted);margin:6px 0 16px}
+      .tabs{display:flex;gap:6px;background:var(--bg2);border-radius:10px;padding:4px;margin-bottom:16px}
+      .tabs button{flex:1;border:0;background:transparent;border-radius:8px;font-weight:600;color:var(--muted);cursor:pointer;padding:6px}
+      .tabs button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+      label.f{display:block;margin:0 0 12px}
+      label.f span{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+      label.f small{display:block;color:var(--muted);font-weight:400;margin-top:2px}
+      input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:inherit}
+      input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+      textarea{resize:vertical;min-height:64px}
+      .check{display:flex;gap:10px;align-items:flex-start;margin:4px 0 12px;font-size:14px}
+      .check input{width:20px;height:20px;margin-top:1px;flex:none}
+      .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--green);background:var(--green);color:#fdf6dd;border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer;text-decoration:none;font-size:14px}
+      @media (prefers-color-scheme: dark){.btn{color:#10160f}}
+      .btn:hover{filter:brightness(1.08)}
+      .btn.gold{background:var(--gold);border-color:var(--gold);color:#241a00}
+      .btn.ghost{background:transparent;color:var(--green);border-color:var(--line)}
+      .btn.danger{background:transparent;color:var(--red);border-color:var(--red)}
+      .btn.sm{padding:4px 10px;font-size:13px;min-height:2rem;border-radius:8px}
+      .btn.block{width:100%}
+      .btn:disabled{opacity:.45;cursor:not-allowed}
+      .err{background:var(--red-soft);color:var(--red);border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 14px;display:none}
+      .err.show{display:block}
+      .conn-banner{background:var(--red-soft);color:var(--red);border:1px solid var(--red);border-radius:12px;padding:14px 16px;max-width:560px;text-align:left}
+      /* ---------- app shell ---------- */
+      header.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+      .top-in{max-width:1060px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+      .top .mark{width:36px;height:36px;border-radius:10px;background:var(--green);color:#fdf6dd;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-weight:700;font-size:19px;flex:none}
+      @media (prefers-color-scheme: dark){.top .mark{color:#10160f}}
+      .top .who{flex:1;min-width:0}
+      .top .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+      .top .who span{font-size:12px;color:var(--muted)}
+      .chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.02em;vertical-align:1px}
+      .chip.admin{background:var(--gold-soft);color:var(--amber)}
+      .chip.teacher{background:var(--green-soft);color:var(--green2)}
+      .chip.student{background:var(--bg2);color:var(--muted)}
+      nav.tabsbar{max-width:1060px;margin:0 auto;padding:8px 14px 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+      nav.tabsbar::-webkit-scrollbar{display:none}
+      nav.tabsbar button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:6px 14px;font-weight:600;cursor:pointer;font-size:13.5px}
+      nav.tabsbar button.on{background:var(--green);border-color:var(--green);color:#fdf6dd}
+      @media (prefers-color-scheme: dark){nav.tabsbar button.on{color:#10160f}}
+      nav.tabsbar button .n{background:var(--red);color:#fff;border-radius:999px;font-size:11px;padding:0 6px;margin-left:5px}
+      main{padding-top:16px}
+      .view{display:none}
+      .view.on{display:block}
+      .view h2{font-size:21px;margin:0 0 4px}
+      .view .lede{color:var(--muted);margin:0 0 14px;font-size:14px}
+      /* ---------- cards & lists ---------- */
+      .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+      .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+      .stat b{font-size:27px;font-family:Georgia,serif;display:block;line-height:1.1}
+      .stat span{font-size:12.5px;color:var(--muted);font-weight:600}
+      .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+      .card h3{font-size:16.5px;margin:0 0 3px}
+      .meta{color:var(--muted);font-size:13px}
+      .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+      .row.between{justify-content:space-between}
+      .row.end{justify-content:flex-end}
+      .tag{display:inline-block;background:var(--bg2);border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;color:var(--muted)}
+      .tag.green{background:var(--green-soft);color:var(--green2)}
+      .tag.gold{background:var(--gold-soft);color:var(--amber)}
+      .tag.red{background:var(--red-soft);color:var(--red)}
+      .empty{border:1.5px dashed var(--line);border-radius:var(--radius);padding:26px 16px;text-align:center;color:var(--muted);background:transparent;margin-bottom:12px}
+      .empty b{color:var(--ink);display:block;font-size:15.5px;margin-bottom:3px}
+      .secttl{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px}
+      .secttl:first-child{margin-top:0}
+      table.tbl{width:100%;border-collapse:collapse;font-size:14px}
+      table.tbl th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:6px 8px;border-bottom:2px solid var(--line)}
+      table.tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+      .tbl-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+      .note-item{background:var(--gold-soft);border-radius:9px;padding:9px 11px;font-size:13.5px;margin-top:8px}
+      .note-item .meta{font-size:12px}
+      .att-btns{display:flex;gap:6px;flex-wrap:wrap}
+      .att-btns button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 11px;font-weight:600;cursor:pointer;font-size:13px;color:var(--muted)}
+      .att-btns button.sel-present{background:var(--green);border-color:var(--green);color:#fdf6dd}
+      .att-btns button.sel-absent{background:var(--red);border-color:var(--red);color:#fff}
+      .att-btns button.sel-late{background:var(--gold);border-color:var(--gold);color:#241a00}
+      /* ---------- modal / toast ---------- */
+      .scrim{position:fixed;inset:0;background:rgba(20,25,15,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
+      .scrim.show{display:flex}
+      .sheet{background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;border-radius:18px 18px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+      @media (min-width:640px){.scrim{align-items:center}.sheet{border-radius:18px}}
+      .sheet h3{font-size:19px;margin:0 0 4px}
+      .sheet .sub{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+      #toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:80;display:flex;flex-direction:column;gap:8px;width:min(92vw,420px)}
+      .toast{background:var(--green);color:#fdf6dd;border-radius:11px;padding:11px 14px;font-weight:600;font-size:14px;box-shadow:var(--shadow);text-align:center}
+      @media (prefers-color-scheme: dark){.toast{color:#10160f}}
+      .toast.bad{background:var(--red);color:#fff}
+      .hidden{display:none !important}
+      .foot{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px}
+    </style>
+  </head>
+  <body>
+    <!-- ======================= SPLASH ======================= -->
+    <div id="splash" class="splash">
+      <div class="brand-mark">R</div>
+      <div class="spinner" id="splashSpin"></div>
+      <p class="meta" id="splashMsg">Connecting to Rushd Academy…</p>
+      <div class="conn-banner hidden" id="connError">
+        <b>Connection problem.</b>
+        <p style="margin:6px 0 10px">We could not reach the Rushd Academy database. Please check your internet connection and try again. Nothing here is stored on this device — your data is safe in the academy system.</p>
+        <button class="btn sm" onclick="location.reload()">Try again</button>
+      </div>
+    </div>
+
+    <!-- ======================= AUTH ======================= -->
+    <div id="authView" class="splash hidden">
+      <div class="brand-mark">R</div>
+      <div style="text-align:center">
+        <h1 style="font-size:26px">Rushd Academy Panel</h1>
+        <p class="meta bn" style="margin-top:2px">ছাত্র, শিক্ষক ও অ্যাডমিন — সবার জন্য এক ঠিকানা</p>
+      </div>
+      <div class="auth-card">
+        <div class="tabs" role="tablist">
+          <button id="tabLogin" class="on" type="button">Log in</button>
+          <button id="tabSignup" type="button">Sign up</button>
+        </div>
+        <div class="err" id="authErr"></div>
+
+        <form id="loginForm" autocomplete="on">
+          <label class="f"><span>Email</span><input type="email" id="liEmail" required autocomplete="email" placeholder="you@example.com" /></label>
+          <label class="f"><span>Password</span><input type="password" id="liPass" required autocomplete="current-password" placeholder="Your password" /></label>
+          <button class="btn block" type="submit" id="liBtn">Log in</button>
+          <p class="meta" style="margin:12px 0 0;text-align:center"><a href="#" id="forgotLink">Forgot password?</a></p>
+        </form>
+
+        <form id="signupForm" class="hidden" autocomplete="on">
+          <label class="f"><span>Full name</span><input type="text" id="suName" required autocomplete="name" placeholder="Student or teacher name" /></label>
+          <label class="f"><span>I am joining as</span>
+            <select id="suRole" required>
+              <option value="student">Student (or parent registering a child)</option>
+              <option value="teacher">Teacher</option>
+            </select>
+          </label>
+          <label class="f"><span>Email</span><input type="email" id="suEmail" required autocomplete="email" placeholder="you@example.com" /></label>
+          <label class="f"><span>Password</span><input type="password" id="suPass" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters" /></label>
+          <label class="f"><span>Phone / WhatsApp</span><input type="tel" id="suPhone" required autocomplete="tel" placeholder="+880 1XXX-XXXXXX" /></label>
+          <div id="suChildBlock">
+            <label class="check"><input type="checkbox" id="suIsChild" /> <span>This account is for a <b>child</b> — I am the parent/guardian registering them.</span></label>
+            <div id="suParentFields" class="hidden">
+              <label class="f"><span>Parent / guardian name</span><input type="text" id="suParentName" placeholder="Parent's full name" /></label>
+              <label class="f"><span>Parent / guardian phone</span><input type="tel" id="suParentPhone" placeholder="+880 1XXX-XXXXXX" /></label>
+            </div>
+          </div>
+          <label class="f"><span>Country</span><input type="text" id="suCountry" placeholder="e.g. United Kingdom" /></label>
+          <label class="f"><span>Your timezone</span><select id="suTz" required></select>
+            <small>Class times are shown and scheduled in timezones — pick the one where the student lives.</small></label>
+          <button class="btn block gold" type="submit" id="suBtn">Create account</button>
+          <p class="meta" style="margin:12px 0 0">New accounts are reviewed by the academy admin before they become active. The very first account created becomes the Admin automatically.</p>
+        </form>
+      </div>
+      <p class="foot">Rushd Academy — online Quran &amp; Arabic classes.<br/>First 3 trial classes are free, in group and one-to-one.</p>
+    </div>
+
+    <!-- ======================= PENDING ======================= -->
+    <div id="pendingView" class="splash hidden">
+      <div class="brand-mark">R</div>
+      <div class="auth-card" style="text-align:center">
+        <h1 style="font-size:22px" id="pendingTitle">Account under review</h1>
+        <p class="auth-sub" id="pendingMsg">Assalamu alaikum! Your account has been created and is waiting for approval by the academy admin. Once approved, you can log in and see your classes here.</p>
+        <button class="btn block" id="pendingOut">Sign out</button>
+      </div>
+    </div>
+
+    <!-- ======================= APP ======================= -->
+    <div id="appView" class="hidden">
+      <header class="top">
+        <div class="top-in">
+          <div class="mark">R</div>
+          <div class="who"><b id="whoName">—</b><span id="whoSub">—</span></div>
+          <button class="btn ghost sm" id="signOutBtn">Sign out</button>
+        </div>
+        <nav class="tabsbar" id="tabsbar"></nav>
+      </header>
+      <div class="wrap"><main id="main"></main>
+        <p class="foot">Rushd Academy Panel · Updates appear here automatically as students, teachers and admin make changes.</p>
+      </div>
+    </div>
+
+    <!-- modal + toasts -->
+    <div class="scrim" id="scrim"><div class="sheet" id="sheet"></div></div>
+    <div id="toasts"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+    <script>
+"use strict";
+/* =====================================================================
+   Rushd Academy Panel — Phase 1
+   Firebase v10.12.5 (compat builds, same CDN/version) + Firestore
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyCOus7axZT1utX-2Jx_0RhyEnLbcZFg5gk",
+  authDomain: "rushd-academy.firebaseapp.com",
+  projectId: "rushd-academy",
+  storageBucket: "rushd-academy.firebasestorage.app",
+  messagingSenderId: "161353230082",
+  appId: "1:161353230082:web:20cc0933a84d8f0de8041b"
+};
+
+const $  = (s, r) => (r||document).querySelector(s);
+const $$ = (s, r) => Array.from((r||document).querySelectorAll(s));
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const todayStr = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const fmtDate = iso => { if(!iso) return "—"; const d = new Date(iso.length<=10 ? iso+"T12:00:00" : iso); return isNaN(d) ? esc(iso) : d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"}); };
+const fmtDT = ts => { if(!ts) return "—"; const d = ts.toDate ? ts.toDate() : new Date(ts); return isNaN(d) ? "—" : d.toLocaleString(undefined,{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}); };
+const money = (amt, cur) => (cur === "BDT" ? "৳" : "$") + Number(amt||0).toLocaleString();
+
+function toast(msg, bad){
+  const t = document.createElement("div");
+  t.className = "toast" + (bad ? " bad" : "");
+  t.textContent = msg;
+  $("#toasts").appendChild(t);
+  setTimeout(() => { t.style.opacity = "0"; t.style.transition = "opacity .3s"; setTimeout(()=>t.remove(), 320); }, 3400);
+}
+
+/* ---------------- modal helpers ---------------- */
+const scrim = $("#scrim"), sheet = $("#sheet");
+function openSheet(html){ sheet.innerHTML = html; scrim.classList.add("show"); }
+function closeSheet(){ scrim.classList.remove("show"); sheet.innerHTML = ""; }
+scrim.addEventListener("click", e => { if (e.target === scrim) closeSheet(); });
+function confirmDlg(title, body, okLabel){
+  return new Promise(res => {
+    openSheet(`<h3>${esc(title)}</h3><p class="sub">${esc(body)}</p>
+      <div class="row end"><button class="btn ghost" id="cfNo">Cancel</button>
+      <button class="btn danger" id="cfYes">${esc(okLabel||"Yes, continue")}</button></div>`);
+    $("#cfNo").onclick = () => { closeSheet(); res(false); };
+    $("#cfYes").onclick = () => { closeSheet(); res(true); };
+  });
+}
+function formSheet(title, sub, fieldsHtml, submitLabel){
+  return new Promise(res => {
+    openSheet(`<h3>${esc(title)}</h3>${sub?`<p class="sub">${esc(sub)}</p>`:""}
+      <form id="sheetForm">${fieldsHtml}
+      <div class="row end" style="margin-top:6px"><button type="button" class="btn ghost" id="sfCancel">Cancel</button>
+      <button type="submit" class="btn">${esc(submitLabel||"Save")}</button></div></form>`);
+    $("#sfCancel").onclick = () => { closeSheet(); res(null); };
+    $("#sheetForm").onsubmit = e => {
+      e.preventDefault();
+      const data = {};
+      $$("#sheetForm [name]").forEach(el => { data[el.name] = el.type === "checkbox" ? el.checked : el.value; });
+      closeSheet(); res(data);
+    };
+  });
+}
+const F = {
+  text:(n,l,v,ph,req)=>`<label class="f"><span>${l}</span><input type="text" name="${n}" value="${esc(v||"")}" placeholder="${esc(ph||"")}" ${req?"required":""} /></label>`,
+  num:(n,l,v)=>`<label class="f"><span>${l}</span><input type="number" name="${n}" value="${esc(v==null?"":v)}" min="0" step="any" required /></label>`,
+  date:(n,l,v)=>`<label class="f"><span>${l}</span><input type="date" name="${n}" value="${esc(v||"")}" required /></label>`,
+  time:(n,l,v)=>`<label class="f"><span>${l}</span><input type="time" name="${n}" value="${esc(v||"")}" /></label>`,
+  url:(n,l,v)=>`<label class="f"><span>${l}</span><input type="url" name="${n}" value="${esc(v||"")}" placeholder="https://zoom.us/j/…" /></label>`,
+  area:(n,l,v,ph)=>`<label class="f"><span>${l}</span><textarea name="${n}" placeholder="${esc(ph||"")}">${esc(v||"")}</textarea></label>`,
+  sel:(n,l,opts,v)=>`<label class="f"><span>${l}</span><select name="${n}">${opts.map(o=>`<option value="${esc(o[0])}" ${String(o[0])===String(v)?"selected":""}>${esc(o[1])}</option>`).join("")}</select></label>`
+};
+
+/* ---------------- firebase boot ---------------- */
+let auth, db, FieldValue, Timestamp;
+let bootFailed = false;
+try {
+  if (typeof firebase === "undefined") throw new Error("sdk-missing");
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth();
+  db = firebase.firestore();
+  FieldValue = firebase.firestore.FieldValue;
+  Timestamp = firebase.firestore.Timestamp;
+} catch (e) { bootFailed = true; }
+
+const connTimer = setTimeout(() => {
+  if (!state.authResolved) {
+    $("#splashSpin").classList.add("hidden");
+    $("#splashMsg").textContent = "";
+    $("#connError").classList.remove("hidden");
+  }
+}, 9000);
+
+/* ---------------- global state ---------------- */
+const state = {
+  authResolved: false,
+  user: null,          // firebase user
+  profile: null,       // users/{uid}
+  tab: null,
+  unsubs: [],
+  users: [], courses: [], batches: [], enrollments: [], admissions: [],
+  payments: [], sessions: [], attendance: [], announcements: [],
+  seeded: false
+};
+function clearSubs(){ state.unsubs.forEach(u => { try{u()}catch(e){} }); state.unsubs = []; }
+function sub(q, key, cb){
+  const u = q.onSnapshot(snap => {
+    state[key] = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    if (cb) cb();
+    render();
+  }, err => { console.warn("listener", key, err); });
+  state.unsubs.push(u);
+}
+
+/* ---------------- seed courses ---------------- */
+const SEED_COURSES = [
+  { name:"Noorani Qaida", audience:"Kids & Adults", status:"live", order:1,
+    description:"The foundation course: Arabic letters, makharij (correct pronunciation points), joining letters and basic reading rules — the perfect start for children and adult beginners." },
+  { name:"Quran Reading", audience:"Kids & Adults", status:"live", order:2,
+    description:"Learn to read the Quran fluently and correctly from the mushaf. Tajweed is taught inside this course from the very first lessons, so students build correct recitation habits as they read." },
+  { name:"Quran Hifz", audience:"Kids & Adults", status:"live", order:3,
+    description:"A structured memorisation programme with daily sabaq, revision cycles and regular testing. Tajweed is taught inside this course throughout, so memorised verses are recited the way they were revealed." },
+  { name:"Basic Arabic", audience:"Kids & Adults", status:"live", order:4,
+    description:"Everyday Arabic from zero: vocabulary, simple sentences, reading and conversation — ideal for understanding duas, salah and daily expressions." },
+  { name:"Islamic History", audience:"Kids & Adults", status:"draft", order:5,
+    description:"Stories and lessons from the Seerah and the history of Islam. This course is being prepared and is not open for admission yet." }
+];
+async function seedCoursesIfEmpty(){
+  if (state.seeded) return; state.seeded = true;
+  try {
+    const snap = await db.collection("courses").limit(1).get();
+    if (snap.empty) {
+      const batch = db.batch();
+      SEED_COURSES.forEach(c => batch.set(db.collection("courses").doc(), Object.assign({}, c, { createdAt: FieldValue.serverTimestamp() })));
+      await batch.commit();
+    }
+  } catch(e){ console.warn("seed", e); }
+}
+
+/* ---------------- lookups ---------------- */
+const courseById  = id => state.courses.find(c => c.id === id);
+const batchById   = id => state.batches.find(b => b.id === id);
+const userById    = id => state.users.find(u => u.id === id);
+const userName    = id => { const u = userById(id); return u ? u.name : "—"; };
+const liveCourses = () => state.courses.filter(c => c.status === "live").sort((a,b)=>(a.order||99)-(b.order||99));
+const teachers    = () => state.users.filter(u => u.role === "teacher" && u.status === "active");
+const students    = () => state.users.filter(u => u.role === "student" && u.status === "active");
+const batchEnrolled = bid => state.enrollments.filter(e => e.batchId === bid && e.status === "active").length;
+const batchWaiting  = bid => state.enrollments.filter(e => e.batchId === bid && e.status === "waiting");
+const batchSeats    = b => Math.max(0, (Number(b.capacity)||0) - batchEnrolled(b.id));
+const myEnrollments = () => state.enrollments.filter(e => e.studentId === state.profile.id);
+const isAdmin   = () => state.profile && state.profile.role === "admin";
+const isTeacher = () => state.profile && state.profile.role === "teacher";
+const isStudent = () => state.profile && state.profile.role === "student";
+
+/* ---------------- timezone select ---------------- */
+(function fillTz(){
+  const sel = $("#suTz"); if (!sel) return;
+  let zones = [];
+  try { zones = Intl.supportedValuesOf("timeZone"); } catch(e){}
+  if (!zones.length) zones = ["Asia/Dhaka","Europe/London","America/New_York","America/Toronto","Europe/Rome","Asia/Dubai","Asia/Kolkata","Australia/Sydney","UTC"];
+  const guess = (Intl.DateTimeFormat().resolvedOptions().timeZone) || "Asia/Dhaka";
+  sel.innerHTML = zones.map(z => `<option value="${esc(z)}" ${z===guess?"selected":""}>${esc(z)}</option>`).join("");
+})();
+
+/* ---------------- auth UI ---------------- */
+const authErr = msg => { const e = $("#authErr"); e.textContent = msg || ""; e.classList.toggle("show", !!msg); };
+function friendlyAuthError(e){
+  const c = (e && e.code) || "";
+  if (c.includes("user-not-found") || c.includes("wrong-password") || c.includes("invalid-credential")) return "Email or password is not correct. Please check and try again.";
+  if (c.includes("email-already-in-use")) return "This email already has an account. Please log in instead.";
+  if (c.includes("weak-password")) return "Password is too weak — use at least 6 characters.";
+  if (c.includes("invalid-email")) return "That email address does not look valid.";
+  if (c.includes("network")) return "Network problem — check your connection and try again.";
+  if (c.includes("too-many-requests")) return "Too many attempts. Please wait a little and try again.";
+  return "Something went wrong: " + (e && e.message ? e.message : c);
+}
+$("#tabLogin").onclick = () => { $("#tabLogin").classList.add("on"); $("#tabSignup").classList.remove("on"); $("#loginForm").classList.remove("hidden"); $("#signupForm").classList.add("hidden"); authErr(""); };
+$("#tabSignup").onclick = () => { $("#tabSignup").classList.add("on"); $("#tabLogin").classList.remove("on"); $("#signupForm").classList.remove("hidden"); $("#loginForm").classList.add("hidden"); authErr(""); };
+$("#suRole").onchange = e => { $("#suChildBlock").classList.toggle("hidden", e.target.value !== "student"); };
+$("#suIsChild").onchange = e => { $("#suParentFields").classList.toggle("hidden", !e.target.checked); };
+
+$("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault(); authErr("");
+  const btn = $("#liBtn"); btn.disabled = true; btn.textContent = "Logging in…";
+  try { await auth.signInWithEmailAndPassword($("#liEmail").value.trim(), $("#liPass").value); }
+  catch(err){ authErr(friendlyAuthError(err)); }
+  btn.disabled = false; btn.textContent = "Log in";
+});
+$("#forgotLink").addEventListener("click", async e => {
+  e.preventDefault();
+  const email = $("#liEmail").value.trim();
+  if (!email) { authErr("Type your email above first, then tap “Forgot password?” again."); return; }
+  try { await auth.sendPasswordResetEmail(email); toast("Password reset email sent to " + email); }
+  catch(err){ authErr(friendlyAuthError(err)); }
+});
+$("#signupForm").addEventListener("submit", async e => {
+  e.preventDefault(); authErr("");
+  const role = $("#suRole").value;
+  const isChild = role === "student" && $("#suIsChild").checked;
+  const parentName = $("#suParentName").value.trim(), parentPhone = $("#suParentPhone").value.trim();
+  if (isChild && (!parentName || !parentPhone)) { authErr("For a child's account, the parent's name and phone are required."); return; }
+  const btn = $("#suBtn"); btn.disabled = true; btn.textContent = "Creating account…";
+  try {
+    const cred = await auth.createUserWithEmailAndPassword($("#suEmail").value.trim(), $("#suPass").value);
+    const uid = cred.user.uid;
+    let makeAdmin = false;
+    try { const any = await db.collection("users").limit(1).get(); makeAdmin = any.empty; } catch(_){}
+    await db.collection("users").doc(uid).set({
+      name: $("#suName").value.trim(),
+      email: $("#suEmail").value.trim(),
+      role: makeAdmin ? "admin" : role,
+      phone: $("#suPhone").value.trim(),
+      isChild: !!isChild,
+      parentName: isChild ? parentName : "",
+      parentPhone: isChild ? parentPhone : "",
+      country: $("#suCountry").value.trim(),
+      timezone: $("#suTz").value,
+      status: makeAdmin ? "active" : "pending",
+      createdAt: FieldValue.serverTimestamp()
+    });
+    toast(makeAdmin ? "Welcome! You are the first account — you are now the Admin." : "Account created — waiting for admin approval.");
+  } catch(err){ authErr(friendlyAuthError(err)); }
+  btn.disabled = false; btn.textContent = "Create account";
+});
+$("#signOutBtn").onclick = () => auth.signOut();
+$("#pendingOut").onclick = () => auth.signOut();
+
+/* ---------------- auth state ---------------- */
+function showOnly(id){
+  ["splash","authView","pendingView","appView"].forEach(v => $("#"+v).classList.toggle("hidden", v !== id));
+}
+if (bootFailed) {
+  $("#splashSpin").classList.add("hidden"); $("#splashMsg").textContent = ""; $("#connError").classList.remove("hidden");
+} else {
+  auth.onAuthStateChanged(async user => {
+    state.authResolved = true; clearTimeout(connTimer);
+    clearSubs();
+    state.user = user; state.profile = null;
+    if (!user) { showOnly("authView"); return; }
+    try {
+      const doc = await db.collection("users").doc(user.uid).get();
+      if (!doc.exists) {
+        // Auth account without a profile (e.g. profile removed): treat as pending.
+        $("#pendingTitle").textContent = "Profile not found";
+        $("#pendingMsg").textContent = "This login has no academy profile. Please contact the academy admin, or sign up again with a different email.";
+        showOnly("pendingView"); return;
+      }
+      state.profile = Object.assign({ id: doc.id }, doc.data());
+      if (state.profile.status === "pending") {
+        $("#pendingTitle").textContent = "Account under review";
+        $("#pendingMsg").textContent = "Assalamu alaikum, " + state.profile.name + "! Your account is waiting for approval by the academy admin. Once approved, log in again to see your classes here.";
+        showOnly("pendingView"); return;
+      }
+      if (state.profile.status === "inactive") {
+        $("#pendingTitle").textContent = "Account deactivated";
+        $("#pendingMsg").textContent = "This account has been deactivated by the academy admin. Please contact Rushd Academy on WhatsApp if you think this is a mistake.";
+        showOnly("pendingView"); return;
+      }
+      startApp();
+    } catch(err) {
+      console.warn(err);
+      $("#splashSpin").classList.add("hidden"); $("#splashMsg").textContent = "";
+      $("#connError").classList.remove("hidden"); showOnly("splash");
+    }
+  }, err => {
+    console.warn(err);
+    $("#splashSpin").classList.add("hidden"); $("#splashMsg").textContent = ""; $("#connError").classList.remove("hidden");
+  });
+}
+
+function startApp(){
+  const p = state.profile;
+  $("#whoName").innerHTML = esc(p.name) + " " + `<span class="chip ${p.role}">${esc(p.role.toUpperCase())}</span>`;
+  $("#whoSub").textContent = p.email + (p.timezone ? " · " + p.timezone : "");
+  state.tab = isAdmin() ? "overview" : isTeacher() ? "t-sessions" : "s-home";
+  showOnly("appView");
+  buildTabs();
+  // listeners — role-scoped queries (app-level isolation; Firestore is in test mode)
+  const C = n => db.collection(n);
+  if (isAdmin()) {
+    sub(C("users").orderBy("createdAt","asc"), "users");
+    sub(C("courses").orderBy("order","asc"), "courses", seedCoursesIfEmpty);
+    sub(C("batches").orderBy("createdAt","desc"), "batches");
+    sub(C("enrollments").orderBy("createdAt","desc"), "enrollments");
+    sub(C("admissions").orderBy("createdAt","desc"), "admissions");
+    sub(C("payments").orderBy("createdAt","desc"), "payments");
+    sub(C("sessions").orderBy("startsAt","asc"), "sessions");
+    sub(C("attendance").orderBy("createdAt","desc"), "attendance");
+    sub(C("announcements").orderBy("createdAt","desc"), "announcements");
+  } else if (isTeacher()) {
+    sub(C("users").where("role","==","student"), "users");
+    sub(C("courses").orderBy("order","asc"), "courses", seedCoursesIfEmpty);
+    sub(C("batches").where("teacherId","==",p.id), "batches");
+    sub(C("enrollments").where("teacherId","==",p.id), "enrollments");
+    sub(C("sessions").where("teacherId","==",p.id), "sessions");
+    sub(C("attendance").where("teacherId","==",p.id), "attendance");
+    sub(C("announcements").orderBy("createdAt","desc"), "announcements");
+  } else {
+    sub(C("courses").orderBy("order","asc"), "courses", seedCoursesIfEmpty);
+    sub(C("enrollments").where("studentId","==",p.id), "enrollments");
+    sub(C("payments").where("studentId","==",p.id), "payments");
+    sub(C("sessions").where("studentIds","array-contains",p.id), "sessions");
+    sub(C("attendance").where("studentId","==",p.id), "attendance");
+    sub(C("announcements").orderBy("createdAt","desc"), "announcements");
+    sub(C("batches"), "batches"); // schedule/link display for own batch only (filtered in render)
+  }
+  render();
+}
+
+/* ---------------- tabs ---------------- */
+function tabsForRole(){
+  if (isAdmin()) return [
+    ["overview","Overview"],["admissions","Admissions"],["students","Students"],["teachers","Teachers"],
+    ["courses","Courses"],["batches","Batches"],["sessions","Sessions"],["payments","Payments"],
+    ["users","Accounts"],["announce","Announcements"]
+  ];
+  if (isTeacher()) return [
+    ["t-sessions","Sessions"],["t-batches","My Batches"],["t-oto","One-to-One"],["t-attend","Attendance"],["t-announce","Announcements"]
+  ];
+  return [
+    ["s-home","My Classes"],["s-sessions","Sessions"],["s-attend","My Attendance"],["s-pay","Payments"],["s-trial","Free Trial"],["s-announce","Announcements"]
+  ];
+}
+function buildTabs(){
+  const pendingAdm = state.admissions.filter(a => a.status === "new").length;
+  const pendingUsr = state.users.filter(u => u.status === "pending").length;
+  $("#tabsbar").innerHTML = tabsForRole().map(([id,label]) => {
+    let badge = "";
+    if (isAdmin() && id === "admissions" && pendingAdm) badge = `<span class="n">${pendingAdm}</span>`;
+    if (isAdmin() && id === "users" && pendingUsr) badge = `<span class="n">${pendingUsr}</span>`;
+    return `<button data-tab="${id}" class="${state.tab===id?"on":""}">${label}${badge}</button>`;
+  }).join("");
+  $$("#tabsbar [data-tab]").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; render(); });
+}
+
+/* ---------------- render dispatch ---------------- */
+function render(){
+  if (!state.profile || state.profile.status !== "active") return;
+  buildTabs();
+  const m = $("#main");
+  const V = {
+    "overview": vAdminOverview, "admissions": vAdmissions, "students": vStudents, "teachers": vTeachers,
+    "courses": vCourses, "batches": vBatches, "sessions": vSessionsAdmin, "payments": vPaymentsAdmin,
+    "users": vUsers, "announce": vAnnouncements,
+    "t-sessions": vTeacherSessions, "t-batches": vTeacherBatches, "t-oto": vTeacherOto,
+    "t-attend": vTeacherAttendance, "t-announce": vAnnouncements,
+    "s-home": vStudentHome, "s-sessions": vStudentSessions, "s-attend": vStudentAttendance,
+    "s-pay": vStudentPayments, "s-trial": vStudentTrial, "s-announce": vAnnouncements
+  };
+  m.innerHTML = (V[state.tab] || vAdminOverview)();
+  bindView(m);
+}
+const emptyBox = (title, sub) => `<div class="empty"><b>${esc(title)}</b>${esc(sub||"")}</div>`;
+const statusTag = s => {
+  const map = { live:"green", active:"green", paid:"green", present:"green", enrolled:"green", open:"green",
+    draft:"gold", pending:"gold", due:"gold", late:"gold", waiting:"gold", contacted:"gold", "trial-booked":"gold",
+    absent:"red", declined:"red", inactive:"red", completed:"", new:"gold" };
+  return `<span class="tag ${map[s]||""}">${esc(s)}</span>`;
+};
+
+/* =====================================================================
+   ADMIN VIEWS
+   ===================================================================== */
+function vAdminOverview(){
+  const activeBatches = state.batches.filter(b => b.status === "Active" || b.status === "Open");
+  const seats = activeBatches.reduce((n,b) => n + batchSeats(b), 0);
+  const pendingAdm = state.admissions.filter(a => a.status === "new");
+  const duePay = state.payments.filter(p => p.status === "due" || p.status === "pending");
+  const upcoming = state.sessions.filter(s => s.startsAt && s.startsAt.toDate() >= new Date(Date.now() - 3*3600*1000)).slice(0,5);
+  return `<h2>Assalamu alaikum, ${esc(state.profile.name.split(" ")[0])}</h2>
+  <p class="lede">Everything at Rushd Academy, updating live.</p>
+  <div class="stats">
+    <div class="stat"><b>${activeBatches.length}</b><span>Active batches</span></div>
+    <div class="stat"><b>${students().length}</b><span>Total students</span></div>
+    <div class="stat"><b>${seats}</b><span>Available seats</span></div>
+    <div class="stat"><b>${pendingAdm.length}</b><span>Pending admissions</span></div>
+    <div class="stat"><b>${duePay.length}</b><span>Unpaid / due payments</span></div>
+    <div class="stat"><b>${teachers().length}</b><span>Teachers</span></div>
+  </div>
+  <p class="secttl">Next sessions</p>
+  ${upcoming.length ? upcoming.map(sessionCard).join("") : emptyBox("No upcoming sessions", "Create a session from the Sessions tab once a batch or one-to-one student is set up.")}
+  <p class="secttl">Newest admissions</p>
+  ${pendingAdm.length ? pendingAdm.slice(0,3).map(admissionCard).join("") : emptyBox("No new admissions", "New applications and free-trial bookings will appear here.")}
+  <p class="secttl">Latest announcements</p>
+  ${state.announcements.length ? state.announcements.slice(0,2).map(announcementCard).join("") : emptyBox("No announcements yet", "Post one from the Announcements tab.")}`;
+}
+
+function admissionCard(a){
+  const course = a.courseName || (courseById(a.courseId)||{}).name || "—";
+  return `<div class="card">
+    <div class="row between"><h3>${esc(a.studentName)}</h3>${statusTag(a.status)}</div>
+    <p class="meta">${esc(course)} · ${a.mode === "one-to-one" ? "One-to-One" : "Group batch"} · ${esc(a.timezone||"")}
+    ${a.isChild ? `<br/>Child — parent: ${esc(a.parentName||"")} (${esc(a.parentPhone||"")})` : ""}
+    ${a.phone ? `<br/>Phone/WhatsApp: ${esc(a.phone)}` : ""}${a.email ? ` · ${esc(a.email)}` : ""}
+    ${a.note ? `<br/>Note: ${esc(a.note)}` : ""}<br/>Received ${fmtDT(a.createdAt)}</p>
+    <div class="row" style="margin-top:8px">
+      ${a.status !== "enrolled" && a.status !== "declined" ? `
+        ${a.status === "new" ? `<button class="btn sm ghost" data-act="adm-status" data-id="${a.id}" data-v="contacted">Mark contacted</button>` : ""}
+        ${a.status === "contacted" ? `<button class="btn sm ghost" data-act="adm-status" data-id="${a.id}" data-v="trial-booked">Trial booked</button>` : ""}
+        <button class="btn sm" data-act="adm-convert" data-id="${a.id}">Convert to enrollment</button>
+        <button class="btn sm danger" data-act="adm-status" data-id="${a.id}" data-v="declined">Decline</button>` : ""}
+    </div></div>`;
+}
+function vAdmissions(){
+  const list = state.admissions;
+  return `<h2>Admissions inbox</h2>
+  <p class="lede">Applications and free-trial bookings. Convert one into a real enrollment when the student is ready — batch capacity is checked automatically.</p>
+  <div class="row" style="margin-bottom:12px"><button class="btn" data-act="adm-add">+ Add admission manually</button></div>
+  ${list.length ? list.map(admissionCard).join("") : emptyBox("No admissions yet", "When a student books free trial classes or applies, it will appear here.")}`;
+}
+
+function userCard(u, extra){
+  return `<div class="card">
+    <div class="row between"><h3>${esc(u.name)}</h3><span class="row">${statusTag(u.status)}<span class="chip ${u.role}">${esc(u.role.toUpperCase())}</span></span></div>
+    <p class="meta">${esc(u.email)}${u.phone ? " · " + esc(u.phone) : ""}${u.timezone ? " · " + esc(u.timezone) : ""}${u.country ? " · " + esc(u.country) : ""}
+    ${u.isChild ? `<br/>Child account — parent: ${esc(u.parentName||"")} (${esc(u.parentPhone||"")})` : ""}
+    <br/>Joined ${fmtDT(u.createdAt)}</p>
+    ${extra||""}</div>`;
+}
+function vStudents(){
+  const list = students();
+  const enrOf = sid => state.enrollments.filter(e => e.studentId === sid);
+  return `<h2>Students</h2><p class="lede">Every active student account, with their enrollments.</p>
+  ${list.length ? list.map(u => {
+    const es = enrOf(u.id);
+    return userCard(u, `<div style="margin-top:6px">${es.length ? es.map(e => `<span class="tag green">${esc(e.courseName||"")} · ${e.mode==="one-to-one"?"1-to-1":"Group"} · ${esc(e.status)}</span> `).join("") : `<span class="meta">Not enrolled in any course yet — convert an admission to enrol them.</span>`}</div>`);
+  }).join("") : emptyBox("No students yet", "New admissions will appear here once students sign up and are approved.")}`;
+}
+function vTeachers(){
+  const list = teachers();
+  return `<h2>Teachers</h2><p class="lede">Active teacher accounts and the batches they run.</p>
+  ${list.length ? list.map(u => {
+    const bs = state.batches.filter(b => b.teacherId === u.id);
+    const oto = state.enrollments.filter(e => e.teacherId === u.id && e.mode === "one-to-one" && e.status === "active");
+    return userCard(u, `<p class="meta" style="margin-top:6px">${bs.length} batch(es) · ${oto.length} one-to-one student(s)${bs.length ? "<br/>" + bs.map(b=>esc(b.name)).join(", ") : ""}</p>`);
+  }).join("") : emptyBox("No teachers yet", "Approve a teacher sign-up from the Accounts tab, or change your own role there to also teach.")}`;
+}
+
+function vCourses(){
+  const list = state.courses.slice().sort((a,b)=>(a.order||99)-(b.order||99));
+  return `<h2>Courses</h2><p class="lede">Only <b>live</b> courses appear in admissions and batch creation. Every course runs in both Group and One-to-One mode, and the 3 free trial classes apply to both.</p>
+  <div class="row" style="margin-bottom:12px"><button class="btn" data-act="course-add">+ Add course</button></div>
+  ${list.length ? list.map(c => `<div class="card">
+    <div class="row between"><h3>${esc(c.name)}</h3>${statusTag(c.status)}</div>
+    <p class="meta">${esc(c.audience||"Kids & Adults")} · Group + One-to-One</p>
+    <p style="margin:6px 0 0">${esc(c.description||"")}</p>
+    <div class="row" style="margin-top:10px">
+      <button class="btn sm ghost" data-act="course-edit" data-id="${c.id}">Edit</button>
+      <button class="btn sm ghost" data-act="course-toggle" data-id="${c.id}">${c.status==="live" ? "Move to draft" : "Make live"}</button>
+      <button class="btn sm danger" data-act="course-del" data-id="${c.id}">Delete</button>
+    </div></div>`).join("") : emptyBox("No courses yet", "The launch catalogue will be added automatically.")}`;
+}
+
+function batchCard(b, manage){
+  const enr = batchEnrolled(b.id), wait = batchWaiting(b.id);
+  const course = (courseById(b.courseId)||{}).name || b.courseName || "—";
+  return `<div class="card">
+    <div class="row between"><h3>${esc(b.name)}</h3>${statusTag(b.status.toLowerCase())}</div>
+    <p class="meta">${esc(course)} · Teacher: ${esc(b.teacherName || userName(b.teacherId))}<br/>
+    ${esc((b.days||[]).join(", "))} · ${esc(b.time||"")} (${esc(b.timezone||"")})<br/>
+    Seats: ${enr}/${Number(b.capacity)||0} filled · ${batchSeats(b)} available${wait.length ? ` · ${wait.length} on waiting list` : ""}</p>
+    ${b.classLink ? `<div class="row" style="margin-top:8px"><a class="btn sm gold" href="${esc(b.classLink)}" target="_blank" rel="noopener">Join class</a></div>` : ""}
+    ${manage ? `<div class="row" style="margin-top:10px">
+      <button class="btn sm ghost" data-act="batch-edit" data-id="${b.id}">Edit</button>
+      <button class="btn sm ghost" data-act="batch-session" data-id="${b.id}">+ Session</button>
+      <button class="btn sm danger" data-act="batch-del" data-id="${b.id}">Delete</button></div>
+    ${wait.length ? `<p class="secttl">Waiting list</p>` + wait.map(w => `<div class="row between" style="padding:6px 0;border-top:1px solid var(--line)">
+        <span>${esc(w.studentName)} <span class="meta">(${esc(w.courseName||"")})</span></span>
+        <span class="row"><button class="btn sm" data-act="wait-confirm" data-id="${w.id}" ${batchSeats(b) ? "" : "disabled"}>Confirm seat</button>
+        <button class="btn sm danger" data-act="wait-remove" data-id="${w.id}">Remove</button></span></div>`).join("") : ""}` : ""}
+  </div>`;
+}
+function vBatches(){
+  return `<h2>Batches</h2><p class="lede">Group classes. A full batch cannot take new enrollments — extra students join its waiting list instead.</p>
+  <div class="row" style="margin-bottom:12px"><button class="btn" data-act="batch-add">+ Create batch</button></div>
+  ${state.batches.length ? state.batches.map(b => batchCard(b, true)).join("") : emptyBox("No batches yet", "Create the first batch — pick a live course and a teacher.")}`;
+}
+
+function vSessionsAdmin(){
+  const now = new Date(Date.now() - 3*3600*1000);
+  const up = state.sessions.filter(s => s.startsAt && s.startsAt.toDate() >= now);
+  const past = state.sessions.filter(s => !s.startsAt || s.startsAt.toDate() < now).reverse();
+  return `<h2>Sessions</h2><p class="lede">Scheduled classes for batches and one-to-one students. Attendance is marked from a session.</p>
+  <div class="row" style="margin-bottom:12px"><button class="btn" data-act="session-add">+ Schedule session</button></div>
+  <p class="secttl">Upcoming</p>
+  ${up.length ? up.map(sessionCard).join("") : emptyBox("No upcoming sessions", "Schedule a session for a batch or a one-to-one student.")}
+  ${past.length ? `<p class="secttl">Past</p>` + past.slice(0,10).map(sessionCard).join("") : ""}`;
+}
+function sessionCard(s){
+  const when = s.startsAt ? s.startsAt.toDate() : null;
+  const mine = isStudent();
+  const canMark = isAdmin() || (isTeacher() && s.teacherId === state.profile.id);
+  return `<div class="card">
+    <div class="row between"><h3>${esc(s.title || s.courseName || "Class")}</h3><span class="tag green">${when ? when.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"}) : ""}</span></div>
+    <p class="meta">${when ? when.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}) : ""} · ${esc(s.courseName||"")} · ${s.mode === "one-to-one" ? "One-to-One" : "Group"} · Teacher: ${esc(s.teacherName || userName(s.teacherId))}
+    ${!mine ? `<br/>Students: ${esc((s.studentNames||[]).join(", ") || "—")}` : ""}</p>
+    <div class="row" style="margin-top:8px">
+      ${s.classLink ? `<a class="btn sm gold" href="${esc(s.classLink)}" target="_blank" rel="noopener">Join class</a>` : `<span class="meta">No class link set yet</span>`}
+      ${canMark ? `<button class="btn sm ghost" data-act="session-attend" data-id="${s.id}">Mark attendance</button>
+      <button class="btn sm danger" data-act="session-del" data-id="${s.id}">Delete</button>` : ""}
+    </div></div>`;
+}
+
+function vPaymentsAdmin(){
+  const list = state.payments;
+  const rows = list.map(p => `<tr>
+    <td><b>${esc(p.invoiceNo||"")}</b><br/><span class="meta">${fmtDate(p.date)}</span></td>
+    <td>${esc(p.studentName||"")}</td>
+    <td>${money(p.amount, p.currency)}<br/><span class="meta">${esc(p.method||"")}</span></td>
+    <td>${statusTag(p.status)}</td>
+    <td><div class="row">
+      ${p.status !== "paid" ? `<button class="btn sm" data-act="pay-paid" data-id="${p.id}">Mark paid</button>` : ""}
+      <button class="btn sm danger" data-act="pay-del" data-id="${p.id}">Delete</button></div></td></tr>`).join("");
+  return `<h2>Payments</h2><p class="lede">Recorded manually by admin (no online gateway in Phase 1). Invoice numbers are generated automatically in sequence. Students only ever see their own payments.</p>
+  <div class="row" style="margin-bottom:12px"><button class="btn" data-act="pay-add">+ Record payment</button></div>
+  ${list.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Invoice</th><th>Student</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+    : emptyBox("No payments recorded yet", "Record the first payment when a student pays or a fee falls due.")}`;
+}
+
+function vUsers(){
+  const pending = state.users.filter(u => u.status === "pending");
+  const others = state.users.filter(u => u.status !== "pending");
+  const actions = u => u.id === state.profile.id
+    ? `<p class="meta" style="margin-top:6px">This is your own account.</p>`
+    : `<div class="row" style="margin-top:8px">
+        ${u.status === "pending" ? `<button class="btn sm" data-act="user-approve" data-id="${u.id}">Approve</button>` : ""}
+        <button class="btn sm ghost" data-act="user-role" data-id="${u.id}">Change role</button>
+        ${u.status === "active" ? `<button class="btn sm danger" data-act="user-deactivate" data-id="${u.id}">Deactivate</button>` : ""}
+        ${u.status === "inactive" ? `<button class="btn sm" data-act="user-activate" data-id="${u.id}">Reactivate</button>` : ""}
+        <button class="btn sm danger" data-act="user-remove" data-id="${u.id}">Remove profile</button>
+      </div>`;
+  return `<h2>Accounts &amp; approvals</h2><p class="lede">New sign-ups wait here until you approve them and confirm their role. You can also change any user's role or deactivate an account.</p>
+  <p class="secttl">Waiting for approval (${pending.length})</p>
+  ${pending.length ? pending.map(u => userCard(u, actions(u))).join("") : emptyBox("No pending accounts", "New sign-ups needing approval will appear here.")}
+  <p class="secttl">All accounts</p>
+  ${others.length ? others.map(u => userCard(u, actions(u))).join("") : emptyBox("No accounts yet", "Accounts will appear here.")}`;
+}
+
+function announcementCard(a){
+  const scope = a.scope === "batch" ? "Batch: " + ((batchById(a.batchId)||{}).name || "") : "Everyone";
+  const canDel = isAdmin() || a.authorId === state.profile.id;
+  return `<div class="card"><div class="row between"><h3>${esc(a.title)}</h3><span class="tag gold">${esc(scope)}</span></div>
+  <p style="margin:5px 0 0">${esc(a.body)}</p>
+  <p class="meta" style="margin-top:6px">${esc(a.authorName||"")} · ${fmtDT(a.createdAt)}</p>
+  ${canDel ? `<div class="row" style="margin-top:8px"><button class="btn sm danger" data-act="ann-del" data-id="${a.id}">Delete</button></div>` : ""}</div>`;
+}
+function vAnnouncements(){
+  let form = "";
+  if (isAdmin()) {
+    form = `<div class="card"><h3>Post an announcement</h3><p class="meta">Visible to all signed-in students and teachers.</p>
+      <div class="row" style="margin-top:8px"><button class="btn" data-act="ann-add-all">+ New announcement</button></div></div>`;
+  } else if (isTeacher()) {
+    form = `<div class="card"><h3>Announce to your batch</h3><p class="meta">Only students in that batch will see it.</p>
+      <div class="row" style="margin-top:8px"><button class="btn" data-act="ann-add-batch">+ New batch announcement</button></div></div>`;
+  }
+  const mine = state.announcements.filter(a => {
+    if (isAdmin() || isTeacher()) return true;
+    if (a.scope === "all") return true;
+    if (a.scope === "batch") return myEnrollments().some(e => e.batchId === a.batchId && e.status === "active");
+    return false;
+  });
+  return `<h2>Announcements</h2><p class="lede">News from the academy.</p>${form}
+  ${mine.length ? mine.map(announcementCard).join("") : emptyBox("No announcements yet", "Announcements from the academy will appear here.")}`;
+}
+
+/* =====================================================================
+   TEACHER VIEWS
+   ===================================================================== */
+function vTeacherSessions(){
+  const now = new Date(Date.now() - 3*3600*1000);
+  const up = state.sessions.filter(s => s.startsAt && s.startsAt.toDate() >= now);
+  const today = up.filter(s => s.startsAt.toDate().toDateString() === new Date().toDateString());
+  const later = up.filter(s => s.startsAt.toDate().toDateString() !== new Date().toDateString());
+  return `<h2>My sessions</h2><p class="lede">Your upcoming classes. Attendance is marked from each session.</p>
+  <div class="row" style="margin-bottom:12px"><button class="btn" data-act="session-add">+ Schedule session</button></div>
+  <p class="secttl">Today</p>
+  ${today.length ? today.map(sessionCard).join("") : emptyBox("No classes today", "Enjoy the quiet — your next sessions are below.")}
+  <p class="secttl">Coming up</p>
+  ${later.length ? later.map(sessionCard).join("") : emptyBox("No upcoming sessions", "Schedule a session for one of your batches or one-to-one students.")}`;
+}
+function vTeacherBatches(){
+  const mine = state.batches;
+  return `<h2>My batches</h2><p class="lede">The group classes you teach.</p>
+  ${mine.length ? mine.map(b => batchCard(b, false)).join("") : emptyBox("No batches assigned yet", "When the admin assigns you a batch, it will appear here.")}`;
+}
+function enrollmentCardTeacher(e){
+  const stu = userById(e.studentId);
+  return `<div class="card">
+    <div class="row between"><h3>${esc(e.studentName)}</h3>${statusTag(e.status)}</div>
+    <p class="meta">${esc(e.courseName||"")} · One-to-One${stu && stu.timezone ? " · Student timezone: " + esc(stu.timezone) : ""}
+    ${e.schedule ? `<br/>Schedule: ${esc(e.schedule)}` : ""}${stu && stu.phone ? `<br/>WhatsApp: ${esc(stu.phone)}` : ""}</p>
+    ${e.classLink ? `<div class="row" style="margin-top:8px"><a class="btn sm gold" href="${esc(e.classLink)}" target="_blank" rel="noopener">Join class</a></div>` : ""}
+    <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="note-add" data-id="${e.id}">+ Progress note</button>
+    <button class="btn sm ghost" data-act="session-add-oto" data-id="${e.id}">+ Session</button></div>
+    ${(e.progressNotes||[]).slice().reverse().map(n => `<div class="note-item">${esc(n.text)}<div class="meta">${esc(n.by||"")} · ${fmtDT(n.at)}</div></div>`).join("")}
+  </div>`;
+}
+function vTeacherOto(){
+  const mine = state.enrollments.filter(e => e.mode === "one-to-one");
+  return `<h2>My one-to-one students</h2><p class="lede">Private students you teach directly, with their progress notes.</p>
+  ${mine.length ? mine.map(enrollmentCardTeacher).join("") : emptyBox("No one-to-one students yet", "When the admin assigns you a one-to-one student, they will appear here.")}`;
+}
+function vTeacherAttendance(){
+  const now = new Date(Date.now() - 3*3600*1000);
+  const past = state.sessions.filter(s => !s.startsAt || s.startsAt.toDate() < now).reverse().slice(0,15);
+  return `<h2>Attendance</h2><p class="lede">Open a recent session to mark or correct attendance.</p>
+  ${past.length ? past.map(sessionCard).join("") : emptyBox("No past sessions yet", "Once you have held a class, you can mark attendance for it here.")}`;
+}
+
+/* =====================================================================
+   STUDENT VIEWS
+   ===================================================================== */
+function vStudentHome(){
+  const es = myEnrollments();
+  const now = new Date(Date.now() - 3*3600*1000);
+  const next = state.sessions.filter(s => s.startsAt && s.startsAt.toDate() >= now).slice(0,3);
+  const cards = es.map(e => {
+    if (e.status === "waiting") {
+      const b = batchById(e.batchId);
+      return `<div class="card"><div class="row between"><h3>${esc(e.courseName||"")}</h3>${statusTag("waiting")}</div>
+      <p class="meta">You are on the waiting list for <b>${esc(b ? b.name : "this batch")}</b> — the batch is currently full. The academy will confirm your seat as soon as one opens.</p></div>`;
+    }
+    if (e.mode === "one-to-one") {
+      return `<div class="card"><div class="row between"><h3>${esc(e.courseName||"")}</h3><span class="tag green">One-to-One</span></div>
+      <p class="meta">Your teacher: <b>${esc(e.teacherName || userName(e.teacherId))}</b>${e.schedule ? `<br/>Schedule: ${esc(e.schedule)}` : ""}</p>
+      ${e.classLink ? `<div class="row" style="margin-top:8px"><a class="btn sm gold" href="${esc(e.classLink)}" target="_blank" rel="noopener">Join class</a></div>` : ""}
+      ${(e.progressNotes||[]).slice().reverse().map(n => `<div class="note-item"><b>Teacher's note:</b> ${esc(n.text)}<div class="meta">${fmtDT(n.at)}</div></div>`).join("")}</div>`;
+    }
+    const b = batchById(e.batchId);
+    return `<div class="card"><div class="row between"><h3>${esc(e.courseName||"")}</h3><span class="tag green">Group batch</span></div>
+    ${b ? `<p class="meta"><b>${esc(b.name)}</b> · Teacher: ${esc(b.teacherName || userName(b.teacherId))}<br/>${esc((b.days||[]).join(", "))} · ${esc(b.time||"")} (${esc(b.timezone||"")})</p>
+    ${b.classLink ? `<div class="row" style="margin-top:8px"><a class="btn sm gold" href="${esc(b.classLink)}" target="_blank" rel="noopener">Join class</a></div>` : ""}`
+    : `<p class="meta">Batch details will appear here shortly.</p>`}
+    ${(e.progressNotes||[]).slice().reverse().map(n => `<div class="note-item"><b>Teacher's note:</b> ${esc(n.text)}<div class="meta">${fmtDT(n.at)}</div></div>`).join("")}</div>`;
+  }).join("");
+  return `<h2>Assalamu alaikum, ${esc(state.profile.name.split(" ")[0])}</h2>
+  <p class="lede bn">আপনার ক্লাস, সময় আর অগ্রগতি — সব এক জায়গায়।</p>
+  <p class="secttl">My courses</p>
+  ${es.length ? cards : emptyBox("You are not enrolled yet", "Book your 3 free trial classes from the Free Trial tab — the academy will set up your course after that.")}
+  <p class="secttl">Coming up</p>
+  ${next.length ? next.map(sessionCard).join("") : emptyBox("No upcoming sessions", "Your next class times will appear here once scheduled.")}`;
+}
+function vStudentSessions(){
+  const now = new Date(Date.now() - 3*3600*1000);
+  const up = state.sessions.filter(s => s.startsAt && s.startsAt.toDate() >= now);
+  const past = state.sessions.filter(s => !s.startsAt || s.startsAt.toDate() < now).reverse().slice(0,10);
+  return `<h2>My sessions</h2><p class="lede">Your class schedule. Tap “Join class” when it's time.</p>
+  ${up.length ? up.map(sessionCard).join("") : emptyBox("No upcoming sessions", "Your teacher will schedule your classes here.")}
+  ${past.length ? `<p class="secttl">Past classes</p>` + past.map(sessionCard).join("") : ""}`;
+}
+function vStudentAttendance(){
+  const list = state.attendance.slice().sort((a,b) => (b.sessionStartsAt||"") < (a.sessionStartsAt||"") ? -1 : 1);
+  return `<h2>My attendance</h2><p class="lede">Your record for each class.</p>
+  ${list.length ? list.map(a => `<div class="card"><div class="row between"><h3>${esc(a.sessionTitle||a.courseName||"Class")}</h3>${statusTag(a.status)}</div>
+    <p class="meta">${a.sessionStartsAt ? fmtDate(a.sessionStartsAt) : ""} · ${esc(a.courseName||"")}</p></div>`).join("")
+    : emptyBox("No attendance recorded yet", "After your first class, your attendance will show here.")}`;
+}
+function vStudentPayments(){
+  const list = state.payments;
+  const due = list.filter(p => p.status !== "paid");
+  const rows = list.map(p => `<tr><td><b>${esc(p.invoiceNo||"")}</b><br/><span class="meta">${fmtDate(p.date)}</span></td>
+    <td>${money(p.amount, p.currency)}<br/><span class="meta">${esc(p.method||"")}${p.note ? " · " + esc(p.note) : ""}</span></td>
+    <td>${statusTag(p.status)}</td></tr>`).join("");
+  return `<h2>My payments &amp; invoices</h2><p class="lede">Only your own payments are shown here.</p>
+  ${due.length ? `<div class="card" style="border-color:var(--gold)"><b>${due.length} payment(s) outstanding.</b><p class="meta" style="margin:4px 0 0">Please contact the academy on WhatsApp if you have a question about a due payment.</p></div>` : ""}
+  ${list.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Invoice</th><th>Amount</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    : emptyBox("No payments yet", "When a fee is recorded for you, the invoice will appear here.")}`;
+}
+function vStudentTrial(){
+  const courses = liveCourses();
+  return `<h2>Book your 3 free trial classes</h2>
+  <p class="lede">Every course offers <b>3 completely free trial classes</b> — in a group batch or one-to-one, whichever suits you. No card, no payment, no obligation. <span class="bn">প্রথম ৩টি ক্লাস সম্পূর্ণ ফ্রি।</span></p>
+  <div class="card"><form id="trialForm">
+    <label class="f"><span>Course</span><select id="trCourse" required>${courses.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></label>
+    <label class="f"><span>How would you like to learn?</span><select id="trMode"><option value="group">Group batch (learn with a small group)</option><option value="one-to-one">One-to-One (private teacher)</option></select></label>
+    <label class="f"><span>Anything we should know? (optional)</span><textarea id="trNote" placeholder="Preferred days/times, current level…"></textarea></label>
+    <button class="btn block gold" type="submit">Request free trial classes</button>
+    <p class="meta" style="margin:10px 0 0">Your request goes straight to the academy admin, who will contact you on WhatsApp to arrange the classes.</p>
+  </form></div>
+  <p class="secttl">Courses you can try</p>
+  ${courses.length ? courses.map(c => `<div class="card"><h3>${esc(c.name)}</h3><p class="meta">${esc(c.audience||"Kids & Adults")}</p><p style="margin:5px 0 0">${esc(c.description||"")}</p></div>`).join("") : emptyBox("No live courses right now", "Please check back soon.")}`;
+}
+
+/* =====================================================================
+   ACTIONS
+   ===================================================================== */
+async function nextInvoiceNo(){
+  const ref = db.collection("meta").doc("counters");
+  let no = "";
+  await db.runTransaction(async tx => {
+    const snap = await tx.get(ref);
+    const cur = snap.exists ? (snap.data().invoiceSeq || 0) : 0;
+    const next = cur + 1;
+    tx.set(ref, { invoiceSeq: next }, { merge: true });
+    no = "RA-" + new Date().getFullYear() + "-" + String(next).padStart(4, "0");
+  });
+  return no;
+}
+const courseOpts = (liveOnly, v) => (liveOnly ? liveCourses() : state.courses).map(c => [c.id, c.name + (c.status !== "live" ? " (draft)" : "")]);
+const teacherOpts = () => teachers().map(t => [t.id, t.name]);
+const studentOpts = () => students().map(s => [s.id, s.name]);
+const daysOpts = ["Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday","Friday"];
+
+function bindView(root){
+  $$("[data-act]", root).forEach(el => el.addEventListener("click", () => handleAct(el.dataset.act, el.dataset.id, el.dataset)));
+  const tf = $("#trialForm", root);
+  if (tf) tf.addEventListener("submit", submitTrial);
+}
+
+async function submitTrial(e){
+  e.preventDefault();
+  const p = state.profile;
+  const c = courseById($("#trCourse").value);
+  try {
+    await db.collection("admissions").add({
+      studentName: p.name, studentUid: p.id, email: p.email, phone: p.phone || "",
+      courseId: c.id, courseName: c.name, mode: $("#trMode").value,
+      timezone: p.timezone || "", isChild: !!p.isChild,
+      parentName: p.parentName || "", parentPhone: p.parentPhone || "",
+      note: $("#trNote").value.trim(), status: "new", type: "trial",
+      createdAt: FieldValue.serverTimestamp()
+    });
+    toast("Trial classes requested — the academy will contact you on WhatsApp.");
+    $("#trNote").value = "";
+  } catch(err){ toast("Could not send the request. Please try again.", true); }
+}
+
+async function handleAct(act, id, ds){
+  const C = n => db.collection(n);
+  try {
+    /* ---------- admissions ---------- */
+    if (act === "adm-status") {
+      if (ds.v === "declined" && !(await confirmDlg("Decline this admission?", "The applicant will not be enrolled. You can still see the record in the inbox.", "Decline"))) return;
+      await C("admissions").doc(id).update({ status: ds.v });
+      toast("Admission updated.");
+    }
+    if (act === "adm-add") {
+      if (!liveCourses().length) { toast("No live courses yet — make a course live first.", true); return; }
+      const d = await formSheet("Add admission", "For enquiries received by phone or WhatsApp.", [
+        F.text("studentName","Student name","","Full name",true),
+        F.text("phone","Phone / WhatsApp","","+880 …"),
+        F.text("email","Email","","optional"),
+        F.sel("courseId","Course", courseOpts(true)),
+        F.sel("mode","Mode", [["group","Group batch"],["one-to-one","One-to-One"]]),
+        F.text("timezone","Student timezone","","e.g. Europe/London"),
+        F.text("parentName","Parent name (for children)","",""),
+        F.text("parentPhone","Parent phone (for children)","",""),
+        F.area("note","Note","","Anything to remember")
+      ].join(""), "Add admission");
+      if (!d) return;
+      const c = courseById(d.courseId);
+      await C("admissions").add({ studentName: d.studentName, phone: d.phone, email: d.email, courseId: d.courseId,
+        courseName: c ? c.name : "", mode: d.mode, timezone: d.timezone, isChild: !!d.parentName,
+        parentName: d.parentName, parentPhone: d.parentPhone, note: d.note, status: "new", type: "manual",
+        createdAt: FieldValue.serverTimestamp() });
+      toast("Admission added to the inbox.");
+    }
+    if (act === "adm-convert") {
+      const a = state.admissions.find(x => x.id === id); if (!a) return;
+      const courseBatches = state.batches.filter(b => b.courseId === a.courseId && b.status !== "Completed");
+      const fields = [
+        F.sel("mode","Mode", [["group","Group batch"],["one-to-one","One-to-One"]], a.mode),
+        F.sel("studentId","Student account (if they have signed up)", [["", "— Not linked —"]].concat(studentOpts()), a.studentUid || ""),
+        F.sel("batchId","Batch (group mode)", courseBatches.length ? courseBatches.map(b => [b.id, `${b.name} — ${batchSeats(b)} seat(s) free`]) : [["", "No batches for this course yet"]]),
+        F.sel("teacherId","Teacher (one-to-one mode)", teacherOpts().length ? teacherOpts() : [["", "No active teachers yet"]]),
+        F.text("schedule","Schedule (one-to-one)", a.schedule || "", "e.g. Sat & Tue, 7:00 PM"),
+        F.url("classLink","Class link (one-to-one)", "")
+      ].join("");
+      const d = await formSheet("Convert “" + a.studentName + "”", "Creates an enrollment in " + (a.courseName||"the course") + ". If the chosen batch is full, the student joins its waiting list instead.", fields, "Create enrollment");
+      if (!d) return;
+      const studentId = d.studentId || a.studentUid || "";
+      const base = { studentId, studentName: a.studentName, courseId: a.courseId, courseName: a.courseName,
+        createdAt: FieldValue.serverTimestamp(), progressNotes: [] };
+      if (d.mode === "group") {
+        const b = batchById(d.batchId);
+        if (!b) { toast("Please choose a batch for group mode.", true); return; }
+        const full = batchSeats(b) <= 0;
+        await C("enrollments").add(Object.assign(base, { mode:"group", batchId: b.id, teacherId: b.teacherId,
+          teacherName: b.teacherName || userName(b.teacherId), status: full ? "waiting" : "active" }));
+        await C("admissions").doc(id).update({ status: "enrolled" });
+        toast(full ? "Batch is full — " + a.studentName + " is on its waiting list." : "Enrolled into " + b.name + ".");
+      } else {
+        if (!d.teacherId) { toast("Please choose a teacher for one-to-one mode.", true); return; }
+        await C("enrollments").add(Object.assign(base, { mode:"one-to-one", batchId: "", teacherId: d.teacherId,
+          teacherName: userName(d.teacherId), schedule: d.schedule, classLink: d.classLink, status: "active" }));
+        await C("admissions").doc(id).update({ status: "enrolled" });
+        toast("One-to-one enrollment created.");
+      }
+    }
+    /* ---------- courses ---------- */
+    if (act === "course-add" || act === "course-edit") {
+      const c = act === "course-edit" ? courseById(id) : null;
+      const d = await formSheet(c ? "Edit course" : "Add course", "", [
+        F.text("name","Course name", c ? c.name : "","",true),
+        F.text("audience","Audience", c ? c.audience : "Kids & Adults"),
+        F.sel("status","Status", [["live","Live"],["draft","Draft"]], c ? c.status : "draft"),
+        F.area("description","Description", c ? c.description : "", "What students learn — mention tajweed for Quran courses")
+      ].join(""), "Save course");
+      if (!d) return;
+      if (c) await C("courses").doc(id).update(d);
+      else await C("courses").add(Object.assign(d, { order: state.courses.length + 1, createdAt: FieldValue.serverTimestamp() }));
+      toast("Course saved.");
+    }
+    if (act === "course-toggle") {
+      const c = courseById(id);
+      await C("courses").doc(id).update({ status: c.status === "live" ? "draft" : "live" });
+      toast("Course is now " + (c.status === "live" ? "a draft" : "live") + ".");
+    }
+    if (act === "course-del") {
+      if (!(await confirmDlg("Delete this course?", "Batches and enrollments already using it keep their saved course name, but the course disappears from lists.", "Delete course"))) return;
+      await C("courses").doc(id).delete(); toast("Course deleted.");
+    }
+    /* ---------- batches ---------- */
+    if (act === "batch-add" || act === "batch-edit") {
+      const b = act === "batch-edit" ? batchById(id) : null;
+      if (!liveCourses().length) { toast("No live courses yet.", true); return; }
+      if (!teachers().length) { toast("No active teachers yet — approve a teacher in Accounts first.", true); return; }
+      const dayChecks = daysOpts.map(dy => `<label class="check" style="margin:0 14px 6px 0;display:inline-flex"><input type="checkbox" name="day_${dy}" ${(b && (b.days||[]).includes(dy)) ? "checked" : ""}/> <span>${dy}</span></label>`).join("");
+      const d = await formSheet(b ? "Edit batch" : "Create batch", "", [
+        F.text("name","Batch name", b ? b.name : "", "e.g. Noorani Qaida — Morning (Kids)", true),
+        F.sel("courseId","Course", courseOpts(true), b ? b.courseId : ""),
+        F.sel("teacherId","Teacher", teacherOpts(), b ? b.teacherId : ""),
+        F.num("capacity","Capacity (seats)", b ? b.capacity : 10),
+        `<label class="f"><span>Class days</span><div>${dayChecks}</div></label>`,
+        F.time("time","Class time", b ? b.time : ""),
+        F.text("timezone","Timezone", b ? b.timezone : (state.profile.timezone || "Asia/Dhaka"), "e.g. Asia/Dhaka"),
+        F.sel("status","Status", [["Draft","Draft"],["Open","Open"],["Active","Active"],["Completed","Completed"]], b ? b.status : "Draft"),
+        F.url("classLink","Class link (Zoom / Meet)", b ? b.classLink : "")
+      ].join(""), "Save batch");
+      if (!d) return;
+      const days = daysOpts.filter(dy => d["day_"+dy]);
+      const payload = { name: d.name, courseId: d.courseId, courseName: (courseById(d.courseId)||{}).name || "",
+        teacherId: d.teacherId, teacherName: userName(d.teacherId), capacity: Number(d.capacity)||0,
+        days, time: d.time, timezone: d.timezone, status: d.status, classLink: d.classLink };
+      if (b) await C("batches").doc(id).update(payload);
+      else await C("batches").add(Object.assign(payload, { createdAt: FieldValue.serverTimestamp() }));
+      toast("Batch saved.");
+    }
+    if (act === "batch-del") {
+      if (!(await confirmDlg("Delete this batch?", "Enrollments in it will lose their batch. This cannot be undone.", "Delete batch"))) return;
+      await C("batches").doc(id).delete(); toast("Batch deleted.");
+    }
+    if (act === "batch-session") { openSessionForm({ batchId: id }); }
+    if (act === "wait-confirm") {
+      const w = state.enrollments.find(e => e.id === id); if (!w) return;
+      const b = batchById(w.batchId);
+      if (b && batchSeats(b) <= 0) { toast("That batch is still full.", true); return; }
+      await C("enrollments").doc(id).update({ status: "active" });
+      toast(w.studentName + " now has a confirmed seat.");
+    }
+    if (act === "wait-remove") {
+      if (!(await confirmDlg("Remove from waiting list?", "The student will no longer be waiting for a seat in this batch.", "Remove"))) return;
+      await C("enrollments").doc(id).delete(); toast("Removed from waiting list.");
+    }
+    /* ---------- sessions ---------- */
+    if (act === "session-add") { openSessionForm({}); }
+    if (act === "session-add-oto") { openSessionForm({ enrollmentId: id }); }
+    if (act === "session-del") {
+      if (!(await confirmDlg("Delete this session?", "Attendance already marked for it is kept in students' records.", "Delete session"))) return;
+      await C("sessions").doc(id).delete(); toast("Session deleted.");
+    }
+    if (act === "session-attend") { openAttendance(id); }
+    /* ---------- payments ---------- */
+    if (act === "pay-add") {
+      if (!students().length) { toast("No active students yet.", true); return; }
+      const d = await formSheet("Record payment", "An invoice number is generated automatically.", [
+        F.sel("studentId","Student", studentOpts()),
+        F.num("amount","Amount",""),
+        F.sel("currency","Currency", [["USD","USD ($)"],["BDT","BDT (৳)"]]),
+        F.text("method","Method", "", "e.g. bKash, bank transfer, cash"),
+        F.sel("status","Status", [["paid","Paid"],["due","Due"],["pending","Pending"]]),
+        F.date("date","Date", todayStr()),
+        F.text("note","Note","","e.g. December fees")
+      ].join(""), "Save payment");
+      if (!d) return;
+      const invoiceNo = await nextInvoiceNo();
+      await C("payments").add({ studentId: d.studentId, studentName: userName(d.studentId), amount: Number(d.amount)||0,
+        currency: d.currency, method: d.method, status: d.status, date: d.date, note: d.note, invoiceNo,
+        createdAt: FieldValue.serverTimestamp() });
+      toast("Payment recorded — invoice " + invoiceNo + ".");
+    }
+    if (act === "pay-paid") { await C("payments").doc(id).update({ status: "paid" }); toast("Marked as paid."); }
+    if (act === "pay-del") {
+      if (!(await confirmDlg("Delete this payment record?", "Invoice numbers of other payments do not change.", "Delete payment"))) return;
+      await C("payments").doc(id).delete(); toast("Payment deleted.");
+    }
+    /* ---------- users ---------- */
+    if (act === "user-approve") {
+      const u = userById(id);
+      const d = await formSheet("Approve " + (u ? u.name : ""), "Confirm the role this account should have.", [
+        F.sel("role","Role", [["student","Student"],["teacher","Teacher"],["admin","Admin"]], u ? u.role : "student")
+      ].join(""), "Approve account");
+      if (!d) return;
+      await C("users").doc(id).update({ status: "active", role: d.role });
+      toast("Account approved as " + d.role + ".");
+    }
+    if (act === "user-role") {
+      const u = userById(id);
+      const d = await formSheet("Change role — " + (u ? u.name : ""), "Takes effect on their next login.", [
+        F.sel("role","Role", [["student","Student"],["teacher","Teacher"],["admin","Admin"]], u ? u.role : "student")
+      ].join(""), "Save role");
+      if (!d) return;
+      await C("users").doc(id).update({ role: d.role }); toast("Role updated.");
+    }
+    if (act === "user-deactivate") {
+      if (!(await confirmDlg("Deactivate this account?", "The user will no longer be able to use the panel until reactivated.", "Deactivate"))) return;
+      await C("users").doc(id).update({ status: "inactive" }); toast("Account deactivated.");
+    }
+    if (act === "user-activate") { await C("users").doc(id).update({ status: "active" }); toast("Account reactivated."); }
+    if (act === "user-remove") {
+      if (!(await confirmDlg("Remove this profile?", "The profile is deleted from the panel. Their login email may still exist in the auth system.", "Remove profile"))) return;
+      await C("users").doc(id).delete(); toast("Profile removed.");
+    }
+    /* ---------- announcements ---------- */
+    if (act === "ann-add-all" || act === "ann-add-batch") {
+      const toBatch = act === "ann-add-batch";
+      const myBatches = state.batches.filter(b => isAdmin() || b.teacherId === state.profile.id);
+      const d = await formSheet(toBatch ? "Announce to a batch" : "New announcement", "", [
+        F.text("title","Title","","",true),
+        F.area("body","Message","","Write the announcement…"),
+        toBatch ? F.sel("batchId","Batch", myBatches.map(b => [b.id, b.name])) : ""
+      ].join(""), "Post announcement");
+      if (!d) return;
+      await C("announcements").add({ title: d.title, body: d.body, scope: toBatch ? "batch" : "all",
+        batchId: toBatch ? d.batchId : "", authorId: state.profile.id, authorName: state.profile.name,
+        createdAt: FieldValue.serverTimestamp() });
+      toast("Announcement posted.");
+    }
+    if (act === "ann-del") {
+      if (!(await confirmDlg("Delete this announcement?", "", "Delete"))) return;
+      await C("announcements").doc(id).delete(); toast("Announcement deleted.");
+    }
+    /* ---------- progress notes ---------- */
+    if (act === "note-add") {
+      const e0 = state.enrollments.find(x => x.id === id); if (!e0) return;
+      const d = await formSheet("Progress note — " + e0.studentName, "The student (and parent) can read this in their panel.", [
+        F.area("text","Note","","e.g. Finished Surah Al-Fil with good tajweed…")
+      ].join(""), "Save note");
+      if (!d || !d.text.trim()) return;
+      await C("enrollments").doc(id).update({ progressNotes: FieldValue.arrayUnion({ text: d.text.trim(), by: state.profile.name, at: new Date().toISOString() }) });
+      toast("Progress note saved.");
+    }
+  } catch(err) {
+    console.warn(err);
+    toast("Something went wrong saving that. Please try again.", true);
+  }
+}
+
+/* ---------- session creation ---------- */
+async function openSessionForm(preset){
+  const myBatches = state.batches.filter(b => isAdmin() || b.teacherId === state.profile.id);
+  const myOto = state.enrollments.filter(e => e.mode === "one-to-one" && e.status === "active" && (isAdmin() || e.teacherId === state.profile.id));
+  const fields = [
+    F.sel("target","For", []
+      .concat(myBatches.map(b => ["batch:"+b.id, "Batch — " + b.name]))
+      .concat(myOto.map(e => ["oto:"+e.id, "One-to-One — " + e.studentName + " (" + (e.courseName||"") + ")"])),
+      preset.batchId ? "batch:"+preset.batchId : preset.enrollmentId ? "oto:"+preset.enrollmentId : ""),
+    F.date("date","Date", todayStr()),
+    F.time("time","Start time",""),
+    F.text("title","Title (optional)","","e.g. Tajweed practice"),
+    F.url("classLink","Class link (blank = use the batch / one-to-one link)", "")
+  ].join("");
+  const d = await formSheet("Schedule a session", "Students see it instantly in their panel with a Join button.", fields, "Schedule session");
+  if (!d) return;
+  if (!d.target) { toast("Nothing to schedule for yet — create a batch or one-to-one enrollment first.", true); return; }
+  const [kind, tid] = d.target.split(":");
+  const starts = new Date(d.date + "T" + (d.time || "12:00") + ":00");
+  let payload = null;
+  if (kind === "batch") {
+    const b = batchById(tid); if (!b) return;
+    const members = state.enrollments.filter(e => e.batchId === b.id && e.status === "active");
+    payload = { batchId: b.id, enrollmentId: "", mode: "group", courseId: b.courseId, courseName: b.courseName || (courseById(b.courseId)||{}).name || "",
+      teacherId: b.teacherId, teacherName: b.teacherName || userName(b.teacherId),
+      studentIds: members.map(m => m.studentId), studentNames: members.map(m => m.studentName),
+      title: d.title || (b.courseName || "Class"), classLink: d.classLink || b.classLink || "" };
+  } else {
+    const e0 = state.enrollments.find(x => x.id === tid); if (!e0) return;
+    payload = { batchId: "", enrollmentId: e0.id, mode: "one-to-one", courseId: e0.courseId, courseName: e0.courseName || "",
+      teacherId: e0.teacherId, teacherName: e0.teacherName || userName(e0.teacherId),
+      studentIds: [e0.studentId], studentNames: [e0.studentName],
+      title: d.title || (e0.courseName || "Class"), classLink: d.classLink || e0.classLink || "" };
+  }
+  payload.startsAt = Timestamp.fromDate(starts);
+  payload.dateStr = d.date;
+  payload.createdAt = FieldValue.serverTimestamp();
+  await db.collection("sessions").add(payload);
+  toast("Session scheduled.");
+}
+
+/* ---------- attendance marking ---------- */
+function openAttendance(sessionId){
+  const s = state.sessions.find(x => x.id === sessionId); if (!s) return;
+  const existing = {};
+  state.attendance.filter(a => a.sessionId === s.id).forEach(a => existing[a.studentId] = a.status);
+  const rows = (s.studentIds||[]).map((sid, i) => {
+    const cur = existing[sid] || "";
+    return `<div class="row between" style="padding:9px 0;border-top:1px solid var(--line)">
+      <b>${esc((s.studentNames||[])[i] || userName(sid))}</b>
+      <span class="att-btns" data-sid="${sid}">
+        ${["present","absent","late"].map(v => `<button type="button" data-v="${v}" class="${cur===v ? "sel-"+v : ""}">${v[0].toUpperCase()+v.slice(1)}</button>`).join("")}
+      </span></div>`;
+  }).join("");
+  openSheet(`<h3>Attendance — ${esc(s.title || s.courseName || "Class")}</h3>
+    <p class="sub">${s.startsAt ? fmtDate(s.startsAt.toDate().toISOString()) : ""} · tap a status for each student, then save.</p>
+    ${rows || `<p class="meta">This session has no students attached.</p>`}
+    <div class="row end" style="margin-top:12px"><button class="btn ghost" id="atCancel">Close</button>
+    <button class="btn" id="atSave">Save attendance</button></div>`);
+  const chosen = Object.assign({}, existing);
+  $$("#sheet .att-btns").forEach(group => {
+    $$("button", group).forEach(btn => btn.onclick = () => {
+      chosen[group.dataset.sid] = btn.dataset.v;
+      $$("button", group).forEach(b => b.className = b.dataset.v === btn.dataset.v ? "sel-"+b.dataset.v : "");
+    });
+  });
+  $("#atCancel").onclick = closeSheet;
+  $("#atSave").onclick = async () => {
+    const batch = db.batch();
+    (s.studentIds||[]).forEach((sid, i) => {
+      if (!chosen[sid]) return;
+      batch.set(db.collection("attendance").doc(s.id + "_" + sid), {
+        sessionId: s.id, studentId: sid, studentName: (s.studentNames||[])[i] || userName(sid),
+        status: chosen[sid], sessionTitle: s.title || s.courseName || "Class", courseName: s.courseName || "",
+        sessionStartsAt: s.dateStr || "", teacherId: s.teacherId || "", markedBy: state.profile.id,
+        createdAt: FieldValue.serverTimestamp()
+      }, { merge: true });
+    });
+    await batch.commit();
+    closeSheet();
+    toast("Attendance saved.");
+  };
+}
+    </script>
+  </body>
+</html>
