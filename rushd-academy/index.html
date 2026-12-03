@@ -577,114 +577,27 @@
       .more-chip:hover { background: rgba(255,255,255,.12); color: #fff; }
       .more-chip .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 
-      /* ---------- Homepage density (compact pass) ---------- */
-      main > .section { padding: 1.2rem 0; }
-      main > .section .sec-head { margin-bottom: .8rem; }
-      main > .section .fees-note { margin-top: .7rem; padding: .55rem .9rem; }
-
+      /* ---------- Targeted fixes only: compact hero + class-times strip ---------- */
       .hero-in { padding: 1.05rem 0 1.2rem; gap: 1.1rem; }
       .hero h1 { font-size: clamp(2rem, 5.2vw, 3.15rem); margin-top: .65rem; }
       .hero .bn-line { margin-top: .6rem; }
       .hero .sub { margin-top: .45rem; }
       .hero-ctas { margin-top: .95rem; }
+      .hero-ctas .btn { min-height: 54px; padding: .8rem 1.7rem; font-size: 1.05rem; }
       .hero-note { margin-top: .6rem; }
       .hero-note + .hero-note { margin-top: .35rem; }
       .hero-photo img { aspect-ratio: 16 / 9.4; }
       @media (min-width: 960px) { .hero-in { padding: 1.7rem 0 1.85rem; } }
 
-      .trust-in { padding: .8rem 1rem; gap: .6rem .5rem; }
-      .trust-item .ic { width: 38px; height: 38px; }
-      .trust-item .ic svg { width: 20px; height: 20px; }
-      @media (min-width: 960px) { .trust-in { padding: .85rem 1.2rem; } }
-
+      #times { padding-top: 1rem; }
+      #times .sec-head { margin-bottom: .7rem; }
+      #times .sec-head h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); }
+      #times .sec-head p { margin-top: .3rem; font-size: .93rem; }
       .time-chip { padding: .3rem .8rem .3rem .35rem; gap: .5rem; }
       .time-chip .flag { width: 28px; height: 28px; font-size: .68rem; }
       .time-chip strong { font-size: .88rem; }
       .time-chip .times-txt { font-size: .8rem; }
-      .times-note { margin-top: .5rem; }
-
-      #courses .course { padding: .95rem 1rem .9rem; gap: .4rem; }
-      #courses .course .ic-circle { width: 56px; height: 56px; }
-      #courses .course .ic-circle svg { width: 28px; height: 28px; }
-      #courses .course .ic-circle .ar { font-size: 1.7rem !important; }
-      #courses .course h3 { font-size: 1.12rem; }
-      #courses .course ul { gap: .25rem; }
-      #courses .course .format { padding-top: .4rem; gap: .35rem; }
-      #courses .course .format span { padding: .22rem .6rem; }
-      #courses .course .btn { margin-top: .45rem; min-height: 44px; }
-      #courses .course .details-link { margin-top: .4rem; }
-
-      #modes .mode-card { padding: 1rem 1.05rem; }
-      #modes .mode-card p { margin-bottom: .45rem; }
-      #modes .mode-card ul { gap: .3rem; margin-bottom: .8rem; }
-
-      .steps { gap: .6rem; }
-      .step { display: grid; grid-template-columns: auto 1fr; column-gap: .7rem; padding: .75rem .95rem; }
-      .step .num { width: 30px; height: 30px; font-size: .92rem; margin: 0; grid-row: 1 / 3; }
-      .step h3 { font-size: 1rem; margin: 0; align-self: center; }
-      .step p { font-size: .87rem; }
-      .classes-plan { gap: .6rem; margin-top: .7rem; }
-      .plan-card { padding: .7rem .9rem; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .55rem; }
-      .plan-card h3 { margin: 0; font-size: 1rem; }
-      .plan-card p { flex-basis: 100%; font-size: .85rem; margin-top: .15rem; }
-      .no-obligation { margin-top: .7rem; }
-
-      #about .teacher-card { padding: .95rem 1rem; gap: .55rem; }
-      #about .monogram { width: 62px; height: 62px; font-size: 1.25rem; }
-      #about .banner { padding: 1.05rem 1.1rem; }
-      #about .about-points { gap: .4rem; margin: .6rem 0 .8rem; }
-      #about .about-copy p { margin-bottom: .45rem; }
-
-      #faq .faq summary { padding-top: .55rem; padding-bottom: .55rem; }
-
-      /* ---------- Hero slim-down + bigger CTAs, compact class-times (v9) ---------- */
-      .hero-in { padding: .8rem 0 .95rem; gap: .9rem; }
-      @media (min-width: 960px) { .hero-in { padding: 1.25rem 0 1.4rem; gap: 1.2rem; } }
-      .hero .pill { padding: .34rem .9rem; font-size: .84rem; }
-      .hero h1 { font-size: clamp(1.85rem, 4.7vw, 2.8rem); margin-top: .55rem; }
-      .hero .bn-line { font-size: clamp(1rem, 2.2vw, 1.18rem); margin-top: .5rem; }
-      .hero .sub { font-size: .97rem; margin-top: .4rem; }
-      .hero-photo img { aspect-ratio: 16 / 8.4; }
-      .hero-note { margin-top: .5rem; font-size: .88rem; }
-
-      .hero-ctas { gap: .7rem; margin-top: .85rem; }
-      .hero-ctas .btn { min-height: 58px; padding: .9rem 1.9rem; font-size: 1.06rem; gap: .6rem; }
-      .hero-ctas .btn-green {
-        background: linear-gradient(135deg, #17a06b 0%, var(--green) 55%, var(--green-deep) 100%);
-        box-shadow: 0 18px 34px -14px rgba(8, 74, 46, .6), inset 0 1px 0 rgba(255, 255, 255, .25);
-      }
-      .hero-ctas .btn-green:hover {
-        background: linear-gradient(135deg, #17a06b 0%, var(--green) 55%, var(--green-deep) 100%);
-        transform: translateY(-2px);
-        box-shadow: 0 22px 38px -14px rgba(8, 74, 46, .65), inset 0 1px 0 rgba(255, 255, 255, .25);
-      }
-      .hero-ctas .btn-outline {
-        background: var(--surface); border: 2px solid var(--green); color: var(--green-deep);
-        box-shadow: 0 10px 22px -14px rgba(8, 74, 46, .35);
-      }
-      .hero-ctas .btn-outline:hover { background: var(--green-pale); transform: translateY(-2px); }
-      @media (prefers-color-scheme: dark) {
-        .hero-ctas .btn-green { background: linear-gradient(135deg, #128354, #0e6b42 60%, #0a3d26); }
-        .hero-ctas .btn-green:hover { background: linear-gradient(135deg, #128354, #0e6b42 60%, #0a3d26); }
-        .hero-ctas .btn-outline { color: #a9e8c6; }
-      }
-      @media (max-width: 560px) { .hero-ctas .btn { flex: 1 1 auto; padding: .85rem 1.2rem; } }
-
-      .trust { padding-bottom: .2rem; }
-      .trust-in { padding: .65rem .95rem; }
-      @media (min-width: 960px) { .trust-in { padding: .7rem 1.2rem; } }
-
-      #times { padding-top: .75rem; }
-      #times .sec-head { margin-bottom: .6rem; }
-      #times .kicker { font-size: .85rem; }
-      #times .sec-head h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); margin-top: .25rem; }
-      #times .sec-head p { font-size: .9rem; margin-top: .3rem; }
-      #times .times-strip { gap: .45rem; }
-      #times .time-chip { padding: .28rem .75rem .28rem .32rem; gap: .45rem; }
-      #times .time-chip .flag { width: 26px; height: 26px; font-size: .66rem; }
-      #times .time-chip strong { font-size: .86rem; }
-      #times .time-chip .times-txt { font-size: .78rem; }
-      #times .times-note { font-size: .82rem; margin-top: .45rem; }
+      .times-note { margin-top: .5rem; font-size: .84rem; }
 
       body.lang-bn { font-family: "Hind Siliguri", "Plus Jakarta Sans", sans-serif; }
     </style>
