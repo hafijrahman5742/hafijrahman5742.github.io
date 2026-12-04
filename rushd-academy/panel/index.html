@@ -710,19 +710,33 @@ function userCard(u, extra){
 function vStudents(){
   const list = students();
   const enrOf = sid => state.enrollments.filter(e => e.studentId === sid);
-  return `<h2>Students</h2><p class="lede">Every active student account, with their enrollments and the progress notes their teachers have written for them.</p>
-  ${list.length ? list.map(u => {
+  const accountIds = new Set(list.map(u => u.id));
+  const unlinked = state.enrollments.filter(e => !e.studentId || !accountIds.has(e.studentId));
+  const enrollmentDetail = e => {
+    const notes = (e.progressNotes || []).slice().reverse();
+    const batch = e.batchId ? batchById(e.batchId) : null;
+    return `<div style="margin-top:10px">
+      <span class="tag green">${esc(e.courseName||"")} · ${e.mode==="one-to-one"?"1-to-1":"Group"} · ${esc(e.status||"")}</span>
+      ${e.teacherId ? `<span class="meta">Teacher: ${esc(e.teacherName || userName(e.teacherId))}</span>` : ""}
+      ${batch ? `<div class="meta" style="margin-top:4px">Batch: ${esc(batch.name)}</div>` : ""}
+      ${e.schedule ? `<div class="meta" style="margin-top:4px">Schedule: ${esc(e.schedule)}</div>` : ""}
+      ${notes.length ? notes.map(n => `<div class="note-item">${esc(n.text)}<div class="meta">${esc(n.by||"")} · ${fmtDT(n.at)}</div></div>`).join("") : `<p class="meta" style="margin:5px 0 0">No progress notes yet.</p>`}
+    </div>`;
+  };
+  const accountsHtml = list.length ? list.map(u => {
     const es = enrOf(u.id);
     if (!es.length) return userCard(u, `<p class="meta" style="margin-top:6px">Not enrolled in any course yet — convert an admission to enrol them.</p>`);
-    return userCard(u, es.map(e => {
-      const notes = (e.progressNotes || []).slice().reverse();
-      return `<div style="margin-top:10px">
-        <span class="tag green">${esc(e.courseName||"")} · ${e.mode==="one-to-one"?"1-to-1":"Group"} · ${esc(e.status)}</span>
-        ${e.teacherId ? `<span class="meta">Teacher: ${esc(e.teacherName || userName(e.teacherId))}</span>` : ""}
-        ${notes.length ? notes.map(n => `<div class="note-item">${esc(n.text)}<div class="meta">${esc(n.by||"")} · ${fmtDT(n.at)}</div></div>`).join("") : `<p class="meta" style="margin:5px 0 0">No progress notes yet.</p>`}
-      </div>`;
-    }).join(""));
-  }).join("") : emptyBox("No students yet", "New admissions will appear here once students sign up and are approved.")}`;
+    return userCard(u, es.map(enrollmentDetail).join(""));
+  }).join("") : emptyBox("No student accounts yet", "Students who sign up and are approved will appear here. Manually added students are listed in the section below.");
+  const unlinkedHtml = unlinked.length ? `<p class="secttl">Manually added — no student account (${unlinked.length})</p>
+  <p class="lede" style="margin-bottom:10px">These enrollments were created from admissions without a linked student account, so the student has no panel login yet. Their course, teacher and progress notes are shown here.</p>
+  ${unlinked.map(e => `<div class="card">
+    <div class="row between"><h3>${esc(e.studentName || "—")}</h3><span class="row">${statusTag(e.status)}<span class="tag gold">No student account</span></span></div>
+    ${enrollmentDetail(e)}
+  </div>`).join("")}` : "";
+  return `<h2>Students</h2><p class="lede">Every active student account, with their enrollments and the progress notes their teachers have written for them — plus manually added enrollments that have no student account yet.</p>
+  ${accountsHtml}
+  ${unlinkedHtml}`;
 }
 function vTeachers(){
   const list = teachers();
