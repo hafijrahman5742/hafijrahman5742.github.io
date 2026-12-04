@@ -397,6 +397,19 @@ const batchEnrolled = bid => state.enrollments.filter(e => e.batchId === bid && 
 const batchWaiting  = bid => state.enrollments.filter(e => e.batchId === bid && e.status === "waiting");
 const batchSeats    = b => Math.max(0, (Number(b.capacity)||0) - batchEnrolled(b.id));
 const myEnrollments = () => state.enrollments.filter(e => e.studentId === state.profile.id);
+const OPEN_TRIAL_STATUSES = ["new","contacted","trial-booked"];
+/* Why the signed-in student cannot request another trial for a course:
+   "enrolled" (already in the course), "requested" (an open trial request
+   is already with the academy), or null (free to request). A declined
+   request no longer blocks, so the student can ask again. */
+function trialBlock(courseId){
+  const p = state.profile; if (!p) return null;
+  if (state.enrollments.some(e => e.studentId === p.id && e.courseId === courseId && (e.status === "active" || e.status === "waiting"))) return "enrolled";
+  const email = (p.email || "").toLowerCase();
+  const open = state.admissions.some(a => a.courseId === courseId && OPEN_TRIAL_STATUSES.includes(a.status) &&
+    (a.studentUid === p.id || (!a.studentUid && email && (a.email || "").toLowerCase() === email)));
+  return open ? "requested" : null;
+}
 const isAdmin   = () => state.profile && state.profile.role === "admin";
 const isTeacher = () => state.profile && state.profile.role === "teacher";
 const isStudent = () => state.profile && state.profile.role === "student";
@@ -587,6 +600,7 @@ function startApp(){
     sub(C("announcements").orderBy("createdAt","desc"), "announcements");
   } else {
     sub(C("courses").orderBy("order","asc"), "courses", seedCoursesIfEmpty);
+    sub(C("admissions").where("studentUid","==",p.id), "admissions");
     sub(C("enrollments").where("studentId","==",p.id), "enrollments");
     sub(C("payments").where("studentId","==",p.id), "payments");
     sub(C("sessions").where("studentIds","array-contains",p.id), "sessions");
@@ -984,14 +998,32 @@ function vStudentTrial(){
   return `<h2>Book your 3 free trial classes</h2>
   <p class="lede">Every course offers <b>3 completely free trial classes</b> — in a group batch or one-to-one, whichever suits you. No card, no payment, no obligation. <span class="bn">প্রথম ৩টি ক্লাস সম্পূর্ণ ফ্রি।</span></p>
   <div class="card"><form id="trialForm">
-    <label class="f"><span>Course</span><select id="trCourse" required>${courses.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></label>
+    <label class="f"><span>Course</span><select id="trCourse" required>${courses.map(c => { const b = trialBlock(c.id); return `<option value="${c.id}">${esc(c.name)}${b === "enrolled" ? " — you are enrolled" : b === "requested" ? " — trial already requested" : ""}</option>`; }).join("")}</select></label>
+    <div class="note-item hidden" id="trBlockMsg" style="margin:0 0 12px"></div>
     <label class="f"><span>How would you like to learn?</span><select id="trMode"><option value="group">Group batch (learn with a small group)</option><option value="one-to-one">One-to-One (private teacher)</option></select></label>
     <label class="f"><span>Anything we should know? (optional)</span><textarea id="trNote" placeholder="Preferred days/times, current level…"></textarea></label>
-    <button class="btn block gold" type="submit">Request free trial classes</button>
-    <p class="meta" style="margin:10px 0 0">Your request goes straight to the academy admin, who will contact you on WhatsApp to arrange the classes.</p>
+    <button class="btn block gold" type="submit" id="trSubmit">Request free trial classes</button>
+    <p class="meta" style="margin:10px 0 0">Your request goes straight to the academy admin, who will contact you on WhatsApp to arrange the classes. One open request per course is enough — you can request again only if the academy declines it.</p>
   </form></div>
   <p class="secttl">Courses you can try</p>
-  ${courses.length ? courses.map(c => `<div class="card"><h3>${esc(c.name)}</h3><p class="meta">${esc(c.audience||"Kids & Adults")}</p><p style="margin:5px 0 0">${esc(c.description||"")}</p></div>`).join("") : emptyBox("No live courses right now", "Please check back soon.")}`;
+  ${courses.length ? courses.map(c => { const b = trialBlock(c.id); return `<div class="card"><div class="row between"><h3>${esc(c.name)}</h3>${b === "enrolled" ? `<span class="tag green">Enrolled</span>` : b === "requested" ? `<span class="tag gold">Trial requested</span>` : ""}</div><p class="meta">${esc(c.audience||"Kids & Adults")}</p><p style="margin:5px 0 0">${esc(c.description||"")}</p></div>`; }).join("") : emptyBox("No live courses right now", "Please check back soon.")}`;
+}
+
+function syncTrialForm(){
+  const sel = $("#trCourse"), btn = $("#trSubmit"), msg = $("#trBlockMsg");
+  if (!sel || !btn) return;
+  const c = courseById(sel.value);
+  const block = c ? trialBlock(c.id) : null;
+  btn.disabled = !!block;
+  btn.textContent = block === "enrolled" ? "Already enrolled in this course"
+    : block === "requested" ? "Trial already requested"
+    : "Request free trial classes";
+  if (msg) {
+    msg.textContent = block === "enrolled" ? "You are already enrolled in " + c.name + " — see My Classes for your schedule, so a trial request is not needed."
+      : block === "requested" ? "Your trial request for " + c.name + " is already with the academy — we will contact you on WhatsApp. There is no need to request it again."
+      : "";
+    msg.classList.toggle("hidden", !block);
+  }
 }
 
 /* =====================================================================
@@ -1018,12 +1050,21 @@ function bindView(root){
   $$("[data-act]", root).forEach(el => el.addEventListener("click", () => handleAct(el.dataset.act, el.dataset.id, el.dataset)));
   const tf = $("#trialForm", root);
   if (tf) tf.addEventListener("submit", submitTrial);
+  const tc = $("#trCourse", root);
+  if (tc) { tc.addEventListener("change", syncTrialForm); syncTrialForm(); }
 }
 
 async function submitTrial(e){
   e.preventDefault();
   const p = state.profile;
   const c = courseById($("#trCourse").value);
+  if (!c) return;
+  // Duplicate guard: never create a second admission while one is open
+  // (new / contacted / trial-booked) for this course, or while enrolled.
+  const block = trialBlock(c.id);
+  if (block === "enrolled") { toast("You are already enrolled in " + c.name + " — a trial request is not needed.", true); return; }
+  if (block === "requested") { toast("You already requested a trial for " + c.name + " — the academy will contact you on WhatsApp.", true); return; }
+  const btn = $("#trSubmit"); if (btn) btn.disabled = true;
   try {
     await db.collection("admissions").add({
       studentName: p.name, studentUid: p.id, email: p.email, phone: p.phone || "",
@@ -1034,8 +1075,8 @@ async function submitTrial(e){
       createdAt: FieldValue.serverTimestamp()
     });
     toast("Trial classes requested — the academy will contact you on WhatsApp.");
-    $("#trNote").value = "";
-  } catch(err){ toast("Could not send the request. Please try again.", true); }
+    const noteEl = $("#trNote"); if (noteEl) noteEl.value = "";
+  } catch(err){ toast("Could not send the request. Please try again.", true); syncTrialForm(); }
 }
 
 async function handleAct(act, id, ds){
