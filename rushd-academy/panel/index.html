@@ -721,6 +721,7 @@ function vStudents(){
       ${batch ? `<div class="meta" style="margin-top:4px">Batch: ${esc(batch.name)}</div>` : ""}
       ${e.schedule ? `<div class="meta" style="margin-top:4px">Schedule: ${esc(e.schedule)}</div>` : ""}
       ${notes.length ? notes.map(n => `<div class="note-item">${esc(n.text)}<div class="meta">${esc(n.by||"")} · ${fmtDT(n.at)}</div></div>`).join("") : `<p class="meta" style="margin:5px 0 0">No progress notes yet.</p>`}
+      <div class="row" style="margin-top:8px"><button class="btn sm danger" data-act="enr-remove" data-id="${e.id}">Remove from course</button></div>
     </div>`;
   };
   const accountsHtml = list.length ? list.map(u => {
@@ -1163,6 +1164,14 @@ async function handleAct(act, id, ds){
     if (act === "wait-remove") {
       if (!(await confirmDlg("Remove from waiting list?", "The student will no longer be waiting for a seat in this batch.", "Remove"))) return;
       await C("enrollments").doc(id).delete(); toast("Removed from waiting list.");
+    }
+    if (act === "enr-remove") {
+      if (!isAdmin()) return;
+      const e0 = state.enrollments.find(x => x.id === id); if (!e0) return;
+      const sname = e0.studentName || userName(e0.studentId);
+      const cname = e0.courseName || "this course";
+      if (!(await confirmDlg("Remove from course?", "Remove " + sname + " from " + cname + "? The enrollment and its progress notes will be deleted." + (e0.studentId ? " The student's account itself is kept." : ""), "Remove from course"))) return;
+      await C("enrollments").doc(id).delete(); toast(sname + " removed from " + cname + ".");
     }
     /* ---------- sessions ---------- */
     if (act === "session-add") { openSessionForm({}); }
