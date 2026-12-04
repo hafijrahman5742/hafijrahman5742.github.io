@@ -710,10 +710,18 @@ function userCard(u, extra){
 function vStudents(){
   const list = students();
   const enrOf = sid => state.enrollments.filter(e => e.studentId === sid);
-  return `<h2>Students</h2><p class="lede">Every active student account, with their enrollments.</p>
+  return `<h2>Students</h2><p class="lede">Every active student account, with their enrollments and the progress notes their teachers have written for them.</p>
   ${list.length ? list.map(u => {
     const es = enrOf(u.id);
-    return userCard(u, `<div style="margin-top:6px">${es.length ? es.map(e => `<span class="tag green">${esc(e.courseName||"")} · ${e.mode==="one-to-one"?"1-to-1":"Group"} · ${esc(e.status)}</span> `).join("") : `<span class="meta">Not enrolled in any course yet — convert an admission to enrol them.</span>`}</div>`);
+    if (!es.length) return userCard(u, `<p class="meta" style="margin-top:6px">Not enrolled in any course yet — convert an admission to enrol them.</p>`);
+    return userCard(u, es.map(e => {
+      const notes = (e.progressNotes || []).slice().reverse();
+      return `<div style="margin-top:10px">
+        <span class="tag green">${esc(e.courseName||"")} · ${e.mode==="one-to-one"?"1-to-1":"Group"} · ${esc(e.status)}</span>
+        ${e.teacherId ? `<span class="meta">Teacher: ${esc(e.teacherName || userName(e.teacherId))}</span>` : ""}
+        ${notes.length ? notes.map(n => `<div class="note-item">${esc(n.text)}<div class="meta">${esc(n.by||"")} · ${fmtDT(n.at)}</div></div>`).join("") : `<p class="meta" style="margin:5px 0 0">No progress notes yet.</p>`}
+      </div>`;
+    }).join(""));
   }).join("") : emptyBox("No students yet", "New admissions will appear here once students sign up and are approved.")}`;
 }
 function vTeachers(){
