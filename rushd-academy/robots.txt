@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hafijrahman5742.github.io/rushd-academy/sitemap.xml
