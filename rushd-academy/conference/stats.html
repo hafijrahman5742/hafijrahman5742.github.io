@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2A0845">
+<meta name="robots" content="noindex, nofollow">
+<title>কনফারেন্স পেজ — ভিজিটর হিসাব (প্রাইভেট)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --gold:#FFC93C; --gold-hi:#FFDF7E; --ink:#2A0845; }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Hind Siliguri',sans-serif; color:#fff; min-height:100svh;
+    background:
+      radial-gradient(130% 62% at 50% -6%, #5E1F79 0%, #481169 36%, rgba(72,17,105,0) 72%),
+      linear-gradient(180deg,#3D0D63 0%, #2A0845 52%, #1C0333 100%);
+    background-color:#2A0845; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:680px; margin:0 auto; padding:28px 18px 60px}
+  h1{font-size:23px; font-weight:700; color:#FFD94D; text-align:center}
+  .sub{text-align:center; margin-top:6px; font-size:14.5px; color:rgba(255,255,255,.75)}
+  .card{
+    margin-top:18px;
+    background:linear-gradient(180deg, rgba(38,7,74,.85), rgba(24,3,50,.85));
+    border:1.5px solid rgba(255,201,60,.65); border-radius:16px;
+    box-shadow:0 12px 28px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,223,126,.22);
+    padding:18px 18px 14px;
+  }
+  .card h2{font-size:18px; font-weight:700; color:#FFD94D; margin-bottom:10px}
+  .big{display:flex; gap:14px}
+  .big .box{flex:1; text-align:center; background:rgba(12,1,24,.45); border:1.2px solid rgba(255,201,60,.4); border-radius:12px; padding:14px 6px 10px}
+  .big .num{font-size:34px; font-weight:700; color:#FFD94D; line-height:1.1}
+  .big .lbl{margin-top:4px; font-size:15px; color:#EFE6FF}
+  .row{display:flex; justify-content:space-between; align-items:center; padding:7px 2px; border-bottom:1px solid rgba(255,201,60,.18); font-size:16px}
+  .row:last-child{border-bottom:none}
+  .row .v{font-weight:700; color:#FFD94D}
+  .sg{padding:11px 2px; border-bottom:1px solid rgba(255,201,60,.18)}
+  .sg:last-child{border-bottom:none}
+  .sg .meta{font-size:13.5px; color:rgba(255,255,255,.65)}
+  .sg .who{font-weight:600; color:#FFD94D}
+  .sg .txt{margin-top:3px; font-size:16px; line-height:1.6; color:#fff; white-space:pre-wrap; word-break:break-word}
+  .empty{font-size:15.5px; color:rgba(255,255,255,.7); padding:4px 0 8px}
+  .err{margin-top:22px; text-align:center; font-size:16px; color:#FFB3B3; display:none}
+  .loading{margin-top:26px; text-align:center; font-size:16px; color:rgba(255,255,255,.8)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📊 কনফারেন্স পেজের হিসাব</h1>
+  <p class="sub">এই পেজটি শুধু আয়োজকদের জন্য — দাওয়াতুস সুন্নাহ কনফারেন্স ২০২৭ কাউন্টডাউন পেজের ভিজিট ও পরামর্শ</p>
+
+  <p class="loading" id="loading">তথ্য লোড হচ্ছে...</p>
+  <p class="err" id="loadErr">দুঃখিত, তথ্য লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে পেজটি আবার খুলুন।</p>
+
+  <div id="content" style="display:none">
+    <div class="card">
+      <div class="big">
+        <div class="box"><div class="num" id="totalVisits">০</div><div class="lbl">মোট ভিজিট</div></div>
+        <div class="box"><div class="num" id="todayVisits">০</div><div class="lbl">আজকের ভিজিট</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>দিন অনুযায়ী ভিজিট</h2>
+      <div id="perDay"></div>
+    </div>
+
+    <div class="card">
+      <h2>কোথা থেকে এসেছে</h2>
+      <div id="sources"></div>
+    </div>
+
+    <div class="card">
+      <h2>ডিভাইস</h2>
+      <div id="devices"></div>
+    </div>
+
+    <div class="card">
+      <h2>💡 পাওয়া পরামর্শ</h2>
+      <div id="suggestions"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var FB_KEY = "AIzaSyBQLN0n73swofMyV4SrJk8OWVFchyGbvzA";
+  var FB_BASE = "https://firestore.googleapis.com/v1/projects/taskbuddy-c752c/databases/(default)/documents";
+  var BN = "০১২৩৪৫৬৭৮৯";
+  function bn(n){ return String(n).replace(/[0-9]/g, function(c){ return BN[+c]; }); }
+  function bnDate(iso){
+    return String(iso).replace(/[0-9]/g, function(c){ return BN[+c]; });
+  }
+  function intVal(fields, name){
+    if (!fields || !fields[name]) return 0;
+    return parseInt(fields[name].integerValue || "0", 10) || 0;
+  }
+  function strVal(fields, name){
+    if (!fields || !fields[name]) return "";
+    return fields[name].stringValue || "";
+  }
+  function getCol(name){
+    return fetch(FB_BASE + "/" + name + "?key=" + FB_KEY + "&pageSize=300")
+      .then(function(r){ if (!r.ok) throw new Error("read failed"); return r.json(); })
+      .then(function(d){ return d.documents || []; });
+  }
+  function addRow(parent, label, value){
+    var row = document.createElement("div"); row.className = "row";
+    var l = document.createElement("span"); l.textContent = label;
+    var v = document.createElement("span"); v.className = "v"; v.textContent = bn(value);
+    row.appendChild(l); row.appendChild(v); parent.appendChild(row);
+  }
+
+  Promise.all([getCol("confStats"), getCol("confSuggestions")])
+    .then(function(res){
+      var statsDocs = res[0], sgDocs = res[1];
+      document.getElementById("loading").style.display = "none";
+      document.getElementById("content").style.display = "block";
+
+      var now = new Date();
+      var pad = function(n){ return (n < 10 ? "0" : "") + n; };
+      var today = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+
+      var total = 0, todayCount = 0;
+      var srcTotals = {fb:0, tg:0, wa:0, direct:0, other:0};
+      var devTotals = {mobile:0, desktop:0};
+      var days = [];
+      statsDocs.forEach(function(d){
+        var id = d.name.split("/").pop();
+        var f = d.fields || {};
+        var t = intVal(f, "total");
+        total += t;
+        if (id === today) todayCount = t;
+        days.push({date: id, count: t});
+        ["fb","tg","wa","direct","other"].forEach(function(k){ srcTotals[k] += intVal(f, "src_" + k); });
+        devTotals.mobile += intVal(f, "dev_mobile");
+        devTotals.desktop += intVal(f, "dev_desktop");
+      });
+      document.getElementById("totalVisits").textContent = bn(total);
+      document.getElementById("todayVisits").textContent = bn(todayCount);
+
+      var perDay = document.getElementById("perDay");
+      days.sort(function(a, b){ return a.date < b.date ? 1 : -1; });
+      if (!days.length) {
+        var e = document.createElement("p"); e.className = "empty"; e.textContent = "এখনো কোনো ভিজিট রেকর্ড হয়নি।";
+        perDay.appendChild(e);
+      } else {
+        days.forEach(function(d){ addRow(perDay, bnDate(d.date), d.count); });
+      }
+
+      var sources = document.getElementById("sources");
+      addRow(sources, "Facebook", srcTotals.fb);
+      addRow(sources, "Telegram", srcTotals.tg);
+      addRow(sources, "WhatsApp", srcTotals.wa);
+      addRow(sources, "সরাসরি (Direct)", srcTotals.direct);
+      addRow(sources, "অন্যান্য", srcTotals.other);
+
+      var devices = document.getElementById("devices");
+      addRow(devices, "মোবাইল", devTotals.mobile);
+      addRow(devices, "কম্পিউটার", devTotals.desktop);
+
+      var sgBox = document.getElementById("suggestions");
+      var sgs = sgDocs.map(function(d){
+        var f = d.fields || {};
+        return {name: strVal(f, "name"), text: strVal(f, "text"), ts: strVal(f, "ts")};
+      }).filter(function(s){ return s.text; });
+      sgs.sort(function(a, b){ return a.ts < b.ts ? 1 : -1; });
+      if (!sgs.length) {
+        var e2 = document.createElement("p"); e2.className = "empty"; e2.textContent = "এখনো কোনো পরামর্শ আসেনি।";
+        sgBox.appendChild(e2);
+      } else {
+        sgs.forEach(function(s){
+          var box = document.createElement("div"); box.className = "sg";
+          var meta = document.createElement("div"); meta.className = "meta";
+          var who = document.createElement("span"); who.className = "who";
+          who.textContent = s.name ? s.name : "নাম দেয়নি";
+          meta.appendChild(who);
+          var when = "";
+          if (s.ts) {
+            var dt = new Date(s.ts);
+            if (!isNaN(dt.getTime())) when = " · " + bnDate(dt.toLocaleDateString("en-GB")) + " " + bnDate(dt.toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"}));
+          }
+          meta.appendChild(document.createTextNode(when));
+          var txt = document.createElement("div"); txt.className = "txt"; txt.textContent = s.text;
+          box.appendChild(meta); box.appendChild(txt); sgBox.appendChild(box);
+        });
+      }
+    })
+    .catch(function(){
+      document.getElementById("loading").style.display = "none";
+      document.getElementById("loadErr").style.display = "block";
+    });
+})();
+</script>
+</body>
+</html>
