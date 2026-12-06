@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@700;800;900&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://hafijrahman5742.github.io/rushd-academy/conference/frames-data.js" defer></script>
+<script src="https://hafijrahman5742.github.io/rushd-academy/conference/thumbs-data.js" defer></script>
 <style>
   :root{
     --gold:#FFC93C; --gold-hi:#FFDF7E; --gold-btn:#F2B93C; --ink:#2A0845;
@@ -211,6 +212,7 @@
     transition:border-color .2s ease, box-shadow .2s ease, transform .2s ease;
   }
   .fmthumb canvas{width:100%; height:100%; display:block}
+  .fmthumb img{width:100%; height:100%; display:block}
   .fmthumb.loading{animation:fmpulse 1.15s ease-in-out infinite}
   @keyframes fmpulse{0%,100%{opacity:.45}50%{opacity:.95}}
   .fmthumb.sel{border-color:var(--gold); box-shadow:0 0 0 2px rgba(255,201,60,.4), 0 6px 14px rgba(0,0,0,.35)}
@@ -229,6 +231,12 @@
     border-radius:14px; border:1.5px solid rgba(255,201,60,.65);
     box-shadow:0 12px 28px rgba(0,0,0,.4); background:#1C0333;
   }
+  .framemaker #fmPrevImg{
+    display:block; margin:12px auto 0; width:100%; max-width:240px; aspect-ratio:1/1;
+    border-radius:14px; border:1.5px solid rgba(255,201,60,.65);
+    box-shadow:0 12px 28px rgba(0,0,0,.4); background:#1C0333; object-fit:cover;
+  }
+  .framemaker .fmhidden{display:none !important}
   .fmcols{display:flex; flex-direction:column; gap:14px; margin-top:14px}
   .fmright{order:-1}
   .framemaker .fmstep{
@@ -245,6 +253,7 @@
     .fmleft{flex:1 1 0; min-width:0}
     .fmright{order:0; flex:0 0 300px}
     .framemaker #fmCanvas{max-width:300px}
+    .framemaker #fmPrevImg{max-width:300px}
     .fmpicker{grid-template-columns:repeat(4,1fr); gap:8px; max-width:376px}
     .framemaker .fmnote{text-align:left}
   }
@@ -375,7 +384,8 @@
         <p class="fmstep first">১. আপনার ছবি দিন</p>
         <label class="fmup" for="fmFile">📷 ছবি বেছে নিন</label>
         <input type="file" id="fmFile" accept="image/*" hidden>
-        <canvas id="fmCanvas" width="1080" height="1080"></canvas>
+        <img id="fmPrevImg" alt="">
+        <canvas id="fmCanvas" width="1080" height="1080" class="fmhidden"></canvas>
         <p class="fmstep">৩. ডাউনলোড করুন</p>
         <button type="button" class="fmdl" id="fmDl" disabled>⬇️ ডাউনলোড করুন</button>
         <p class="fmnote">আপনার ছবি কোথাও আপলোড হয় না, আপনার ফোনেই তৈরি হয়।</p>
@@ -541,6 +551,9 @@
   var fileInput = document.getElementById("fmFile");
   var dlBtn = document.getElementById("fmDl");
   var thumbBtns = {};
+  var prevImg = document.getElementById("fmPrevImg");
+  var thumbImgs = {};
+  var thumbsInit = false;
 
   function bnNum(n){ return String(n).replace(/[0-9]/g, function(c){ return BNN[+c]; }); }
 
@@ -549,6 +562,10 @@
     b.type = "button";
     b.className = "fmthumb loading" + (k === sel ? " sel" : "");
     b.setAttribute("aria-label", "ফ্রেম " + bnNum(i + 1));
+    var tim = document.createElement("img");
+    tim.alt = "";
+    b.appendChild(tim);
+    thumbImgs[k] = tim;
     b.addEventListener("click", function(){ selectFrame(k); });
     picker.appendChild(b);
     thumbBtns[k] = b;
@@ -557,6 +574,7 @@
   function selectFrame(k){
     sel = k;
     KEYS.forEach(function(x){ thumbBtns[x].classList.toggle("sel", x === k); });
+    if (!photo && prevImg && window.THUMBS && window.THUMBS[k]){ prevImg.src = window.THUMBS[k]; }
     draw(); refresh();
   }
 
@@ -641,6 +659,29 @@
     });
   }
 
+  function applyThumbs(){
+    if (thumbsInit || !window.THUMBS) return;
+    thumbsInit = true;
+    KEYS.forEach(function(k){
+      var b = thumbBtns[k];
+      var im = thumbImgs[k];
+      if (im && !b.querySelector("canvas")){
+        im.src = window.THUMBS[k];
+        b.classList.remove("loading");
+      }
+    });
+    if (prevImg && !photo && window.THUMBS[sel]){ prevImg.src = window.THUMBS[sel]; }
+  }
+  if (window.THUMBS){ applyThumbs(); }
+  else {
+    document.addEventListener("DOMContentLoaded", applyThumbs);
+    window.addEventListener("load", applyThumbs);
+    var tTries = 0;
+    var tIv = setInterval(function(){
+      if (window.THUMBS || ++tTries > 100){ clearInterval(tIv); applyThumbs(); }
+    }, 100);
+  }
+
   if (window.FRAMES){ initFrames(); }
   else {
     document.addEventListener("DOMContentLoaded", initFrames);
@@ -681,6 +722,8 @@
 
   function setPhoto(src){
     photo = src;
+    if (prevImg){ prevImg.classList.add("fmhidden"); }
+    cv.classList.remove("fmhidden");
     draw(); refresh(); renderAllThumbs();
   }
 
