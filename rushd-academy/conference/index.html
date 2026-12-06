@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@700;800;900&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://hafijrahman5742.github.io/rushd-academy/conference/frames-data.js" defer></script>
-<script src="https://hafijrahman5742.github.io/rushd-academy/conference/thumbs-data.js" defer></script>
+<script src="https://hafijrahman5742.github.io/rushd-academy/conference/frames-data.js?v=25" defer></script>
+<script src="https://hafijrahman5742.github.io/rushd-academy/conference/thumbs-data.js?v=25" defer></script>
 <style>
   :root{
     --gold:#FFC93C; --gold-hi:#FFDF7E; --gold-btn:#F2B93C; --ink:#2A0845;
@@ -659,35 +659,44 @@
     });
   }
 
-  function applyThumbs(){
+  function thumbsComplete(){
+    return !!window.THUMBS && KEYS.every(function(k){ return !!window.THUMBS[k]; });
+  }
+  function applyThumbs(force){
     if (thumbsInit || !window.THUMBS) return;
+    if (!force && !thumbsComplete()) return;
     thumbsInit = true;
     KEYS.forEach(function(k){
       var b = thumbBtns[k];
       var im = thumbImgs[k];
-      if (im && !b.querySelector("canvas")){
+      if (im && window.THUMBS[k] && !b.querySelector("canvas")){
         im.src = window.THUMBS[k];
         b.classList.remove("loading");
       }
     });
     if (prevImg && !photo && window.THUMBS[sel]){ prevImg.src = window.THUMBS[sel]; }
   }
-  if (window.THUMBS){ applyThumbs(); }
+  function tryThumbs(){ applyThumbs(false); }
+  if (thumbsComplete()){ applyThumbs(); }
   else {
-    document.addEventListener("DOMContentLoaded", applyThumbs);
-    window.addEventListener("load", applyThumbs);
+    document.addEventListener("DOMContentLoaded", tryThumbs);
+    window.addEventListener("load", tryThumbs);
     var tTries = 0;
     var tIv = setInterval(function(){
-      if (window.THUMBS || ++tTries > 100){ clearInterval(tIv); applyThumbs(); }
+      if (thumbsComplete()){ clearInterval(tIv); applyThumbs(); }
+      else if (++tTries > 150){ clearInterval(tIv); applyThumbs(true); }
     }, 100);
   }
 
-  if (window.FRAMES){ initFrames(); }
+  function framesComplete(){
+    return !!window.FRAMES && KEYS.every(function(k){ return !!window.FRAMES[k]; });
+  }
+  if (framesComplete()){ initFrames(); }
   else {
-    document.addEventListener("DOMContentLoaded", initFrames);
+    document.addEventListener("DOMContentLoaded", function(){ if (framesComplete()) initFrames(); });
     var tries = 0;
     var iv = setInterval(function(){
-      if (window.FRAMES || ++tries > 60){ clearInterval(iv); initFrames(); }
+      if (framesComplete() || ++tries > 60){ clearInterval(iv); initFrames(); }
     }, 250);
   }
   window.addEventListener("load", function(){
