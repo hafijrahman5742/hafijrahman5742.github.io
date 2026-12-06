@@ -35,32 +35,32 @@
     width:640px; height:640px; border-radius:50%; pointer-events:none;
     background:radial-gradient(circle, rgba(230,230,230,.10) 0%, rgba(201,162,75,.05) 42%, transparent 68%);
   }
-  .wrap{max-width:920px; margin:0 auto; padding:64px 22px 40px; position:relative}
+  .wrap{max-width:920px; margin:0 auto; padding:28px 22px 40px; position:relative}
   @keyframes rise{from{opacity:0; transform:translateY(16px)} to{opacity:1; transform:translateY(0)}}
   .rise{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
   .d1{animation-delay:.05s}.d2{animation-delay:.15s}.d3{animation-delay:.25s}.d4{animation-delay:.35s}.d5{animation-delay:.45s}
   header{text-align:center}
-  .mark{width:148px; height:148px; filter:drop-shadow(0 0 26px rgba(230,230,230,.22))}
+  .mark{width:96px; height:96px; filter:drop-shadow(0 0 26px rgba(230,230,230,.22))}
   h1{
     font-family:'Playfair Display',serif; font-weight:600;
-    font-size:clamp(30px,6vw,46px); letter-spacing:.32em; text-indent:.32em;
-    margin-top:22px;
+    font-size:clamp(26px,5vw,38px); letter-spacing:.32em; text-indent:.32em;
+    margin-top:12px;
     background:linear-gradient(180deg,#F4F4F4 0%,#C9C9C9 55%,#8F8F8F 100%);
     -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
   }
-  .tagline{margin-top:12px; font-size:16px; color:var(--silver-dim); letter-spacing:.04em}
+  .tagline{margin-top:8px; font-size:15px; color:var(--silver-dim); letter-spacing:.04em}
   .welcome{
-    margin-top:14px; font-family:'Hind Siliguri',sans-serif; font-size:19px; color:var(--gold);
+    margin-top:8px; font-family:'Hind Siliguri',sans-serif; font-size:17px; color:var(--gold);
   }
-  .divider{display:flex; align-items:center; gap:14px; max-width:420px; margin:38px auto 0}
+  .divider{display:flex; align-items:center; gap:14px; max-width:420px; margin:20px auto 0}
   .divider .line{flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--gold),transparent)}
   .divider svg{flex:none}
   .label{
-    text-align:center; margin-top:44px; font-size:12px; font-weight:600;
+    text-align:center; margin-top:24px; font-size:12px; font-weight:600;
     letter-spacing:.34em; text-indent:.34em; color:#8d8d8d;
   }
-  .grid{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:26px}
-  @media (max-width:680px){ .grid{grid-template-columns:1fr} .mark{width:124px;height:124px} }
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:18px}
+  @media (max-width:680px){ .grid{grid-template-columns:1fr} .mark{width:84px;height:84px} }
   .card{
     display:block; text-decoration:none; color:inherit;
     background:linear-gradient(160deg,#17181d 0%,#101114 100%);
