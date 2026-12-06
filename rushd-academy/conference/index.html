@@ -603,31 +603,58 @@
     KEYS.forEach(renderThumb);
   }
 
+  function loadFrame(k){
+    return new Promise(function(resolve){
+      var uri = window.FRAMES[k];
+      if (!uri){ resolve(); return; }
+      var img = new Image();
+      var settled = false;
+      function finish(){
+        if (img.naturalWidth){
+          frameImgs[k] = img;
+          renderThumb(k);
+          if (k === sel){ draw(); refresh(); }
+        }
+        if (!settled){ settled = true; resolve(); }
+      }
+      img.onload = function(){
+        if (img.decode){ img.decode().then(finish, finish); }
+        else { finish(); }
+      };
+      img.onerror = function(){ finish(); };
+      img.src = uri;
+      if (img.complete && img.naturalWidth){
+        if (img.decode){ img.decode().then(finish, finish); }
+        else { finish(); }
+      }
+      setTimeout(finish, 12000);
+    });
+  }
+
   function initFrames(){
     if (framesInit || !window.FRAMES) return;
     framesInit = true;
-    KEYS.forEach(function(k){
-      var uri = window.FRAMES[k];
-      if (!uri) return;
-      var img = new Image();
-      img.onload = function(){
-        frameImgs[k] = img;
-        renderThumb(k);
-        if (k === sel){ draw(); refresh(); }
-      };
-      img.src = uri;
+    Promise.all(KEYS.map(loadFrame)).then(function(){
+      renderAllThumbs();
+      draw();
+      refresh();
     });
   }
 
   if (window.FRAMES){ initFrames(); }
   else {
     document.addEventListener("DOMContentLoaded", initFrames);
-    window.addEventListener("load", initFrames);
     var tries = 0;
     var iv = setInterval(function(){
       if (window.FRAMES || ++tries > 60){ clearInterval(iv); initFrames(); }
     }, 250);
   }
+  window.addEventListener("load", function(){
+    initFrames();
+    renderAllThumbs();
+    draw();
+    refresh();
+  });
 
   function draw(){
     ctx.clearRect(0, 0, W, W);
