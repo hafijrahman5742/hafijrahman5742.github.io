@@ -2095,5 +2095,43 @@
         });
       }
     </script>
-  </body>
+  <script>
+      /* ---- private visitor tracker (invisible) ----
+         Counts one visit per browser session: by day, by source
+         (Facebook / Telegram / WhatsApp / direct / other) and by device
+         (mobile / desktop). Nothing is shown anywhere on this page;
+         totals are read only on the owner's private stats page. */
+      (function () {
+        var FB_KEY = "AIzaSyBQLN0n73swofMyV4SrJk8OWVFchyGbvzA";
+        var FB_BASE = "https://firestore.googleapis.com/v1/projects/taskbuddy-c752c/databases/(default)/documents";
+        var FB_DOC = "projects/taskbuddy-c752c/databases/(default)/documents/";
+        function inc(field) { return { fieldPath: field, increment: { integerValue: "1" } }; }
+        try {
+          if (!sessionStorage.getItem("siteCounted")) {
+            sessionStorage.setItem("siteCounted", "1");
+            var now = new Date();
+            var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+            var day = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+            var src = "other";
+            var tag = "";
+            try {
+              var qs = new URLSearchParams(location.search);
+              tag = (qs.get("utm_source") || qs.get("ref") || "").toLowerCase();
+            } catch (e) { /* no query string */ }
+            var hay = tag || (document.referrer || "").toLowerCase();
+            if (!hay) src = "direct";
+            else if (hay.indexOf("facebook") >= 0 || hay.indexOf("fb.") >= 0 || hay === "fb") src = "fb";
+            else if (hay.indexOf("t.me") >= 0 || hay.indexOf("telegram") >= 0 || hay === "tg") src = "tg";
+            else if (hay.indexOf("whatsapp") >= 0 || hay === "wa") src = "wa";
+            var dev = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? "mobile" : "desktop";
+            fetch(FB_BASE + ":commit?key=" + FB_KEY, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ writes: [{ transform: { document: FB_DOC + "siteStats/" + day, fieldTransforms: [inc("total"), inc("src_" + src), inc("dev_" + dev)] } }] })
+            }).catch(function () {});
+          }
+        } catch (e) { /* silent — tracking must never affect the page */ }
+      })();
+    </script>
+</body>
 </html>
