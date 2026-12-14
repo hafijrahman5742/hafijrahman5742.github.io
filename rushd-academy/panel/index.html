@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <link rel="manifest" href="data:application/json;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiI2ZiZjVlOSIsImRlc2NyaXB0aW9uIjoiUnVzaGQgQWNhZGVteSBtYW5hZ2VtZW50IHBhbmVsIGZvciBhZG1pbiwgdGVhY2hlcnMgYW5kIHN0dWRlbnRzLiIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwibmFtZSI6IlJ1c2hkIEFjYWRlbXkgUGFuZWwiLCJzaG9ydF9uYW1lIjoiUnVzaGQgUGFuZWwiLCJzdGFydF91cmwiOiIuIiwidGhlbWVfY29sb3IiOiIjMTQ1MzJkIn0=" />
+    <link rel="manifest" href="assets/manifest.json" />
     <title>Rushd Academy Panel</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -58,6 +58,30 @@
       input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:inherit}
       input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
       textarea{resize:vertical;min-height:64px}
+      .pw-wrap{position:relative}
+      .pw-wrap input{padding-right:48px}
+      .pw-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;min-height:40px;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;padding:0}
+      .pw-toggle:hover{color:var(--green);background:var(--bg2)}
+      .pw-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+      .pw-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+      .pw-toggle .pw-slash{display:none}
+      .pw-toggle[aria-pressed="true"]{color:var(--green)}
+      .pw-toggle[aria-pressed="true"] .pw-slash{display:block}
+      .field{display:block;margin:0 0 12px}
+      .field>span{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+      .field small{display:block;color:var(--muted);margin-top:2px}
+      .tz-picker{position:relative}
+      .tz-input-wrap{position:relative}
+      .tz-input-wrap input{padding-right:48px}
+      .tz-clear{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;min-height:40px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;font-size:20px;line-height:1;padding:0}
+      .tz-clear:hover{color:var(--green);background:var(--bg2)}
+      .tz-detect{border:0;background:transparent;color:var(--green2);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:4px 0;min-height:2rem;text-decoration:underline}
+      .tz-list{position:absolute;left:0;right:0;top:45px;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(30,25,5,.22);max-height:288px;overflow-y:auto;padding:4px}
+      .tz-opt{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);font:inherit;cursor:pointer;border-radius:9px;padding:10px 12px;min-height:48px}
+      .tz-opt b{display:block;font-size:14.5px;line-height:1.25}
+      .tz-opt span{display:block;font-size:12.5px;color:var(--muted)}
+      .tz-opt:hover,.tz-opt.on{background:var(--green-soft)}
+      .tz-none{padding:14px 12px;color:var(--muted);font-size:13.5px}
       .check{display:flex;gap:10px;align-items:flex-start;margin:4px 0 12px;font-size:14px}
       .check input{width:20px;height:20px;margin-top:1px;flex:none}
       .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--green);background:var(--green);color:#fdf6dd;border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer;text-decoration:none;font-size:14px}
@@ -84,6 +108,7 @@
       .chip.admin{background:var(--gold-soft);color:var(--amber)}
       .chip.teacher{background:var(--green-soft);color:var(--green2)}
       .chip.student{background:var(--bg2);color:var(--muted)}
+      .chip.parent{background:var(--gold-soft);color:var(--amber)}
       nav.tabsbar{max-width:1060px;margin:0 auto;padding:8px 14px 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
       nav.tabsbar::-webkit-scrollbar{display:none}
       nav.tabsbar button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:6px 14px;font-weight:600;cursor:pointer;font-size:13.5px}
@@ -174,7 +199,7 @@
 
         <form id="loginForm" autocomplete="on">
           <label class="f"><span>Email</span><input type="email" id="liEmail" required autocomplete="email" placeholder="you@example.com" /></label>
-          <label class="f"><span>Password</span><input type="password" id="liPass" required autocomplete="current-password" placeholder="Your password" /></label>
+          <label class="f"><span>Password</span><div class="pw-wrap"><input type="password" id="liPass" required autocomplete="current-password" placeholder="Your password" /><button type="button" class="pw-toggle" data-pw-toggle="liPass" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path class="pw-slash" d="M4 4l16 16"/></svg></button></div></label>
           <button class="btn block" type="submit" id="liBtn">Log in</button>
           <p class="meta" style="margin:12px 0 0;text-align:center"><a href="#" id="forgotLink">Forgot password?</a></p>
         </form>
@@ -183,23 +208,23 @@
           <label class="f"><span>Full name</span><input type="text" id="suName" required autocomplete="name" placeholder="Student or teacher name" /></label>
           <label class="f"><span>I am joining as</span>
             <select id="suRole" required>
-              <option value="student">Student (or parent registering a child)</option>
+              <option value="student">Student</option>
               <option value="teacher">Teacher</option>
+              <option value="parent">Parent (registering a child)</option>
             </select>
           </label>
           <label class="f"><span>Email</span><input type="email" id="suEmail" required autocomplete="email" placeholder="you@example.com" /></label>
-          <label class="f"><span>Password</span><input type="password" id="suPass" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters" /></label>
+          <label class="f"><span>Password</span><div class="pw-wrap"><input type="password" id="suPass" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters" /><button type="button" class="pw-toggle" data-pw-toggle="suPass" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path class="pw-slash" d="M4 4l16 16"/></svg></button></div></label>
+          <label class="f"><span>Confirm password</span><div class="pw-wrap"><input type="password" id="suPassConfirm" required autocomplete="new-password" placeholder="Type the same password again" /><button type="button" class="pw-toggle" data-pw-toggle="suPassConfirm" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path class="pw-slash" d="M4 4l16 16"/></svg></button></div></label>
           <label class="f"><span>Phone / WhatsApp</span><input type="tel" id="suPhone" required autocomplete="tel" placeholder="+880 1XXX-XXXXXX" /></label>
-          <div id="suChildBlock">
-            <label class="check"><input type="checkbox" id="suIsChild" /> <span>This account is for a <b>child</b> — I am the parent/guardian registering them.</span></label>
-            <div id="suParentFields" class="hidden">
-              <label class="f"><span>Parent / guardian name</span><input type="text" id="suParentName" placeholder="Parent's full name" /></label>
-              <label class="f"><span>Parent / guardian phone</span><input type="tel" id="suParentPhone" placeholder="+880 1XXX-XXXXXX" /></label>
-            </div>
+          <div id="suParentFields" class="hidden">
+            <label class="f"><span>Parent / guardian name (optional)</span><input type="text" id="suParentName" placeholder="Parent / guardian full name" /></label>
+            <label class="f"><span>Parent / guardian phone (optional)</span><input type="tel" id="suParentPhone" placeholder="+880 1XXX-XXXXXX" />
+              <small>This is your own parent account. After approval, you can add each child's name and details inside the panel.</small></label>
           </div>
           <label class="f"><span>Country</span><input type="text" id="suCountry" placeholder="e.g. United Kingdom" /></label>
-          <label class="f"><span>Your timezone</span><select id="suTz" required></select>
-            <small>Class times are shown and scheduled in timezones — pick the one where the student lives.</small></label>
+          <div class="field"><span>Your timezone</span><div id="suTzMount"></div>
+            <small>Class times are shown and scheduled in timezones — pick the one where the student lives.</small></div>
           <button class="btn block gold" type="submit" id="suBtn">Create account</button>
           <p class="meta" style="margin:12px 0 0">New accounts are reviewed by the academy admin before they become active. The very first account created becomes the Admin automatically.</p>
         </form>
@@ -218,8 +243,9 @@
           <label class="f"><span>Full name</span><input type="text" id="cpName" required autocomplete="name" placeholder="Student or teacher name" /></label>
           <label class="f"><span>I am joining as</span>
             <select id="cpRole" required>
-              <option value="student">Student (or parent registering a child)</option>
+              <option value="student">Student</option>
               <option value="teacher">Teacher</option>
+              <option value="parent">Parent (registering a child)</option>
             </select>
           </label>
           <label class="f"><span>Phone / WhatsApp</span><input type="tel" id="cpPhone" required autocomplete="tel" placeholder="+880 1XXX-XXXXXX" /></label>
@@ -303,6 +329,7 @@ function formSheet(title, sub, fieldsHtml, submitLabel){
       <form id="sheetForm">${fieldsHtml}
       <div class="row end" style="margin-top:6px"><button type="button" class="btn ghost" id="sfCancel">Cancel</button>
       <button type="submit" class="btn">${esc(submitLabel||"Save")}</button></div></form>`);
+    initTzPickers(sheet);
     $("#sfCancel").onclick = () => { closeSheet(); res(null); };
     $("#sheetForm").onsubmit = e => {
       e.preventDefault();
@@ -319,7 +346,8 @@ const F = {
   time:(n,l,v)=>`<label class="f"><span>${l}</span><input type="time" name="${n}" value="${esc(v||"")}" /></label>`,
   url:(n,l,v)=>`<label class="f"><span>${l}</span><input type="url" name="${n}" value="${esc(v||"")}" placeholder="https://zoom.us/j/…" /></label>`,
   area:(n,l,v,ph)=>`<label class="f"><span>${l}</span><textarea name="${n}" placeholder="${esc(ph||"")}">${esc(v||"")}</textarea></label>`,
-  sel:(n,l,opts,v)=>`<label class="f"><span>${l}</span><select name="${n}">${opts.map(o=>`<option value="${esc(o[0])}" ${String(o[0])===String(v)?"selected":""}>${esc(o[1])}</option>`).join("")}</select></label>`
+  sel:(n,l,opts,v)=>`<label class="f"><span>${l}</span><select name="${n}">${opts.map(o=>`<option value="${esc(o[0])}" ${String(o[0])===String(v)?"selected":""}>${esc(o[1])}</option>`).join("")}</select></label>`,
+  tz:(n,l,v)=>`<div class="field"><span>${l}</span>${tzPickerHtml('name="'+n+'"', v||"")}</div>`
 };
 
 /* ---------------- firebase boot ---------------- */
@@ -484,16 +512,161 @@ function trialBlock(courseId, sid){
 }
 const isAdmin   = () => state.profile && state.profile.role === "admin";
 const isTeacher = () => state.profile && state.profile.role === "teacher";
-const isStudent = () => state.profile && state.profile.role === "student";
+const isParent  = () => state.profile && state.profile.role === "parent";
+/* Students and parents share the family panel (own classes, My Children,
+   sessions, payments). A parent is the guardian account holder, never a
+   child student; child profiles live under them via guardianUid. */
+const isStudent = () => state.profile && (state.profile.role === "student" || state.profile.role === "parent");
 
-/* ---------------- timezone select ---------------- */
-(function fillTz(){
-  const sel = $("#suTz"); if (!sel) return;
+/* ---------------- searchable timezone picker ----------------
+   The stored value is always the plain IANA zone name (e.g.
+   "America/New_York"), exactly as the old dropdown saved it. The search
+   box only helps people FIND that zone: US states, provinces, countries
+   and well-known cities are aliases, so "Ohio" finds America/New_York
+   even though Ohio is not itself an IANA name. */
+const TZ_FRIENDLY = {
+  "America/New_York":"Eastern Time", "America/Detroit":"Eastern Time",
+  "America/Toronto":"Eastern Time", "America/Kentucky/Louisville":"Eastern Time",
+  "America/Indiana/Indianapolis":"Eastern Time", "America/Chicago":"Central Time",
+  "America/Winnipeg":"Central Time", "America/Denver":"Mountain Time",
+  "America/Edmonton":"Mountain Time", "America/Boise":"Mountain Time",
+  "America/Phoenix":"Arizona Time", "America/Los_Angeles":"Pacific Time",
+  "America/Vancouver":"Pacific Time", "America/Anchorage":"Alaska Time",
+  "Pacific/Honolulu":"Hawaii Time", "America/Halifax":"Atlantic Time",
+  "Asia/Dhaka":"Bangladesh Time", "Europe/London":"UK Time", "Africa/Cairo":"Egypt Time"
+};
+const TZ_US_STATES = "Alabama|America/Chicago|Birmingham Montgomery Huntsville;Alaska|America/Anchorage|Anchorage Juneau;Arizona|America/Phoenix|Phoenix Tucson Mesa;Arkansas|America/Chicago|Little Rock;California|America/Los_Angeles|Los Angeles San Francisco San Diego Sacramento San Jose Fresno Oakland;Colorado|America/Denver|Denver Colorado Springs Boulder Aurora;Connecticut|America/New_York|Hartford New Haven Bridgeport;Delaware|America/New_York|Wilmington Dover;Washington DC|America/New_York|District of Columbia capital;Florida|America/New_York|Miami Orlando Tampa Jacksonville Fort Lauderdale;Georgia|America/New_York|Atlanta Savannah Augusta;Hawaii|Pacific/Honolulu|Honolulu;Idaho|America/Boise|Boise;Illinois|America/Chicago|Chicago Springfield;Indiana|America/Indiana/Indianapolis|Indianapolis Fort Wayne;Iowa|America/Chicago|Des Moines;Kansas|America/Chicago|Wichita Kansas City Topeka;Kentucky|America/Kentucky/Louisville|Louisville Lexington;Louisiana|America/Chicago|New Orleans Baton Rouge;Maine|America/New_York|Portland Augusta;Maryland|America/New_York|Baltimore Annapolis Bethesda;Massachusetts|America/New_York|Boston Cambridge Worcester;Michigan|America/Detroit|Detroit Dearborn Ann Arbor Grand Rapids;Minnesota|America/Chicago|Minneapolis Saint Paul;Mississippi|America/Chicago|Jackson;Missouri|America/Chicago|St Louis Kansas City Springfield;Montana|America/Denver|Billings Helena;Nebraska|America/Chicago|Omaha Lincoln;Nevada|America/Los_Angeles|Las Vegas Reno;New Hampshire|America/New_York|Manchester Concord;New Jersey|America/New_York|Newark Jersey City Paterson Edison;New Mexico|America/Denver|Albuquerque Santa Fe;New York state|America/New_York|New York City Buffalo Rochester Albany Syracuse Brooklyn Queens Bronx;North Carolina|America/New_York|Charlotte Raleigh Durham Greensboro;North Dakota|America/Chicago|Fargo Bismarck;Ohio|America/New_York|Columbus Cleveland Cincinnati Toledo Akron Dayton;Oklahoma|America/Chicago|Oklahoma City Tulsa;Oregon|America/Los_Angeles|Portland Eugene Salem;Pennsylvania|America/New_York|Philadelphia Pittsburgh Harrisburg;Rhode Island|America/New_York|Providence;South Carolina|America/New_York|Columbia Charleston;South Dakota|America/Chicago|Sioux Falls;Tennessee|America/Chicago|Nashville Memphis Knoxville;Texas|America/Chicago|Houston Dallas Austin San Antonio Fort Worth El Paso;Utah|America/Denver|Salt Lake City;Vermont|America/New_York|Burlington;Virginia|America/New_York|Richmond Virginia Beach Arlington Alexandria;Washington state|America/Los_Angeles|Seattle Spokane Tacoma Bellevue;West Virginia|America/New_York|Charleston Morgantown;Wisconsin|America/Chicago|Milwaukee Madison;Wyoming|America/Denver|Cheyenne";
+const TZ_PLACES = "Ontario, Canada|America/Toronto|Toronto Ottawa Mississauga Brampton Hamilton;Quebec, Canada|America/Toronto|Montreal Quebec City Laval;British Columbia, Canada|America/Vancouver|Vancouver Surrey Victoria;Alberta, Canada|America/Edmonton|Calgary Edmonton;Manitoba, Canada|America/Winnipeg|Winnipeg;Nova Scotia, Canada|America/Halifax|Halifax;Saskatchewan, Canada|America/Regina|Regina Saskatoon;United Kingdom|Europe/London|UK Britain England Scotland Wales London Birmingham Manchester Leeds Glasgow Edinburgh Cardiff Bristol Liverpool Newcastle Sheffield Leicester Coventry;Ireland|Europe/Dublin|Dublin Cork;Italy|Europe/Rome|Rome Milan Venice Naples Turin Florence Bologna;France|Europe/Paris|Paris Marseille Lyon Toulouse;Germany|Europe/Berlin|Berlin Munich Hamburg Frankfurt Cologne;Spain|Europe/Madrid|Madrid Barcelona Valencia Seville;Portugal|Europe/Lisbon|Lisbon Porto;Netherlands|Europe/Amsterdam|Amsterdam Rotterdam Holland;Belgium|Europe/Brussels|Brussels Antwerp;Sweden|Europe/Stockholm|Stockholm Gothenburg;Norway|Europe/Oslo|Oslo Bergen;Denmark|Europe/Copenhagen|Copenhagen;Finland|Europe/Helsinki|Helsinki;Switzerland|Europe/Zurich|Zurich Geneva;Austria|Europe/Vienna|Vienna;Greece|Europe/Athens|Athens;Turkey|Europe/Istanbul|Istanbul Ankara Turkiye;Poland|Europe/Warsaw|Warsaw Krakow;Saudi Arabia|Asia/Riyadh|Saudi Riyadh Makkah Mecca Madinah Medina Jeddah Dammam;United Arab Emirates|Asia/Dubai|UAE Dubai Abu Dhabi Sharjah;Qatar|Asia/Qatar|Doha;Kuwait|Asia/Kuwait|Kuwait City;Oman|Asia/Muscat|Muscat;Bahrain|Asia/Bahrain|Manama;Jordan|Asia/Amman|Amman;Lebanon|Asia/Beirut|Beirut;Egypt|Africa/Cairo|Cairo Alexandria Giza;Bangladesh|Asia/Dhaka|Dhaka Chattogram Chittagong Sylhet Khulna Rajshahi Barishal Rangpur Cumilla;India|Asia/Kolkata|Kolkata Calcutta Delhi Mumbai Chennai Hyderabad Bengaluru;Pakistan|Asia/Karachi|Karachi Lahore Islamabad;Nepal|Asia/Kathmandu|Kathmandu;Sri Lanka|Asia/Colombo|Colombo;Malaysia|Asia/Kuala_Lumpur|Kuala Lumpur Penang Johor;Singapore|Asia/Singapore|Singapore;Indonesia|Asia/Jakarta|Jakarta;Thailand|Asia/Bangkok|Bangkok;Japan|Asia/Tokyo|Tokyo Osaka;South Korea|Asia/Seoul|Seoul;China|Asia/Shanghai|Shanghai Beijing Guangzhou;Australia (Sydney / Melbourne)|Australia/Sydney|Sydney Melbourne Canberra;New Zealand|Pacific/Auckland|Auckland Wellington;South Africa|Africa/Johannesburg|Johannesburg Cape Town Durban;Nigeria|Africa/Lagos|Lagos Abuja;Kenya|Africa/Nairobi|Nairobi";
+let _tzEntries = null;
+const _tzOffsets = {};
+function tzNorm(s){ return String(s||"").toLowerCase().replace(/[_/(),.\-]+/g," ").replace(/\s+/g," ").trim(); }
+function tzOffset(zone){
+  if (_tzOffsets[zone]) return _tzOffsets[zone];
+  let out = "";
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "shortOffset" }).formatToParts(new Date());
+    const p = parts.find(x => x.type === "timeZoneName");
+    if (p) out = p.value === "GMT" ? "UTC+0" : p.value.replace("GMT", "UTC");
+  } catch(e){}
+  _tzOffsets[zone] = out;
+  return out;
+}
+function tzEntries(){
+  if (_tzEntries) return _tzEntries;
   let zones = [];
   try { zones = Intl.supportedValuesOf("timeZone"); } catch(e){}
   if (!zones.length) zones = ["Asia/Dhaka","Europe/London","America/New_York","America/Toronto","Europe/Rome","Asia/Dubai","Asia/Kolkata","Australia/Sydney","UTC"];
+  const popular = ["Asia/Dhaka","Europe/London","America/New_York","America/Toronto","America/Chicago","America/Los_Angeles","Africa/Cairo","Europe/Rome","Asia/Riyadh","Asia/Dubai","Australia/Sydney"];
+  const entries = [];
+  const add = (label, zone, terms, base) => {
+    if (entries.some(e => e.label === label && e.zone === zone)) return;
+    const friendly = TZ_FRIENDLY[zone] || "";
+    entries.push({ label, zone, friendly, base: !!base,
+      pri: popular.indexOf(zone) >= 0 && base ? popular.indexOf(zone) : 99,
+      hay: tzNorm(label + " " + zone + " " + friendly + " " + (terms||"")) });
+  };
+  zones.forEach(z => add(z === "UTC" ? "UTC" : z.split("/").pop().replace(/_/g," "), z, "", true));
+  TZ_US_STATES.split(";").forEach(row => { const a = row.split("|"); add(a[0] + ", USA", a[1], a[2] + " USA United States America"); });
+  TZ_PLACES.split(";").forEach(row => { const a = row.split("|"); add(a[0], a[1], a[2]); });
+  _tzEntries = entries;
+  return entries;
+}
+function tzSearch(q){
+  const query = tzNorm(q);
+  const all = tzEntries();
+  if (!query) return all.filter(e => e.pri < 99).sort((a,b) => a.pri - b.pri);
+  const tokens = query.split(" ");
+  const score = e => {
+    const label = tzNorm(e.label);
+    if (label === query) return 0;
+    if (label.indexOf(query) === 0) return 1;
+    if (label.indexOf(query) >= 0) return 2;
+    if ((" " + e.hay).indexOf(" " + query) >= 0) return 3;
+    return 4;
+  };
+  return all.filter(e => tokens.every(t => e.hay.indexOf(t) >= 0))
+    .sort((a,b) => score(a) - score(b) || a.pri - b.pri || a.label.localeCompare(b.label))
+    .slice(0, 30);
+}
+function tzPickerHtml(hiddenAttrs, value){
+  return `<div class="tz-picker">
+    <input type="hidden" ${hiddenAttrs} value="${esc(value||"")}" />
+    <div class="tz-input-wrap">
+      <input type="text" class="tz-search" role="combobox" aria-expanded="false" aria-label="Search for your timezone" autocomplete="off" placeholder="Type your city, state or country — e.g. Ohio, London, Dhaka" />
+      <button type="button" class="tz-clear" aria-label="Clear timezone" title="Clear">×</button>
+    </div>
+    <div class="tz-list hidden" role="listbox" aria-label="Timezones"></div>
+    <button type="button" class="tz-detect">Use my current timezone</button>
+  </div>`;
+}
+function initTzPickers(root){
+  $$(".tz-picker", root).forEach(picker => {
+    if (picker.dataset.tzReady) return;
+    picker.dataset.tzReady = "1";
+    const hidden = picker.querySelector('input[type="hidden"]');
+    const input = picker.querySelector(".tz-search");
+    const list = picker.querySelector(".tz-list");
+    let results = [], active = -1;
+    const labelForZone = zone => {
+      const e = tzEntries().find(x => x.base && x.zone === zone);
+      return e && e.label !== zone ? e.label + " (" + zone + ")" : zone;
+    };
+    const close = () => { list.classList.add("hidden"); input.setAttribute("aria-expanded", "false"); active = -1; };
+    const choose = e => {
+      hidden.value = e.zone;
+      input.value = e.label + " (" + e.zone + ")";
+      close();
+    };
+    const paintActive = () => {
+      $$(".tz-opt", list).forEach((el, i) => el.classList.toggle("on", i === active));
+      const el = $$(".tz-opt", list)[active];
+      if (el) el.scrollIntoView({ block: "nearest" });
+    };
+    const open = q => {
+      results = tzSearch(q);
+      active = results.length ? 0 : -1;
+      list.innerHTML = results.length ? results.map((e, i) =>
+        `<button type="button" class="tz-opt${i === 0 ? " on" : ""}" role="option" data-i="${i}">
+           <b>${esc(e.label)}${e.friendly ? " — " + esc(e.friendly) : ""}</b>
+           <span>${esc(e.zone)}${tzOffset(e.zone) ? " · " + esc(tzOffset(e.zone)) : ""}</span>
+         </button>`).join("")
+        : `<div class="tz-none">No place found for that search. Try a big city near you, or tap “Use my current timezone”.</div>`;
+      list.classList.remove("hidden");
+      input.setAttribute("aria-expanded", "true");
+      $$(".tz-opt", list).forEach(el => el.addEventListener("click", ev => {
+        ev.preventDefault();
+        choose(results[Number(el.dataset.i)]);
+      }));
+    };
+    if (hidden.value) input.value = labelForZone(hidden.value);
+    input.addEventListener("focus", () => { open(""); input.select(); });
+    input.addEventListener("input", () => { hidden.value = ""; open(input.value); });
+    input.addEventListener("keydown", e => {
+      if (list.classList.contains("hidden")) return;
+      if (e.key === "ArrowDown") { e.preventDefault(); active = Math.min(results.length - 1, active + 1); paintActive(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); active = Math.max(0, active - 1); paintActive(); }
+      else if (e.key === "Enter" && results[active]) { e.preventDefault(); choose(results[active]); }
+      else if (e.key === "Escape") close();
+    });
+    picker.querySelector(".tz-clear").addEventListener("click", e => {
+      e.preventDefault();
+      hidden.value = ""; input.value = ""; input.focus(); open("");
+    });
+    picker.querySelector(".tz-detect").addEventListener("click", e => {
+      e.preventDefault();
+      const zone = (Intl.DateTimeFormat().resolvedOptions().timeZone) || "Asia/Dhaka";
+      hidden.value = zone;
+      input.value = labelForZone(zone);
+      close();
+    });
+    document.addEventListener("click", e => { if (!picker.contains(e.target)) close(); });
+  });
+}
+(function setupSignupTz(){
+  const mount = $("#suTzMount"); if (!mount) return;
   const guess = (Intl.DateTimeFormat().resolvedOptions().timeZone) || "Asia/Dhaka";
-  sel.innerHTML = zones.map(z => `<option value="${esc(z)}" ${z===guess?"selected":""}>${esc(z)}</option>`).join("");
+  mount.innerHTML = tzPickerHtml('id="suTz"', guess);
+  initTzPickers(mount);
 })();
 
 /* ---------------- auth UI ---------------- */
@@ -510,8 +683,28 @@ function friendlyAuthError(e){
 }
 $("#tabLogin").onclick = () => { $("#tabLogin").classList.add("on"); $("#tabSignup").classList.remove("on"); $("#loginForm").classList.remove("hidden"); $("#signupForm").classList.add("hidden"); authErr(""); };
 $("#tabSignup").onclick = () => { $("#tabSignup").classList.add("on"); $("#tabLogin").classList.remove("on"); $("#signupForm").classList.remove("hidden"); $("#loginForm").classList.add("hidden"); authErr(""); };
-$("#suRole").onchange = e => { $("#suChildBlock").classList.toggle("hidden", e.target.value !== "student"); };
-$("#suIsChild").onchange = e => { $("#suParentFields").classList.toggle("hidden", !e.target.checked); };
+$$("[data-pw-toggle]").forEach(btn => {
+  btn.addEventListener("click", e => {
+    e.preventDefault();
+    const input = document.getElementById(btn.dataset.pwToggle);
+    if (!input) return;
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    btn.setAttribute("aria-pressed", show ? "true" : "false");
+    btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    btn.title = show ? "Hide password" : "Show password";
+  });
+});
+function syncSignupRole(){
+  const isParentRole = $("#suRole").value === "parent";
+  $("#suParentFields").classList.toggle("hidden", !isParentRole);
+  $("#suName").placeholder = isParentRole ? "Parent / guardian full name" : "Student or teacher name";
+}
+$("#suRole").onchange = syncSignupRole;
+syncSignupRole();
+$("#cpRole").onchange = e => {
+  $("#cpName").placeholder = e.target.value === "parent" ? "Parent / guardian full name" : "Student or teacher name";
+};
 
 $("#loginForm").addEventListener("submit", async e => {
   e.preventDefault(); authErr("");
@@ -529,10 +722,19 @@ $("#forgotLink").addEventListener("click", async e => {
 });
 $("#signupForm").addEventListener("submit", async e => {
   e.preventDefault(); authErr("");
+  if ($("#suPass").value !== $("#suPassConfirm").value) {
+    authErr("Passwords do not match — please type the same password in both boxes.");
+    $("#suPassConfirm").focus();
+    return;
+  }
+  if (!$("#suTz").value) {
+    authErr("Please choose your timezone from the list — type your city, state or country, then tap the matching place.");
+    const tzInput = $("#suTzMount .tz-search"); if (tzInput) tzInput.focus();
+    return;
+  }
   const role = $("#suRole").value;
-  const isChild = role === "student" && $("#suIsChild").checked;
+  const isParentRole = role === "parent";
   const parentName = $("#suParentName").value.trim(), parentPhone = $("#suParentPhone").value.trim();
-  if (isChild && (!parentName || !parentPhone)) { authErr("For a child's account, the parent's name and phone are required."); return; }
   const btn = $("#suBtn"); btn.disabled = true; btn.textContent = "Creating account…";
   try {
     const cred = await auth.createUserWithEmailAndPassword($("#suEmail").value.trim(), $("#suPass").value);
@@ -544,9 +746,9 @@ $("#signupForm").addEventListener("submit", async e => {
       email: $("#suEmail").value.trim(),
       role: makeAdmin ? "admin" : role,
       phone: $("#suPhone").value.trim(),
-      isChild: !!isChild,
-      parentName: isChild ? parentName : "",
-      parentPhone: isChild ? parentPhone : "",
+      isChild: false,
+      parentName: isParentRole ? parentName : "",
+      parentPhone: isParentRole ? parentPhone : "",
       country: $("#suCountry").value.trim(),
       timezone: $("#suTz").value,
       status: makeAdmin ? "active" : "pending",
@@ -649,7 +851,7 @@ function startApp(){
   const p = state.profile;
   $("#whoName").innerHTML = esc(p.name) + " " + `<span class="chip ${p.role}">${esc(p.role.toUpperCase())}</span>`;
   $("#whoSub").textContent = p.email + (p.timezone ? " · " + p.timezone : "");
-  state.tab = isAdmin() ? "overview" : isTeacher() ? "t-sessions" : "s-home";
+  state.tab = isAdmin() ? "overview" : isTeacher() ? "t-sessions" : isParent() ? "s-children" : "s-home";
   showOnly("appView");
   buildTabs();
   // listeners — role-scoped queries (app-level isolation; Firestore is in test mode)
@@ -793,6 +995,7 @@ function userCard(u, extra){
   return `<div class="card">
     <div class="row between"><h3>${esc(u.name)}</h3><span class="row">${statusTag(u.status)}<span class="chip ${u.role}">${esc(u.role.toUpperCase())}</span></span></div>
     <p class="meta">${esc(u.email)}${u.phone ? " · " + esc(u.phone) : ""}${u.timezone ? " · " + esc(u.timezone) : ""}${u.country ? " · " + esc(u.country) : ""}
+    ${u.role === "parent" ? `<br/>Parent / guardian account — adds child profiles inside the panel${u.parentName ? " · Guardian: " + esc(u.parentName) : ""}${u.parentPhone ? " (" + esc(u.parentPhone) + ")" : ""}` : ""}
     ${u.isChild && !u.guardianUid ? `<br/>Child account — parent: ${esc(u.parentName||"")} (${esc(u.parentPhone||"")})` : ""}
     ${u.guardianUid ? `<br/>Child profile — guardian: ${esc(u.guardianName || userName(u.guardianUid))}${u.guardianEmail ? " (" + esc(u.guardianEmail) + ")" : ""} · no separate login` : ""}
     <br/>Joined ${fmtDT(u.createdAt)}</p>
@@ -1203,7 +1406,7 @@ async function handleAct(act, id, ds){
         F.text("email","Email","","optional"),
         F.sel("courseId","Course", courseOpts(true)),
         F.sel("mode","Mode", [["group","Group batch"],["one-to-one","One-to-One"]]),
-        F.text("timezone","Student timezone","","e.g. Europe/London"),
+        F.tz("timezone","Student timezone",""),
         F.text("parentName","Parent name (for children)","",""),
         F.text("parentPhone","Parent phone (for children)","",""),
         F.area("note","Note","","Anything to remember")
@@ -1284,7 +1487,7 @@ async function handleAct(act, id, ds){
         F.num("capacity","Capacity (seats)", b ? b.capacity : 10),
         `<label class="f"><span>Class days</span><div>${dayChecks}</div></label>`,
         F.time("time","Class time", b ? b.time : ""),
-        F.text("timezone","Timezone", b ? b.timezone : (state.profile.timezone || "Asia/Dhaka"), "e.g. Asia/Dhaka"),
+        F.tz("timezone","Timezone", b ? b.timezone : (state.profile.timezone || "Asia/Dhaka")),
         F.sel("status","Status", [["Draft","Draft"],["Open","Open"],["Active","Active"],["Completed","Completed"]], b ? b.status : "Draft"),
         F.url("classLink","Class link (Zoom / Meet)", b ? b.classLink : "")
       ].join(""), "Save batch");
@@ -1357,7 +1560,7 @@ async function handleAct(act, id, ds){
     if (act === "user-approve") {
       const u = userById(id);
       const d = await formSheet("Approve " + (u ? u.name : ""), "Confirm the role this account should have.", [
-        F.sel("role","Role", [["student","Student"],["teacher","Teacher"],["admin","Admin"]], u ? u.role : "student")
+        F.sel("role","Role", [["student","Student"],["teacher","Teacher"],["parent","Parent (registering a child)"],["admin","Admin"]], u ? u.role : "student")
       ].join(""), "Approve account");
       if (!d) return;
       await C("users").doc(id).update({ status: "active", role: d.role });
@@ -1366,7 +1569,7 @@ async function handleAct(act, id, ds){
     if (act === "user-role") {
       const u = userById(id);
       const d = await formSheet("Change role — " + (u ? u.name : ""), "Takes effect on their next login.", [
-        F.sel("role","Role", [["student","Student"],["teacher","Teacher"],["admin","Admin"]], u ? u.role : "student")
+        F.sel("role","Role", [["student","Student"],["teacher","Teacher"],["parent","Parent (registering a child)"],["admin","Admin"]], u ? u.role : "student")
       ].join(""), "Save role");
       if (!d) return;
       await C("users").doc(id).update({ role: d.role }); toast("Role updated.");
