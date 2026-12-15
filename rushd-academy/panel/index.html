@@ -325,6 +325,74 @@
       .ann-body{margin:6px 0 0;line-height:1.55;overflow-wrap:anywhere}
       @media (max-width:380px){.mode-grid{grid-template-columns:1fr}}
       @media (max-width:480px){.method-grid{grid-template-columns:1fr 1fr}.date-badge{width:52px}.card-body{padding:13px}}
+      /* ---------- compact Payments: status strip, two actions, month check ---------- */
+      .pay-page .secttl{margin:15px 0 6px}
+      .pay-page .card{margin-bottom:10px}
+      .pay-page label.f{margin-bottom:9px}
+      .pay-head{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+      .pay-head .fee{font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap}
+      .pay-head .fee b{color:var(--ink)}
+      .pay-strip{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 13px;margin:8px 0 10px;box-shadow:var(--shadow)}
+      .pay-seg{display:flex;gap:7px;align-items:center;font-size:13.5px;min-width:0}
+      .pay-seg .k{color:var(--muted);font-size:12.5px;font-weight:600;white-space:nowrap}
+      .pay-seg b{white-space:nowrap}
+      .pay-pill{display:inline-block;border-radius:999px;padding:2px 11px;font-size:12.5px;font-weight:800;white-space:nowrap}
+      .pay-pill.paid{background:#12804d;color:#fff}
+      .pay-pill.pending{background:var(--amber-soft);color:var(--amber);border:1px solid #e0a100}
+      .pay-pill.unpaid{background:var(--red-soft);color:var(--red);border:1px solid var(--red)}
+      .pay-strip .due{flex-basis:100%;background:var(--amber-soft);border:1px solid var(--note-line);border-radius:9px;padding:6px 10px;font-size:13px;line-height:1.45}
+      .pay-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      .pay-action{border:0;color:#fff;border-radius:15px;padding:12px 14px;text-align:left;cursor:pointer;font:inherit;display:flex;gap:11px;align-items:center;min-height:74px;box-shadow:0 6px 16px rgba(0,0,0,.16);width:100%}
+      .pay-action-a{background:linear-gradient(125deg,#0a4f2e,#15965c)}
+      .pay-action-b{background:linear-gradient(125deg,#163a73,#3f74d6)}
+      .pay-action:hover{filter:brightness(1.07)}
+      .pay-action:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+      .pay-action.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5.5px var(--gold),0 6px 16px rgba(0,0,0,.16)}
+      .pay-action .ic{flex:none;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center}
+      .pay-action .ic svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+      .pay-action .tx{flex:1;min-width:0}
+      .pay-action .tx b{display:block;font-size:16px;line-height:1.22}
+      .pay-action .tx span{display:block;font-size:12.5px;line-height:1.35;opacity:.93;margin-top:2px;font-weight:600}
+      .pay-action .chev{flex:none;font-size:15px;opacity:.9;transition:transform .18s}
+      .pay-action.on .chev{transform:rotate(180deg)}
+      @media (prefers-reduced-motion: reduce){.pay-action .chev{transition:none}}
+      .pay-panel{padding:12px 13px;margin-top:10px}
+      .pay-page .method-grid{gap:8px;margin-top:8px;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}
+      .pay-page .method-btn{min-height:58px;padding:9px 12px;border-radius:12px}
+      .pay-page .method-btn b{font-size:15.5px}
+      .pay-page .method-btn span{font-size:12px;margin-top:1px}
+      .pay-page .already-box{padding:12px 13px}
+      .pay-check{padding:12px 14px;margin-top:10px}
+      .pay-check-top{display:flex;gap:8px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+      .pay-check-top h3{font-size:16.5px;margin:0}
+      .pay-check-controls{display:flex;gap:7px;align-items:center}
+      .pay-check-controls input[type="month"]{width:168px;padding:7px 9px}
+      .pay-result{margin-top:10px;border-radius:11px;padding:10px 12px;display:flex;gap:8px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1.5px solid var(--line)}
+      .pay-result .main{min-width:0}
+      .pay-result .t{font-size:15.5px;display:block;line-height:1.3}
+      .pay-result .meta{margin-top:1px}
+      .pay-result.paid{background:var(--green-soft);border-color:#15965c}
+      .pay-result.paid .t{color:var(--green)}
+      .pay-result.pending{background:var(--amber-soft);border-color:#e0a100}
+      .pay-result.unpaid{background:var(--bg)}
+      .pay-result.rejected{background:var(--red-soft);border-color:var(--red)}
+      .pay-page .note-item{padding:8px 10px;margin-top:7px}
+      .pay-hist{padding:2px 13px}
+      .pay-hist-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line)}
+      .pay-hist-row:first-child{border-top:0}
+      .pay-hist-row .main{min-width:0}
+      .pay-hist-row .main b{font-size:14.5px}
+      .pay-hist-row .amt{font-weight:700;white-space:nowrap}
+      .pay-hist-row .side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+      .pay-admin-line{font-size:12.5px;color:var(--muted);margin:0 0 10px;line-height:1.5}
+      @media (max-width:560px){
+        .pay-actions{grid-template-columns:1fr}
+        .pay-action{min-height:66px;padding:10px 13px}
+        .pay-check-controls{width:100%}
+        .pay-check-controls input[type="month"]{flex:1;width:auto}
+        .pay-result .btn{flex:1 1 auto}
+      }
+
     </style>
   </head>
   <body>
@@ -538,7 +606,7 @@ const state = {
   users: [], courses: [], batches: [], enrollments: [], admissions: [],
   payments: [], sessions: [], attendance: [], announcements: [],
   children: [], childEnr: {}, childPay: {}, childAtt: {}, childSes: {}, childAdm: {},
-  childSubs: {}, accountPay: [], viewAs: null, paymentSettings: {}, payCheckMonth: "", payFilterMonth: "", payFilterStatus: "", payPath: "pay-here",
+  childSubs: {}, accountPay: [], viewAs: null, paymentSettings: {}, payCheckMonth: "", payFilterMonth: "", payFilterStatus: "", payPath: "",
   seeded: false
 };
 function clearSubs(){ state.unsubs.forEach(u => { try{u()}catch(e){} }); state.unsubs = []; }
@@ -1761,7 +1829,7 @@ function vPaymentsAdmin(){
      method, amount, transaction number and slip in full, right here —
      never just an Approve button. */
   const pendingHtml = pending.length ? `<p class="secttl">Pending Verification (${pending.length})</p>
-  <p class="lede" style="margin-bottom:10px">Payments submitted by students, with all the details provided. Please verify the Transaction ID and payment proof against your bKash / Nagad / bank account before approving — the month will then show Approved and the receipt will be available to the student.</p>
+  <p class="pay-admin-line">Please verify the Transaction ID and payment proof against your account before approving.</p>
   ${pending.map(p => `<div class="card pending-card">
     <div class="row between"><h3>${esc(payName(p) || userName(p.studentId))} — ${esc(monthLabel(payMonth(p)))}</h3>${statusTag(payStatus(p))}</div>
     <p class="row" style="margin:6px 0 0">${p.source === "already-paid" ? `<span class="tag" style="font-size:13.5px;padding:4px 12px;background:var(--sched-bg);color:var(--sched-ink);border:1px solid var(--sched-line)">🧾 Receipt Request — Already Paid</span>` : ""}<span class="tag gold" style="font-size:13.5px;padding:4px 12px">Payment Method: ${esc(payMethod(p) || "—")}</span></p>
@@ -1772,28 +1840,24 @@ function vPaymentsAdmin(){
       <button class="btn sm danger" data-act="pay-reject" data-id="${p.id}">Reject</button>
     </div></div>`).join("")}` : "";
   const methodsSet = paymentMethods().filter(m => m.number).map(m => m.label + " " + m.number + (m.bank ? "" : " (Personal)"));
-  const rows = shown.map(p => `<tr>
-    <td data-l="Invoice"><span><b>${esc(p.invoiceNo || "—")}</b><br/><span class="meta">${fmtDate(p.date)}</span></span></td>
-    <td data-l="Student"><span>${esc(payName(p))}${p.source === "already-paid" ? `<br/><span class="meta">Receipt Request — Already Paid</span>` : p.submittedBy === "student" ? `<br/><span class="meta">Submitted by student</span>` : ""}</span></td>
-    <td data-l="Month"><span>${esc(monthLabel(payMonth(p), true))}<br/><span class="meta">${esc(payTypeLabel(payType(p)))}</span></span></td>
-    <td data-l="Amount"><span>${money(p.amount, p.currency)}<br/><span class="meta">${esc(payMethod(p))}${payTxn(p) ? " · " + esc(payTxn(p)) : ""}</span></span></td>
-    <td data-l="Status"><span>${statusTag(payStatus(p))}</span></td>
-    <td data-l=""><div class="row">
-      <button class="btn sm ghost" data-act="pay-details" data-id="${p.id}">View details</button>
-      ${payStatus(p) === "paid" ? `<button class="btn sm ghost" data-act="pay-receipt" data-id="${p.id}">Receipt</button>` : ""}
-      <button class="btn sm danger" data-act="pay-del" data-id="${p.id}">Delete</button></div></td></tr>`).join("");
-  return `<h2>Payments</h2><p class="lede">Payments are received via bKash, Nagad, Rocket, Upay, bank or cash — there is no online gateway. Record a payment yourself, or verify and approve the details a student submits here. Either way, the month shows Approved and a signed receipt is available to the student. Students only ever see their own payments.</p>
-  <div class="stats">
-    <div class="stat good"><b style="font-size:21px">${esc(collectedText)}</b><span>Collected — ${esc(monthLabel(cur))}</span></div>
-    <div class="stat warn"><b>${pending.length}</b><span>Pending Verification</span></div>
-    <div class="stat ${owing.length ? "bad" : "good"}"><b>${owing.length}</b><span>Students with unpaid past months</span></div>
+  const rows = shown.map(p => `<div class="pay-hist-row">
+    <div class="main"><b>${esc(payName(p) || userName(p.studentId))}</b> · ${esc(monthLabel(payMonth(p), true))} <span class="amt">${money(p.amount, p.currency)}</span>
+      <div class="meta">${p.invoiceNo ? esc(p.invoiceNo) + " · " : ""}${fmtDate(p.date)} · ${esc(payTypeLabel(payType(p)))}${payMethod(p) ? " · " + esc(payMethod(p)) : ""}${payTxn(p) ? " · " + esc(payTxn(p)) : ""}${p.source === "already-paid" ? " · Receipt Request — Already Paid" : p.submittedBy === "student" ? " · Submitted by student" : ""}</div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn sm ghost" data-act="pay-details" data-id="${p.id}">View details</button>
+        ${payStatus(p) === "paid" ? `<button class="btn sm ghost" data-act="pay-receipt" data-id="${p.id}">Receipt</button>` : ""}
+        <button class="btn sm danger" data-act="pay-del" data-id="${p.id}">Delete</button></div></div>
+    <div class="side">${payStatus(p) === "paid" ? `<span class="pay-pill paid">Paid ✓</span>` : statusTag(payStatus(p))}</div></div>`).join("");
+  return `<div class="pay-page"><h2>Payments</h2>
+  <div class="pay-strip">
+    <span class="pay-seg"><span class="k">Collected · ${esc(monthLabel(cur, true))}</span><b>${esc(collectedText)}</b></span>
+    <span class="pay-seg"><span class="k">Pending Verification</span>${pending.length ? `<span class="pay-pill pending">${pending.length}</span>` : `<b>0</b>`}</span>
+    <span class="pay-seg"><span class="k">Unpaid past months</span>${owing.length ? `<span class="pay-pill unpaid">${owing.length} student${owing.length === 1 ? "" : "s"}</span>` : `<b>None</b>`}</span>
+    ${owing.length ? `<div class="due">${owing.map(u => `<b>${esc(u.name)}</b> — ${unpaidPastMonths(u.id, state.enrollments, list).map(m => esc(monthLabel(m, true))).join(", ")}`).join(" · ")}</div>` : ""}
   </div>
-  ${owing.length ? `<div class="card due-notice"><b>Unpaid past months</b>${owing.map(u => `<p class="meta" style="margin:4px 0 0"><b>${esc(u.name)}</b> — ${unpaidPastMonths(u.id, state.enrollments, list).map(m => esc(monthLabel(m, true))).join(", ")}</p>`).join("")}</div>` : ""}
-  <div class="row" style="margin-bottom:12px"><button class="btn" data-act="pay-add">+ Record payment</button>
+  <div class="row" style="margin-bottom:8px"><button class="btn" data-act="pay-add">+ Record payment</button>
   <button class="btn ghost" data-act="pay-settings">Payment methods &amp; signature</button></div>
-  <div class="card"><h3>What students see for paying</h3>
-    <p class="meta" style="margin-top:4px">${methodsSet.length ? esc(methodsSet.join(" · ")) : "Mobile banking numbers are shown to students by default; add bank details with “Payment methods &amp; signature” above."}
-    <br/>Founder signature: ${safeImage(st.signatureImage) ? "saved — it appears on every receipt." : "not added yet — receipts show a signature line until you upload a photo of your signature."}</p></div>
+  <p class="pay-admin-line">Students see: ${methodsSet.length ? esc(methodsSet.join(" · ")) : "mobile banking numbers by default — add bank details above."} · Founder signature: ${safeImage(st.signatureImage) ? "saved, appears on every receipt." : "not added yet — receipts show a signature line."}</p>
   ${pendingHtml}
   <p class="secttl">All payments</p>
   <div class="filter-row">
@@ -1803,8 +1867,8 @@ function vPaymentsAdmin(){
         .map(o => `<option value="${o[0]}" ${state.payFilterStatus === o[0] ? "selected" : ""}>${o[1]}</option>`).join("")}
     </select></label>
   </div>
-  ${shown.length ? `<div class="tbl-wrap"><table class="tbl resp"><thead><tr><th>Invoice</th><th>Student</th><th>Month</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
-    : emptyBox(list.length ? "No payments match that filter" : "No payments recorded yet", list.length ? "Clear the month or status filter to see everything." : "Record the first payment when a student pays or a fee falls due.")}`;
+  ${shown.length ? `<div class="card pay-hist">${rows}</div>`
+    : emptyBox(list.length ? "No payments match that filter" : "No payments recorded yet", list.length ? "Clear the month or status filter to see everything." : "Record the first payment when a student pays or a fee falls due.")}</div>`;
 }
 function vUsers(){
   const pending = state.users.filter(u => u.status === "pending" && !u.childProfile);
@@ -2161,7 +2225,7 @@ function vStudentPayments(){
   const cPaid = tuitionFor(all, sid, check, "paid");
   const cPending = tuitionFor(all, sid, check, "pending-verification");
   const cRejected = tuitionFor(all, sid, check, "rejected");
-  const rejectedHtml = cRejected && !cPaid && !cPending ? `<div class="status-card rejected"><h3>✕ ${esc(monthLabel(check))} — Payment Rejected · পেমেন্ট গ্রহণ করা হয়নি</h3><p class="meta" style="color:var(--ink)">${money(cRejected.amount, cRejected.currency)}${payMethod(cRejected) ? " · " + esc(payMethod(cRejected)) : ""}${payTxn(cRejected) ? " · Transaction ID " + esc(payTxn(cRejected)) : ""}${cRejected.rejectReason ? "<br/><b>Reason:</b> " + esc(cRejected.rejectReason) : ""}<br/>Please check the details and submit again, or contact the academy on WhatsApp.</p></div>` : "";
+  const rejectedHtml = cRejected && !cPaid && !cPending ? `<div class="pay-result rejected"><div class="main"><b class="t">✕ ${esc(monthLabel(check))} — Payment Rejected</b><div class="meta" style="color:var(--ink)">${money(cRejected.amount, cRejected.currency)}${payMethod(cRejected) ? " · " + esc(payMethod(cRejected)) : ""}${payTxn(cRejected) ? " · Transaction ID " + esc(payTxn(cRejected)) : ""}${cRejected.rejectReason ? "<br/><b>Reason:</b> " + esc(cRejected.rejectReason) : ""}<br/>Please check the details and submit again, or contact the academy on WhatsApp.</div></div></div>` : "";
   /* A gift on its own is shown as the extra it is — it never quietly
      stands in for tuition, and it is never hidden either. */
   const cExtras = list.filter(p => payMonth(p) === check && !countsAsTuition(p) &&
@@ -2177,80 +2241,75 @@ function vStudentPayments(){
   const familyOtherHtml = familyOther.map(p => `<div class="note-item"><b>${esc(monthLabel(check))} is paid under ${esc(payName(p) || "another profile")} on this account.</b>
       <div class="meta">${money(p.amount, p.currency)} · ${fmtDate(p.date)}${p.invoiceNo ? " · Receipt " + esc(p.invoiceNo) : ""}. Tap that name at the top of the page to see their payments.</div>
       <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="pay-receipt" data-id="${p.id}">Collect Your Receipt</button></div></div>`).join("");
+  /* One compact result line: a month that was paid and approved always
+     comes back Paid, with the receipt button right beside it. */
   const checkHtml = (cPaid
-    ? `<div class="paid-result"><h3>✅ ${esc(monthLabel(check))} — Approved</h3>
-       <p class="meta" style="margin:0 0 6px"><span class="tag green" style="font-size:12.5px;padding:3px 11px">🧾 Receipt Available</span> <span class="bn">অনুমোদিত</span></p>
-       <div class="meta" style="color:var(--ink)"><b>${money(cPaid.amount, cPaid.currency)}</b> · ${esc(payTypeLabel(payType(cPaid)))} · ${fmtDate(cPaid.date)}${payMethod(cPaid) ? " · " + esc(payMethod(cPaid)) : ""}${payTxn(cPaid) ? " · Transaction ID " + esc(payTxn(cPaid)) : ""}${cPaid.invoiceNo ? "<br/>Receipt No. <b>" + esc(cPaid.invoiceNo) + "</b>" : ""}</div>
-       <div class="row" style="margin-top:12px"><button class="btn" data-act="pay-receipt" data-id="${cPaid.id}">Collect Your Receipt · <span class="bn">আপনার রসিদ সংগ্রহ করুন</span></button></div>
-       <p class="meta" style="margin:8px 0 0">This signed receipt is your official document — please download it and keep it safe.</p></div>`
+    ? `<div class="pay-result paid"><div class="main">
+       <b class="t">${esc(monthLabel(check))} — Paid ✓</b>
+       <div class="meta" style="color:var(--ink)"><b>${money(cPaid.amount, cPaid.currency)}</b> · ${fmtDate(cPaid.date)}${payMethod(cPaid) ? " · " + esc(payMethod(cPaid)) : ""}${cPaid.invoiceNo ? " · Receipt No. " + esc(cPaid.invoiceNo) : ""} · Approved</div></div>
+       <button class="btn" data-act="pay-receipt" data-id="${cPaid.id}">Collect Your Receipt</button></div>`
     : cPending
-      ? `<div class="status-card waiting"><h3>⏳ Pending Verification</h3>
-         <p class="meta bn" style="margin:0 0 4px">অ্যাডমিনের অনুমোদনের অপেক্ষায়</p>
-         <div class="meta" style="color:var(--ink)"><b>${esc(monthLabel(check))}</b> · ${money(cPending.amount, cPending.currency)} · ${esc(payTypeLabel(payType(cPending)))}${payMethod(cPending) ? " · " + esc(payMethod(cPending)) : ""}${cPending.source === "already-paid" ? " · Receipt Request — Already Paid" : ""}${payTxn(cPending) ? " · Transaction ID " + esc(payTxn(cPending)) : ""}.<br/>The admin will verify the transaction and approve it — your receipt will then be available here.</div></div>`
-      : rejectedHtml + `<div class="note-item" style="margin-top:10px"><b>${esc(monthLabel(check))} — Not Paid</b>
-         <div class="meta">${fee ? "Monthly Fee: " + money(fee.amount, fee.currency) + "." : "The monthly fee is agreed with the academy — please contact us on WhatsApp if you are unsure of the amount."}${check < cur ? " This month is already past." : ""}</div></div>
-         <div class="row" style="margin-top:10px"><button class="btn sm" type="button" id="payThisMonth" data-month="${esc(check)}">Pay ${esc(monthLabel(check, true))}</button></div>`)
+      ? `<div class="pay-result pending"><div class="main">
+         <b class="t">${esc(monthLabel(check))} — Pending Verification</b>
+         <div class="meta" style="color:var(--ink)">${money(cPending.amount, cPending.currency)}${payMethod(cPending) ? " · " + esc(payMethod(cPending)) : ""}${payTxn(cPending) ? " · Transaction ID " + esc(payTxn(cPending)) : ""} · <span class="bn">অ্যাডমিনের অনুমোদনের অপেক্ষায়</span> — your receipt will be available here after approval.</div></div></div>`
+      : rejectedHtml + `<div class="pay-result unpaid"><div class="main">
+         <b class="t">${esc(monthLabel(check))} — Not Paid</b>
+         <div class="meta">${fee ? "Amount due: <b>" + money(fee.amount, fee.currency) + "</b> (monthly fee)." : "The monthly fee is agreed with the academy — please contact us on WhatsApp if you are unsure of the amount."}${check < cur ? " This month is already past." : ""}</div></div>
+         <button class="btn sm" type="button" id="payThisMonth" data-month="${esc(check)}">Pay ${esc(monthLabel(check, true))}</button></div>`)
     + familyOtherHtml + extrasHtml;
   const whatsapp = st.whatsapp || "+880 1818-787900";
-  const rows = list.map(p => `<tr>
-    <td data-l="Month"><span><b>${esc(monthLabel(payMonth(p), true))}</b><br/><span class="meta">${esc(payTypeLabel(payType(p)))}</span></span></td>
-    <td data-l="Amount"><span>${money(p.amount, p.currency)}<br/><span class="meta">${fmtDate(p.date)}</span></span></td>
-    <td data-l="Payment Method"><span>${esc(payMethod(p) || "—")}${payTxn(p) ? `<br/><span class="meta">${esc(payTxn(p))}</span>` : ""}${p.note ? `<br/><span class="meta">${esc(p.note)}</span>` : ""}</span></td>
-    <td data-l="Status"><span>${statusTag(payStatus(p))}${p.invoiceNo ? `<br/><span class="meta">${esc(p.invoiceNo)}</span>` : ""}${p.rejectReason ? `<br/><span class="meta">Reason: ${esc(p.rejectReason)}</span>` : ""}</span></td>
-    <td data-l="">${payStatus(p) === "paid" ? `<button class="btn sm" data-act="pay-receipt" data-id="${p.id}">Collect Your Receipt</button>` : ""}</td></tr>`).join("");
+  const histRows = list.map(p => `<div class="pay-hist-row">
+    <div class="main"><b>${esc(monthLabel(payMonth(p), true))}</b> <span class="amt">${money(p.amount, p.currency)}</span>
+      <div class="meta">${esc(payTypeLabel(payType(p)))} · ${fmtDate(p.date)}${payMethod(p) ? " · " + esc(payMethod(p)) : ""}${payTxn(p) ? " · " + esc(payTxn(p)) : ""}${p.invoiceNo ? " · " + esc(p.invoiceNo) : ""}${p.note ? "<br/>" + esc(p.note) : ""}${p.rejectReason ? "<br/>Reason: " + esc(p.rejectReason) : ""}</div></div>
+    <div class="side">${payStatus(p) === "paid" ? `<span class="pay-pill paid">Paid ✓</span><button class="btn sm" data-act="pay-receipt" data-id="${p.id}">Collect Your Receipt</button>` : statusTag(payStatus(p))}</div></div>`).join("");
   /* Two clearly separate paths, because families arrive here in two
      different situations: they still need to send the money (the academy's
      numbers and steps), or they already sent it after talking to the admin
      and only need the receipt (a direct details form, no number screen).
-     Both end in the same pending-verification queue for the admin. */
-  const path = state.payPath === "already-paid" ? "already-paid" : "pay-here";
-  const payForm = `<div class="card highlight-card" id="payNowCard"><h3>💳 Payment Options</h3>
-    <p class="meta" style="margin-top:4px">For <b>${esc(name)}</b>${fee ? " · Monthly Fee <b>" + money(fee.amount, fee.currency) + "</b>" : ""}. Please choose one option below. <span class="bn">নিচের যেকোনো একটি অপশন বেছে নিন।</span></p>
-    <div class="pay-paths" id="payPaths">
-      <button type="button" class="pay-path pay-path-a ${path === "pay-here" ? "on" : ""}" data-pay-path="pay-here" aria-pressed="${path === "pay-here"}">
-        <b>💳 Make a Payment</b>
-        <span class="path-desc">Pay your fees via bKash, Nagad, Rocket, Upay or Bank<br/><span class="bn">বিকাশ, নগদ, রকেট, উপায় বা ব্যাংকের মাধ্যমে ফি পরিশোধ করুন</span></span>
-        <span class="sel">✓ Selected</span></button>
-      <button type="button" class="pay-path pay-path-b ${path === "already-paid" ? "on" : ""}" data-pay-path="already-paid" aria-pressed="${path === "already-paid"}">
-        <b>🧾 Already Paid? Request Receipt</b>
-        <span class="path-desc">Submit your transaction details for verification<br/><span class="bn">টাকা পাঠিয়ে থাকলে ট্রানজেকশনের তথ্য জমা দিন</span></span>
-        <span class="sel">✓ Selected</span></button>
-    </div>
+     Both sit at the top of the page as big buttons and open in place, so
+     neither has to be hunted for; both end in the same
+     pending-verification queue for the admin. */
+  const path = ["pay-here","already-paid"].includes(state.payPath) ? state.payPath : "";
+  const thisPill = thisPaid ? `<span class="pay-pill paid">Paid ✓</span>`
+    : thisPending ? `<span class="pay-pill pending">Pending Verification</span>`
+    : `<span class="pay-pill unpaid">Not Paid</span>`;
+  return `<div class="pay-page">
+  <div class="pay-head"><h2>${sid === state.profile.id ? "My Payments &amp; Receipts" : esc(name) + "'s Payments &amp; Receipts"}</h2>
+  ${fee ? `<span class="fee">Monthly Fee <b>${money(fee.amount, fee.currency)}</b></span>` : ""}</div>
+  <div class="pay-strip">
+    <span class="pay-seg"><span class="k">This month · ${esc(monthLabel(cur, true))}</span>${thisPill}</span>
+    <span class="pay-seg"><span class="k">Last payment</span><b>${lastPaid ? money(lastPaid.amount, lastPaid.currency) + " · " + esc(monthLabel(payMonth(lastPaid), true)) : "—"}</b></span>
+    ${unpaid.length ? `<div class="due"><b class="bn">আপনার গত ${unpaid.length} মাসের টাকা বাকি আছে</b> — unpaid: <b>${unpaid.map(m => esc(monthLabel(m, true))).join(", ")}</b>. Please clear the oldest month first; if you have already paid, use “Already Paid? Request Receipt” below, or contact the academy on WhatsApp (${esc(whatsapp)}).</div>` : ""}
+  </div>
+  <div class="pay-actions" id="payPaths">
+    <button type="button" class="pay-action pay-action-a ${path === "pay-here" ? "on" : ""}" data-pay-path="pay-here" aria-expanded="${path === "pay-here"}">
+      <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></svg></span>
+      <span class="tx"><b>Make a Payment</b><span>Pay via bKash, Nagad, Rocket, Upay or Bank</span></span>
+      <span class="chev" aria-hidden="true">▾</span></button>
+    <button type="button" class="pay-action pay-action-b ${path === "already-paid" ? "on" : ""}" data-pay-path="already-paid" aria-expanded="${path === "already-paid"}">
+      <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h12V21l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 7.5h6M9 11h6M9 14.5h3.5"/></svg></span>
+      <span class="tx"><b>Already Paid? Request Receipt</b><span>Submit your transaction details for verification</span></span>
+      <span class="chev" aria-hidden="true">▾</span></button>
+  </div>
+  <div class="card pay-panel ${path ? "" : "hidden"}" id="payPathPanel">
     <div id="payPathHere" class="${path === "pay-here" ? "" : "hidden"}">
-      <p class="meta" style="margin:0">Select a payment method. <span class="bn">পেমেন্টের মাধ্যম বেছে নিন।</span></p>
+      <p class="meta" style="margin:0">Select a payment method for <b>${esc(name)}</b>. <span class="bn">পেমেন্টের মাধ্যম বেছে নিন।</span></p>
       <div class="method-grid">${paymentMethods().map(m => m.number
-        ? `<button type="button" class="method-btn m-${m.key}" data-act="pay-method" data-id="${m.key}"><b>${esc(m.label)} · <span class="bn">${esc(m.bn)}</span></b><span>${esc(m.number)}</span><span>${esc(m.bank ? m.kind : "Personal")}</span></button>`
-        : `<button type="button" class="method-btn" disabled><b>Bank · <span class="bn">ব্যাংক</span></b><span>Bank details are not available yet — please use mobile banking</span></button>`).join("")}</div>
-      <p class="meta" style="margin:12px 0 0">Complete the payment in the app, select “I Have Paid”, then submit the Transaction ID or payment proof. After approval, your signed receipt will be available here.</p>
+        ? `<button type="button" class="method-btn m-${m.key}" data-act="pay-method" data-id="${m.key}"><b>${esc(m.label)} · <span class="bn">${esc(m.bn)}</span></b><span>${esc(m.number)} · ${esc(m.bank ? m.kind : "Personal")}</span></button>`
+        : `<button type="button" class="method-btn" disabled><b>Bank · <span class="bn">ব্যাংক</span></b><span>Not available yet — please use mobile banking</span></button>`).join("")}</div>
+      <p class="meta" style="margin:9px 0 0">After paying in the app, select “I Have Paid” and submit the Transaction ID or payment proof.</p>
     </div>
     <div id="payPathAlready" class="${path === "already-paid" ? "" : "hidden"}">${alreadyPaidFormHtml()}</div>
-  </div>`;
-  /* A paid month needs no pay form pushed at the family — it stays folded
-     away for the rare extra gift, and choosing another month above brings
-     it back in full. */
-  const paySection = cPaid
-    ? `<div class="card"><h3>${esc(monthLabel(check))} — Approved ✓</h3>
-       <p class="meta" style="margin-top:4px">No payment is required for this month. To pay for a different month, please select it under “Payment Status &amp; Receipt” above.</p></div>
-       <details class="pay-more"><summary>Make an additional payment or send an extra gift</summary>${payForm}</details>`
-    : `<p class="secttl">Payment &amp; Receipt</p>` + payForm;
-  return `<h2>${sid === state.profile.id ? "My Payments &amp; Receipts" : esc(name) + "'s Payments &amp; Receipts"}</h2>
-  <p class="lede">Only ${sid === state.profile.id ? "your" : esc(name) + "'s"} payments are shown here. Make a payment via bKash, Nagad, Rocket, Upay or Bank — or, if you have already paid, submit your transaction details to request your receipt. After approval, the month shows Approved and your signed receipt is available to collect.</p>
-  <div class="stats">
-    <div class="stat ${thisPaid ? "good" : thisPending ? "warn" : "bad"}"><b style="font-size:19px">${thisPaid ? "✅ Approved" : thisPending ? "⏳ Pending Verification" : "Not Paid"}</b><span>${esc(monthLabel(cur))}</span><small>${thisPaid ? money(thisPaid.amount, thisPaid.currency) + " · " + fmtDate(thisPaid.date) : thisPending ? "অ্যাডমিনের অনুমোদনের অপেক্ষায়" : fee ? "Monthly Fee: " + money(fee.amount, fee.currency) : "Fee agreed with the academy"}</small>${thisPaid ? `<div class="row" style="margin-top:9px"><button class="btn sm" data-act="pay-receipt" data-id="${thisPaid.id}">Collect Your Receipt</button></div>` : ""}</div>
-    <div class="stat info"><b style="font-size:19px">${lastPaid ? money(lastPaid.amount, lastPaid.currency) : "—"}</b><span>Last Payment</span><small>${lastPaid ? esc(monthLabel(payMonth(lastPaid))) + " · " + fmtDate(lastPaid.date) : "No approved payment yet"}</small></div>
-    <div class="stat ${unpaid.length ? "bad" : "good"}"><b>${unpaid.length}</b><span>Unpaid Past Months</span><small>${unpaid.length ? unpaid.map(m => esc(monthLabel(m, true))).join(", ") : "Nothing overdue — alhamdulillah"}</small></div>
   </div>
-  ${unpaid.length ? `<div class="card due-notice"><b class="bn">আপনার গত ${unpaid.length} মাসের টাকা বাকি আছে</b> — ${unpaid.length} month${unpaid.length === 1 ? "" : "s"} unpaid: <b>${unpaid.map(m => esc(monthLabel(m))).join(", ")}</b>.
-    <p class="meta" style="margin:4px 0 0">Please clear the oldest month first. If you have already paid, please use “Already Paid? Request Receipt” below, or contact the academy on WhatsApp (${esc(whatsapp)}) if you need more time.</p></div>` : ""}
-  <div class="card highlight-card"><h3>🧾 Payment Status &amp; Receipt</h3>
-    <p class="meta" style="margin:4px 0 10px"><span class="bn">মাস ও রসিদ দেখুন।</span> Select any month for <b>${esc(name)}</b> to view its status and collect the receipt.</p>
-    <label class="f"><span>Month</span><input type="month" id="payCheckMonth" value="${esc(check)}"/></label>
+  <div class="card pay-check">
+    <div class="pay-check-top"><h3>Payment Status &amp; Receipt</h3>
+      <span class="pay-check-controls"><input type="month" id="payCheckMonth" value="${esc(check)}" aria-label="Month to check"/><button class="btn sm" type="button" id="payCheckBtn">Check</button></span></div>
     ${checkHtml}
   </div>
-  ${paySection}
   <p class="secttl">Payment History</p>
-  ${list.length ? `<div class="tbl-wrap"><table class="tbl resp"><thead><tr><th>Month</th><th>Amount</th><th>Payment Method</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
-    : emptyBox("No Payments Yet", "When a fee is recorded or submitted above, it will appear here with its receipt.")}`;
+  ${list.length ? `<div class="card pay-hist">${histRows}</div>`
+    : `<div class="card"><p class="meta" style="margin:0"><b>No Payments Yet.</b> When a fee is recorded or submitted above, it will appear here with its receipt.</p></div>`}
+  </div>`;
 }
 function vStudentTrial(){
   const courses = liveCourses();
@@ -2379,29 +2438,35 @@ function bindView(root){
   }));
   const pcm = $("#payCheckMonth", root);
   if (pcm) pcm.addEventListener("change", () => { state.payCheckMonth = pcm.value; render(); });
-  const ptm = $("#payThisMonth", root);
-  if (ptm) ptm.addEventListener("click", () => {
-    state.payCheckMonth = ptm.dataset.month;
-    /* The receipt-request form is already on the page, so bring its month
-       into line with the month that was just chosen, then show the
-       two-option chooser. */
-    const apMonth = $("#apMonth", root); if (apMonth) apMonth.value = ptm.dataset.month;
-    const chooser = $("#payPaths") || $("#payNowCard");
-    if (chooser) chooser.scrollIntoView({ behavior: "smooth", block: "center" });
-  });
-  /* Payment paths switch in place — no re-render, so nothing typed into
-     the receipt-request form is lost by looking at the other option. */
-  $$("[data-pay-path]", root).forEach(btn => btn.addEventListener("click", () => {
-    state.payPath = btn.dataset.payPath;
+  const pcb = $("#payCheckBtn", root);
+  if (pcb && pcm) pcb.addEventListener("click", () => { state.payCheckMonth = pcm.value; render(); });
+  /* The two payment buttons open and close in place — no re-render, so
+     nothing typed into the receipt-request form is lost by looking at
+     the other option. Tapping the open one again folds it away. */
+  const setPayPath = next => {
+    state.payPath = next;
     $$("[data-pay-path]", root).forEach(b => {
       const on = b.dataset.payPath === state.payPath;
       b.classList.toggle("on", on);
-      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.setAttribute("aria-expanded", on ? "true" : "false");
     });
-    const here = $("#payPathHere", root), already = $("#payPathAlready", root);
+    const panel = $("#payPathPanel", root), here = $("#payPathHere", root), already = $("#payPathAlready", root);
+    if (panel) panel.classList.toggle("hidden", !state.payPath);
     if (here) here.classList.toggle("hidden", state.payPath !== "pay-here");
     if (already) already.classList.toggle("hidden", state.payPath !== "already-paid");
-  }));
+  };
+  $$("[data-pay-path]", root).forEach(btn => btn.addEventListener("click", () =>
+    setPayPath(state.payPath === btn.dataset.payPath ? "" : btn.dataset.payPath)));
+  const ptm = $("#payThisMonth", root);
+  if (ptm) ptm.addEventListener("click", () => {
+    state.payCheckMonth = ptm.dataset.month;
+    /* Bring the receipt-request form's month into line too, then open
+       Make a Payment right where the family already is. */
+    const apMonth = $("#apMonth", root); if (apMonth) apMonth.value = ptm.dataset.month;
+    setPayPath("pay-here");
+    const panel = $("#payPathPanel", root);
+    if (panel) panel.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
   const pfm = $("#payFilterMonth", root);
   if (pfm) pfm.addEventListener("change", () => { state.payFilterMonth = pfm.value; render(); });
   const pfs = $("#payFilterStatus", root);
@@ -2671,6 +2736,7 @@ async function submitStudentPayment(e){
     };
     await db.collection("payments").add(payload);
     state.payCheckMonth = month;
+    state.payPath = "";
     openSheet(`<div class="status-card waiting" style="margin:0">
       <h3>⏳ Pending Verification</h3>
       <p class="meta bn" style="margin:0 0 4px">অ্যাডমিনের অনুমোদনের অপেক্ষায়</p>
