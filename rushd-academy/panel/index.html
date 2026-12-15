@@ -272,6 +272,58 @@
       .proof-box{border:1.5px dashed var(--green2);border-radius:14px;padding:13px;margin:4px 0 12px;background:var(--info-bg)}
       .field-err{background:var(--red-soft);color:var(--red);border-radius:10px;padding:10px 12px;font-weight:600;margin:0 0 12px;display:none}
       .field-err.show{display:block}
+      /* two separate payment paths: pay from here / already paid */
+      .pay-paths{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:13px 0 14px}
+      .pay-path{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:15px;padding:15px;text-align:left;cursor:pointer;font:inherit;box-shadow:var(--shadow)}
+      .pay-path-a{border-top:6px solid #15965c}
+      .pay-path-b{border-top:6px solid #3f74d6}
+      .pay-path b{display:block;font-size:16.5px;line-height:1.35}
+      .pay-path .path-desc{display:block;font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5}
+      .pay-path .sel{display:none;margin-top:10px;border-radius:999px;padding:2px 11px;font-size:12px;font-weight:800;color:#fff}
+      .pay-path.on .sel{display:inline-block}
+      .pay-path-a.on{border-color:#15965c;background:var(--green-soft)}
+      .pay-path-b.on{border-color:#3f74d6;background:var(--sched-bg)}
+      .pay-path-a .sel{background:#12804d}
+      .pay-path-b .sel{background:#2f5fb3}
+      .pay-path:hover{filter:brightness(1.03)}
+      .pay-path:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+      .already-box{border:1.5px solid var(--sched-line);background:var(--sched-bg);border-radius:14px;padding:15px}
+      .already-box h3{font-size:17px;margin:0 0 4px}
+      @media (max-width:640px){.pay-paths{grid-template-columns:1fr}}
+      /* selectable course / mode cards (Join Another Class, Free Trial) */
+      .pick-label{font-size:13px;font-weight:700;margin:14px 0 7px}
+      .pick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:10px;margin:0 0 4px}
+      .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 4px}
+      .pick-card{position:relative;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:0 0 12px;overflow:hidden;text-align:left;cursor:pointer;font:inherit;box-shadow:var(--shadow)}
+      .pick-card .pick-band{display:block;height:8px}
+      .pick-card .pick-body{display:block;padding:11px 30px 0 12px}
+      .pick-card b{display:block;font-size:15.5px;line-height:1.28}
+      .pick-card .pick-sub{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+      .pick-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+      .pick-badges:empty{display:none}
+      .pick-card.on{border-color:#15965c;background:var(--green-soft);box-shadow:0 8px 20px rgba(20,100,55,.16)}
+      .pick-card.on::after{content:"✓";position:absolute;top:15px;right:10px;width:23px;height:23px;border-radius:50%;background:#12804d;color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+      .pick-card:hover:not(:disabled){filter:brightness(1.03)}
+      .pick-card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+      .pick-card:disabled{opacity:.6;cursor:not-allowed;box-shadow:none}
+      .requesting-for{background:var(--info-bg);border:1px solid var(--line);border-radius:11px;padding:9px 12px;font-size:13.5px;margin:0 0 4px}
+      .cta-big{padding:13px;font-size:15px;margin-top:14px}
+      /* free trial hero */
+      .trial-hero{position:relative;overflow:hidden;border-radius:18px;color:#fff;padding:24px 20px 20px;margin-bottom:16px;background:linear-gradient(125deg,#0a4a2b,#0e7a5c 58%,#0b8b99);box-shadow:0 12px 30px rgba(10,80,55,.28)}
+      .trial-hero-num{position:absolute;right:8px;top:-34px;font-family:Georgia,serif;font-size:172px;font-weight:700;line-height:1;opacity:.15;pointer-events:none}
+      .trial-hero-tag{display:inline-block;background:#f2c94c;color:#3d2c00;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+      .trial-hero h2{color:#fff;font-size:clamp(29px,7vw,40px);margin:10px 0 2px;position:relative}
+      .trial-hero-bn{font-size:18px;font-weight:600;margin:0 0 8px;color:#ffe9a8;position:relative}
+      .trial-hero p{position:relative}
+      .trial-hero .hero-sub{margin:0;max-width:560px;opacity:.95}
+      .hero-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px;position:relative}
+      .hero-chips span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700}
+      /* announcements */
+      .ann-card{padding:15px 16px}
+      .ann-card h3{font-size:17px}
+      .ann-card.important{border:2px solid var(--gold);background:linear-gradient(90deg,var(--amber-soft),var(--card) 38%)}
+      .ann-body{margin:6px 0 0;line-height:1.55;overflow-wrap:anywhere}
+      @media (max-width:380px){.mode-grid{grid-template-columns:1fr}}
       @media (max-width:480px){.method-grid{grid-template-columns:1fr 1fr}.date-badge{width:52px}.card-body{padding:13px}}
     </style>
   </head>
@@ -486,7 +538,7 @@ const state = {
   users: [], courses: [], batches: [], enrollments: [], admissions: [],
   payments: [], sessions: [], attendance: [], announcements: [],
   children: [], childEnr: {}, childPay: {}, childAtt: {}, childSes: {}, childAdm: {},
-  childSubs: {}, accountPay: [], viewAs: null, paymentSettings: {}, payCheckMonth: "", payFilterMonth: "", payFilterStatus: "",
+  childSubs: {}, accountPay: [], viewAs: null, paymentSettings: {}, payCheckMonth: "", payFilterMonth: "", payFilterStatus: "", payPath: "pay-here",
   seeded: false
 };
 function clearSubs(){ state.unsubs.forEach(u => { try{u()}catch(e){} }); state.unsubs = []; }
@@ -619,7 +671,7 @@ function enrollmentBlock(courseId, sid, mode){
   if (famAdmissions().some(a => a.type === "enroll-request" && a.courseId === courseId && sameMode(a) && ["new","contacted"].includes(a.status) && admissionForStudent(a, target))) return "requested";
   return null;
 }
-const modeLabel = m => m === "one-to-one" ? "One-to-One" : "Group batch";
+const modeLabel = m => m === "one-to-one" ? "One-to-One" : "Group Batch";
 function studentTimezone(sid, fallback){
   const child = state.children.find(c => c.id === sid);
   return (child && child.timezone) || (state.profile && state.profile.timezone) || fallback || (Intl.DateTimeFormat().resolvedOptions().timeZone) || "Asia/Dhaka";
@@ -1080,7 +1132,7 @@ const statusTag = s => {
   const map = { live:"green", active:"green", paid:"green", present:"green", enrolled:"green", open:"green",
     draft:"gold", pending:"gold", due:"gold", late:"gold", waiting:"gold", contacted:"gold", "trial-booked":"gold", "trial-approved":"green",
     "pending-verification":"gold", absent:"red", declined:"red", rejected:"red", inactive:"red", completed:"", new:"gold" };
-  const labels = { "trial-approved":"Trial approved", "trial-booked":"Trial booked", "pending-verification":"⏳ Waiting for admin approval", due:"Not paid", pending:"Pending", rejected:"Rejected" };
+  const labels = { "trial-approved":"Trial approved", "trial-booked":"Trial booked", "pending-verification":"⏳ Pending Verification", due:"Not Paid", paid:"Approved", pending:"Pending", rejected:"Rejected" };
   return `<span class="tag ${map[s]||""}">${esc(labels[s] || s)}</span>`;
 };
 
@@ -1254,11 +1306,11 @@ function payType(p){
   if (t === "other") return "other";
   return "tuition";
 }
-const PAY_TYPE_OPTS = [["tuition","Monthly tuition"],["tip","Extra gift for teacher (tips)"],
-  ["tuition-tip","Monthly tuition + Extra gift"],["other","Other"]];
-const payTypeLabel = t => t === "tip" ? "Extra gift for teacher (tips)"
-  : t === "tuition-tip" ? "Monthly tuition + Extra gift"
-  : t === "other" ? "Other" : "Monthly tuition";
+const PAY_TYPE_OPTS = [["tuition","Monthly Tuition"],["tip","Extra Gift for Teacher"],
+  ["tuition-tip","Monthly Tuition + Extra Gift"],["other","Other"]];
+const payTypeLabel = t => t === "tip" ? "Extra Gift for Teacher"
+  : t === "tuition-tip" ? "Monthly Tuition + Extra Gift"
+  : t === "other" ? "Other" : "Monthly Tuition";
 /* A combined payment is tuition with a gift on top, so it pays the month.
    A gift on its own never marks tuition paid. */
 const countsAsTuition = p => payType(p) === "tuition" || payType(p) === "tuition-tip";
@@ -1324,24 +1376,25 @@ function paymentDetailsHtml(p, large){
   return `<div class="detail-grid">
     ${item("Student", esc(payName(p) || userName(p.studentId) || "—"))}
     ${item("Month", esc(monthLabel(payMonth(p))))}
-    ${item("Payment for", esc(payTypeLabel(payType(p))))}
+    ${item("Payment Type", esc(payTypeLabel(payType(p))))}
     ${item("Amount", esc(money(p.amount, p.currency)) + " " + esc(p.currency || ""))}
-    ${item("Method", esc(payMethod(p) || "—"))}
+    ${item("Payment Method", esc(payMethod(p) || "—"))}
     ${item("Transaction ID", txn ? esc(txn) + ` <button class="btn sm ghost" type="button" data-copy="${esc(txn)}">Copy</button>` : "—")}
     ${item("Date", esc(fmtDate(p.date)))}
     ${item("Submitted", submitted ? esc(submitted.toLocaleString(undefined, {day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})) : "—")}
-    ${item("Submitted by", p.submittedBy === "student" ? "Student / parent" : p.submittedBy === "admin" ? "Academy admin" : "—")}
-    ${item("Receipt no.", esc(p.invoiceNo || "—"))}
+    ${item("Submitted By", p.submittedBy === "student" ? "Student / Parent" : p.submittedBy === "admin" ? "Academy Admin" : "—")}
+    ${p.source === "already-paid" ? item("Request Type", "🧾 Receipt Request — Already Paid") : p.source === "pay-here" ? item("Request Type", "💳 Payment Made from Panel") : ""}
+    ${item("Receipt No.", esc(p.invoiceNo || "—"))}
     ${item("Status", statusTag(payStatus(p)))}
     ${item("Note", esc(p.note || "—"))}
-    ${p.courseName ? item("Course / batch", esc(p.courseName) + (p.batchName ? " · " + esc(p.batchName) : p.mode ? " · " + esc(modeLabel(p.mode)) : "")) : ""}
-    ${p.verifiedBy ? item("Verified by", esc(p.verifiedBy)) : ""}
-    ${p.rejectReason ? item("Rejection reason", esc(p.rejectReason)) : ""}
+    ${p.courseName ? item("Course", esc(p.courseName) + (p.batchName ? " · " + esc(p.batchName) : p.mode ? " · " + esc(modeLabel(p.mode)) : "")) : ""}
+    ${p.verifiedBy ? item("Verified By", esc(p.verifiedBy)) : ""}
+    ${p.rejectReason ? item("Rejection Reason", esc(p.rejectReason)) : ""}
   </div>
-  ${proof ? `<div style="margin-top:12px"><p class="meta" style="margin:0 0 6px"><b>Payment slip / screenshot</b> — tap the image to view it full size</p>
-    <img class="${large ? "proof-full" : "proof-thumb-lg"}" src="${proof}" alt="Payment slip submitted by ${esc(payName(p) || "the student")}" data-act="pay-proof" data-id="${p.id}"/></div>`
-    : safePdf(p.proofDocument) ? `<div style="margin-top:12px"><a class="btn sm ghost" href="${safePdf(p.proofDocument)}" download="${esc(p.proofFileName || "payment-receipt.pdf")}">Download payment document (PDF)</a></div>`
-    : `<p class="meta" style="margin-top:10px">No slip image attached.</p>`}`;
+  ${proof ? `<div style="margin-top:12px"><p class="meta" style="margin:0 0 6px"><b>Payment Proof</b> — tap the image to view it full size</p>
+    <img class="${large ? "proof-full" : "proof-thumb-lg"}" src="${proof}" alt="Payment proof submitted by ${esc(payName(p) || "the student")}" data-act="pay-proof" data-id="${p.id}"/></div>`
+    : safePdf(p.proofDocument) ? `<div style="margin-top:12px"><a class="btn sm ghost" href="${safePdf(p.proofDocument)}" download="${esc(p.proofFileName || "payment-receipt.pdf")}">Download Payment Proof (PDF)</a></div>`
+    : `<p class="meta" style="margin-top:10px">No payment proof attached.</p>`}`;
 }
 /* A student's monthly fee is the sum of the fees the admin set on their
    active enrollments (one currency — the first one set). */
@@ -1434,17 +1487,17 @@ function receiptHtml(p, courses){
   <div class="sub">Online Quran &amp; Arabic Classes<br/>academy.rushdnetwork.com${st.whatsapp ? " · WhatsApp " + esc(st.whatsapp) : ""}</div></div>
   <div class="title"><h2>Money Receipt</h2><div class="stamp">PAID</div></div>
   <table>
-    ${row("Receipt no.", "<b>" + esc(p.invoiceNo || "—") + "</b>")}
+    ${row("Receipt No.", "<b>" + esc(p.invoiceNo || "—") + "</b>")}
     ${row("Date", esc(fmtDate(p.date || todayStr())))}
-    ${row("Received from", "<b>" + esc(payName(p)) + "</b>")}
-    ${row("Course(s)", esc(courses))}
-    ${row("For the month of", "<b>" + esc(monthLabel(payMonth(p))) + "</b>")}
-    ${row("Payment for", esc(payTypeLabel(payType(p))))}
+    ${row("Received From", "<b>" + esc(payName(p)) + "</b>")}
+    ${row("Course", esc(courses))}
+    ${row("For the Month Of", "<b>" + esc(monthLabel(payMonth(p))) + "</b>")}
+    ${row("Payment Type", esc(payTypeLabel(payType(p))))}
     ${row("Amount", '<span class="amount">' + esc(money(p.amount, p.currency)) + "</span> " + esc(p.currency || ""))}
-    ${row("Method", esc(payMethod(p)))}
+    ${row("Payment Method", esc(payMethod(p)))}
     ${row("Transaction ID", esc(payTxn(p)))}
     ${row("Note", esc(p.note || ""))}
-    ${row("Status", "<b>Paid in full</b>")}
+    ${row("Status", "<b>Approved — Paid in Full</b>")}
   </table>
   <div class="sign"><div>${sig ? `<img src="${sig}" alt="Founder's signature"/>` : ""}
     <div class="line"><div class="who">${esc(founder)}</div><div class="role">Founder, Rushd Academy</div></div></div></div>
@@ -1486,8 +1539,8 @@ function vAdminOverview(){
   ${upcoming.length ? upcoming.map(sessionCard).join("") : emptyBox("No upcoming sessions", "Create a session from the Sessions tab once a batch or one-to-one student is set up.")}
   <p class="secttl">Newest admissions</p>
   ${pendingAdm.length ? pendingAdm.slice(0,3).map(admissionCard).join("") : emptyBox("No new admissions", "New applications and free-trial bookings will appear here.")}
-  <p class="secttl">Latest announcements</p>
-  ${state.announcements.length ? state.announcements.slice(0,2).map(announcementCard).join("") : emptyBox("No announcements yet", "Post one from the Announcements tab.")}`;
+  <p class="secttl">Latest Announcements</p>
+  ${state.announcements.length ? state.announcements.slice(0,2).map(announcementCard).join("") : emptyBox("No Announcements Yet", "Post one from the Announcements tab.")}`;
 }
 
 function admissionCard(a){
@@ -1516,7 +1569,7 @@ function admissionCard(a){
 function vAdmissions(){
   const list = state.admissions;
   return `<h2>Admissions inbox</h2>
-  <p class="lede">Three kinds of requests arrive here: <b>Free trial request</b>, <b>Enrollment request</b> (the student pressed “I want to enroll”), and <b>Manual</b> entries you add yourself. “Mark contacted” only records that you have spoken to them — it does not approve or enrol anyone; use “Approve 3 free trial classes” for the trial only, or “Convert to enrollment” for the full course.</p>
+  <p class="lede">Three kinds of requests arrive here: <b>Free trial request</b>, <b>Enrollment request</b> (the student selected “Request Enrollment”), and <b>Manual</b> entries you add yourself. “Mark contacted” only records that you have spoken to them — it does not approve or enrol anyone; use “Approve 3 free trial classes” for the trial only, or “Convert to enrollment” for the full course.</p>
   <div class="row" style="margin-bottom:12px"><button class="btn" data-act="adm-add">+ Add admission manually</button></div>
   ${list.length ? list.map(admissionCard).join("") : emptyBox("No admissions yet", "When a student books free trial classes or applies, it will appear here.")}`;
 }
@@ -1558,7 +1611,7 @@ function vStudents(){
   /* One student can be in several programs at the same time, so every card
      always offers a way to add another one — including right after a wrong
      course has been removed. */
-  const joinBtn = (count, id, ref) => `<div class="row" style="margin-top:12px"><button class="btn sm" data-act="enr-join" data-id="${esc(id)}" data-ref="${ref}">${count ? "+ Join another class" : "Enroll in a course"}</button></div>`;
+  const joinBtn = (count, id, ref) => `<div class="row" style="margin-top:12px"><button class="btn sm" data-act="enr-join" data-id="${esc(id)}" data-ref="${ref}">${count ? "+ Join Another Class" : "Enroll in a Course"}</button></div>`;
   /* A student's open "I want to enroll" request shows on their own card
      here as well as in the Admissions inbox, so it can be approved from
      either place. Child profiles are student accounts, so a child's
@@ -1598,7 +1651,7 @@ function vStudents(){
     ${g.es.map(enrollmentDetail).join("")}
     ${joinBtn(g.es.length, g.first.id, "enrollment")}
   </div>`).join("")}` : "";
-  return `<h2>Students</h2><p class="lede">Every active student account, with all their programs and the progress notes their teachers have written for them — plus manually added enrollments that have no student account yet. “Change course / batch” fixes a mistake or moves a student on after they finish a course, “+ Join another class” adds a program alongside their current ones, and a student's own enrollment request appears on their card here for your approval. Children added by a guardian appear here as their own students, under the guardian's name; each child's enrollment and notes stay completely separate.</p>
+  return `<h2>Students</h2><p class="lede">Every active student account, with all their programs and the progress notes their teachers have written for them — plus manually added enrollments that have no student account yet. “Change course / batch” fixes a mistake or moves a student on after they finish a course, “+ Join Another Class” adds a program alongside their current ones, and a student's own enrollment request appears on their card here for your approval. Children added by a guardian appear here as their own students, under the guardian's name; each child's enrollment and notes stay completely separate.</p>
   ${accountsHtml}
   ${unlinkedHtml}`;
 }
@@ -1707,20 +1760,21 @@ function vPaymentsAdmin(){
   /* Details first, decision second: every submitted payment shows the
      method, amount, transaction number and slip in full, right here —
      never just an Approve button. */
-  const pendingHtml = pending.length ? `<p class="secttl">Pending verification (${pending.length})</p>
-  <p class="lede" style="margin-bottom:10px">Payments students submitted themselves, with every detail they sent. Check the transaction ID and the slip against your bKash / Nagad / bank account, then approve — the student then sees the month as Paid and can collect the receipt.</p>
+  const pendingHtml = pending.length ? `<p class="secttl">Pending Verification (${pending.length})</p>
+  <p class="lede" style="margin-bottom:10px">Payments submitted by students, with all the details provided. Please verify the Transaction ID and payment proof against your bKash / Nagad / bank account before approving — the month will then show Approved and the receipt will be available to the student.</p>
   ${pending.map(p => `<div class="card pending-card">
     <div class="row between"><h3>${esc(payName(p) || userName(p.studentId))} — ${esc(monthLabel(payMonth(p)))}</h3>${statusTag(payStatus(p))}</div>
-    <p style="margin:6px 0 0"><span class="tag gold" style="font-size:13.5px;padding:4px 12px">Paid via ${esc(payMethod(p) || "—")}</span></p>
+    <p class="row" style="margin:6px 0 0">${p.source === "already-paid" ? `<span class="tag" style="font-size:13.5px;padding:4px 12px;background:var(--sched-bg);color:var(--sched-ink);border:1px solid var(--sched-line)">🧾 Receipt Request — Already Paid</span>` : ""}<span class="tag gold" style="font-size:13.5px;padding:4px 12px">Payment Method: ${esc(payMethod(p) || "—")}</span></p>
+    ${p.source === "already-paid" ? `<p class="meta" style="margin:6px 0 0">The payment was sent earlier, outside the panel, and a receipt has been requested. Please verify the transaction details below against your account before approving.</p>` : ""}
     ${paymentDetailsHtml(p)}
     <div class="row" style="margin-top:14px">
-      <button class="btn sm" data-act="pay-approve" data-id="${p.id}">Approve — mark paid</button>
+      <button class="btn sm" data-act="pay-approve" data-id="${p.id}">Approve Payment</button>
       <button class="btn sm danger" data-act="pay-reject" data-id="${p.id}">Reject</button>
     </div></div>`).join("")}` : "";
   const methodsSet = paymentMethods().filter(m => m.number).map(m => m.label + " " + m.number + (m.bank ? "" : " (Personal)"));
   const rows = shown.map(p => `<tr>
     <td data-l="Invoice"><span><b>${esc(p.invoiceNo || "—")}</b><br/><span class="meta">${fmtDate(p.date)}</span></span></td>
-    <td data-l="Student"><span>${esc(payName(p))}${p.submittedBy === "student" ? `<br/><span class="meta">submitted by student</span>` : ""}</span></td>
+    <td data-l="Student"><span>${esc(payName(p))}${p.source === "already-paid" ? `<br/><span class="meta">Receipt Request — Already Paid</span>` : p.submittedBy === "student" ? `<br/><span class="meta">Submitted by student</span>` : ""}</span></td>
     <td data-l="Month"><span>${esc(monthLabel(payMonth(p), true))}<br/><span class="meta">${esc(payTypeLabel(payType(p)))}</span></span></td>
     <td data-l="Amount"><span>${money(p.amount, p.currency)}<br/><span class="meta">${esc(payMethod(p))}${payTxn(p) ? " · " + esc(payTxn(p)) : ""}</span></span></td>
     <td data-l="Status"><span>${statusTag(payStatus(p))}</span></td>
@@ -1728,10 +1782,10 @@ function vPaymentsAdmin(){
       <button class="btn sm ghost" data-act="pay-details" data-id="${p.id}">View details</button>
       ${payStatus(p) === "paid" ? `<button class="btn sm ghost" data-act="pay-receipt" data-id="${p.id}">Receipt</button>` : ""}
       <button class="btn sm danger" data-act="pay-del" data-id="${p.id}">Delete</button></div></td></tr>`).join("");
-  return `<h2>Payments</h2><p class="lede">Money arrives by bKash, Nagad, bank or cash — there is no online gateway. Record what you received yourself, or let the student submit it with their transaction ID and slip and approve it here, after checking the details. Either way the student sees the month as Paid and can collect a signed receipt. Students only ever see their own payments.</p>
+  return `<h2>Payments</h2><p class="lede">Payments are received via bKash, Nagad, Rocket, Upay, bank or cash — there is no online gateway. Record a payment yourself, or verify and approve the details a student submits here. Either way, the month shows Approved and a signed receipt is available to the student. Students only ever see their own payments.</p>
   <div class="stats">
     <div class="stat good"><b style="font-size:21px">${esc(collectedText)}</b><span>Collected — ${esc(monthLabel(cur))}</span></div>
-    <div class="stat warn"><b>${pending.length}</b><span>Pending verification</span></div>
+    <div class="stat warn"><b>${pending.length}</b><span>Pending Verification</span></div>
     <div class="stat ${owing.length ? "bad" : "good"}"><b>${owing.length}</b><span>Students with unpaid past months</span></div>
   </div>
   ${owing.length ? `<div class="card due-notice"><b>Unpaid past months</b>${owing.map(u => `<p class="meta" style="margin:4px 0 0"><b>${esc(u.name)}</b> — ${unpaidPastMonths(u.id, state.enrollments, list).map(m => esc(monthLabel(m, true))).join(", ")}</p>`).join("")}</div>` : ""}
@@ -1745,7 +1799,7 @@ function vPaymentsAdmin(){
   <div class="filter-row">
     <label class="f"><span>Month</span><input type="month" id="payFilterMonth" value="${esc(state.payFilterMonth)}"/></label>
     <label class="f"><span>Status</span><select id="payFilterStatus">
-      ${[["","All statuses"],["paid","Paid"],["pending-verification","Waiting for verification"],["due","Not paid"],["pending","Pending"],["rejected","Rejected"]]
+      ${[["","All Statuses"],["paid","Approved"],["pending-verification","Pending Verification"],["due","Not Paid"],["pending","Pending"],["rejected","Rejected"]]
         .map(o => `<option value="${o[0]}" ${state.payFilterStatus === o[0] ? "selected" : ""}>${o[1]}</option>`).join("")}
     </select></label>
   </div>
@@ -1774,28 +1828,35 @@ function vUsers(){
 function announcementCard(a){
   const scope = a.scope === "batch" ? "Batch: " + ((batchById(a.batchId)||{}).name || "") : "Everyone";
   const canDel = isAdmin() || a.authorId === state.profile.id;
-  return `<div class="card"><div class="row between"><h3>${esc(a.title)}</h3><span class="tag gold">${esc(scope)}</span></div>
-  <p style="margin:5px 0 0">${esc(a.body)}</p>
-  <p class="meta" style="margin-top:6px">${esc(a.authorName||"")} · ${fmtDT(a.createdAt)}</p>
-  ${canDel ? `<div class="row" style="margin-top:8px"><button class="btn sm danger" data-act="ann-del" data-id="${a.id}">Delete</button></div>` : ""}</div>`;
+  const when = dateOf(a.createdAt);
+  const important = !!(a.pinned || a.important);
+  return `<div class="card ann-card ${important ? "important" : ""}"><div class="session-flex">
+    <div class="date-badge hue-${hueFor(a.title)}"><b>${when ? when.getDate() : "📢"}</b><span>${when ? esc(when.toLocaleDateString(undefined,{month:"short"})) : "New"}</span></div>
+    <div class="session-main">
+    <div class="row between"><h3>${esc(a.title)}</h3><span class="row">${important ? `<span class="tag gold">📌 Important</span>` : ""}<span class="tag ${a.scope === "batch" ? "green" : "gold"}">${esc(scope)}</span></span></div>
+    <p class="ann-body">${esc(a.body).replace(/\n/g, "<br/>")}</p>
+    <p class="meta" style="margin-top:8px">${a.authorName ? esc(a.authorName) + " · " : ""}${fmtDT(a.createdAt)}</p>
+    ${canDel ? `<div class="row" style="margin-top:8px"><button class="btn sm danger" data-act="ann-del" data-id="${a.id}">Delete</button></div>` : ""}
+    </div></div></div>`;
 }
 function vAnnouncements(){
   let form = "";
   if (isAdmin()) {
-    form = `<div class="card"><h3>Post an announcement</h3><p class="meta">Visible to all signed-in students and teachers.</p>
-      <div class="row" style="margin-top:8px"><button class="btn" data-act="ann-add-all">+ New announcement</button></div></div>`;
+    form = `<div class="card course-card">${bandHtml("Post an Announcement", "Admin", "Visible to all signed-in students and teachers")}
+      <div class="card-body"><div class="row"><button class="btn" data-act="ann-add-all">+ New Announcement</button></div></div></div>`;
   } else if (isTeacher()) {
-    form = `<div class="card"><h3>Announce to your batch</h3><p class="meta">Only students in that batch will see it.</p>
-      <div class="row" style="margin-top:8px"><button class="btn" data-act="ann-add-batch">+ New batch announcement</button></div></div>`;
+    form = `<div class="card course-card">${bandHtml("Announce to Your Batch", "Teacher", "Only students in that batch will see it")}
+      <div class="card-body"><div class="row"><button class="btn" data-act="ann-add-batch">+ New Batch Announcement</button></div></div></div>`;
   }
   const mine = state.announcements.filter(a => {
     if (isAdmin() || isTeacher()) return true;
     if (a.scope === "all") return true;
     if (a.scope === "batch") return enrollmentsFor(activeStudentId()).some(e => e.batchId === a.batchId && e.status === "active");
     return false;
-  });
-  return `<h2>Announcements</h2><p class="lede">News from the academy.</p>${form}
-  ${mine.length ? mine.map(announcementCard).join("") : emptyBox("No announcements yet", "Announcements from the academy will appear here.")}`;
+  }).slice().sort((x,y) => (!!(y.pinned || y.important)) - (!!(x.pinned || x.important)));
+  return `<h2>Announcements</h2><p class="lede">Official updates from Rushd Academy. <span class="bn">একাডেমির সর্বশেষ ঘোষণা।</span></p>${form}
+  ${mine.length ? `<p class="secttl">Latest Announcements</p>` + mine.map(announcementCard).join("")
+    : `<div class="empty"><b>📢 No Announcements Yet</b>Announcements from the academy will appear here.</div>`}`;
 }
 
 /* =====================================================================
@@ -1847,27 +1908,58 @@ function vTeacherAttendance(){
 /* =====================================================================
    STUDENT VIEWS
    ===================================================================== */
+/* Selectable cards instead of plain dropdowns. Each card writes to the
+   same hidden input the form always used (trCourse, enMode, …) and fires
+   its change event, so every guard and submit below works exactly as
+   before — only the choosing is visual now. */
+function pickCardHtml(inputId, value, title, sub, badges, disabled, hueName){
+  return `<button type="button" class="pick-card" data-pick="${inputId}" data-value="${esc(value)}" aria-pressed="false" ${disabled ? "disabled" : ""}>
+    <span class="pick-band hue-${hueFor(hueName || title)}"></span>
+    <span class="pick-body"><b>${esc(title)}</b>${sub ? `<span class="pick-sub">${esc(sub)}</span>` : ""}
+    ${badges && badges.length ? `<span class="pick-badges">${badges.map(b => `<span class="tag ${b[1] || ""}">${esc(b[0])}</span>`).join("")}</span>` : ""}
+    <span class="pick-badges" data-pick-state></span></span></button>`;
+}
+function modePickHtml(inputId){
+  return `<p class="pick-label">Learning Format · <span class="bn">কীভাবে শিখতে চান?</span></p>
+  <div class="mode-grid">
+    ${pickCardHtml(inputId, "group", "👥 Group Batch", "Learn with a small group", [], false, "Group Batch")}
+    ${pickCardHtml(inputId, "one-to-one", "👤 One-to-One", "Private teacher, full attention", [], false, "One-to-One Private")}
+  </div>`;
+}
+function syncPickCards(inputId){
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  $$(`[data-pick="${inputId}"]`).forEach(b => {
+    const on = b.dataset.value === input.value;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+const requestingForHtml = sid => state.children.length
+  ? `<p class="requesting-for">Requesting for: <b>${esc(activeStudentName())}</b>${sid === state.profile.id ? " (yourself)" : " (your child)"} — tap a different name at the top of the page to request for someone else.</p>` : "";
 function enrollButtonHtml(a, sid){
   const block = enrollmentBlock(a.courseId, sid);
   if (block === "enrolled") return "";
-  if (block === "requested") return `<button class="btn" type="button" disabled>Enrollment requested — we will contact you</button>`;
-  return `<button class="btn" type="button" data-act="enroll-request" data-id="${a.id}">I want to enroll</button>`;
+  if (block === "requested") return `<button class="btn" type="button" disabled>Enrollment Requested — Pending Approval</button>`;
+  return `<button class="btn" type="button" data-act="enroll-request" data-id="${a.id}">Request Enrollment</button>`;
 }
 function trialCardHtml(a, sid, compact){
   const tz = studentTimezone(sid, a.timezone);
   const sessions = trialSessionsFor(a, famSessions());
   const block = enrollmentBlock(a.courseId, sid);
-  return `<div class="card">
-    <div class="row between"><h3>${esc(a.courseName || (courseById(a.courseId)||{}).name || "Course")}</h3><span class="row"><span class="tag gold">3 free trial classes</span>${block === "enrolled" ? `<span class="tag green">Enrolled</span>` : ""}</span></div>
-    <p class="meta">${a.mode === "one-to-one" ? "One-to-One" : "Group batch"}${sessions[0] && sessions[0].teacherName ? " · Teacher: " + esc(sessions[0].teacherName) : ""}<br/>Times are shown in your timezone: <b>${esc(tz)}</b></p>
+  const courseName = a.courseName || (courseById(a.courseId)||{}).name || "Course";
+  return `<div class="card course-card">${bandHtml(courseName, block === "enrolled" ? "Enrolled" : "3 Free Trial Classes",
+      modeLabel(a.mode) + (sessions[0] && sessions[0].teacherName ? " · Teacher: " + sessions[0].teacherName : ""))}
+    <div class="card-body">
+    <p class="meta" style="margin:0">Times are shown in your timezone: <b>${esc(tz)}</b></p>
     ${sessions.length ? sessions.map((s,i) => {
       const when = s.startsAt ? s.startsAt.toDate() : null;
-      return `<div class="trial-session"><div><b>Free trial class ${s.trialIndex || i+1} of 3</b>
+      return `<div class="trial-session"><div><b>Free Trial Class ${s.trialIndex || i+1} of 3</b>
         <span class="meta">${when ? esc(fmtInTimezone(when, tz, {weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"})) : "Time to be confirmed"} · ${esc(tz)}</span></div>
-        ${s.classLink ? `<a class="btn sm gold" href="${esc(s.classLink)}" target="_blank" rel="noopener">Join class</a>` : `<span class="meta">Class link coming soon</span>`}</div>`;
-    }).join("") : `<p class="meta" style="margin-top:8px">Your trial is approved — the class times will appear here shortly.</p>`}
-    ${block === "enrolled" ? "" : `<div style="margin-top:12px"><p class="meta" style="margin:0 0 8px">${compact ? "Ready for the full course?" : "You do not have to wait for all 3 classes. Whenever you are ready for the full course, tell us here."}</p>${enrollButtonHtml(a, sid)}</div>`}
-  </div>`;
+        ${s.classLink ? `<a class="btn sm gold" href="${esc(s.classLink)}" target="_blank" rel="noopener">Join Class</a>` : `<span class="meta">Class link will be provided shortly</span>`}</div>`;
+    }).join("") : `<div class="note-item"><b>Trial Approved.</b> <span class="meta">The class times will appear here shortly.</span></div>`}
+    ${block === "enrolled" ? "" : `<div style="margin-top:12px"><p class="meta" style="margin:0 0 8px">${compact ? "Ready for the full course?" : "You do not have to wait for all 3 classes. Whenever you are ready for the full course, please let us know here."}</p>${enrollButtonHtml(a, sid)}</div>`}
+    </div></div>`;
 }
 /* Persistent request states, read back from the admission docs on every
    render — so after a reload the student still sees exactly what is
@@ -1876,48 +1968,52 @@ function enrollRequestCardsHtml(sid){
   return famAdmissions()
     .filter(a => a.type === "enroll-request" && ["new","contacted"].includes(a.status) && admissionForStudent(a, sid) &&
       enrollmentBlock(a.courseId, sid, a.mode || "group") !== "enrolled")
-    .map(a => `<div class="card">
-      <div class="row between"><h3>${esc(a.courseName || (courseById(a.courseId)||{}).name || "Course")}</h3><span class="tag gold">Enrollment requested</span></div>
-      <p class="meta">${modeLabel(a.mode)}</p>
-      <div class="note-item"><b>Your request has been sent to the admin for approval.</b>
-      <div class="bn">অনুমোদনের জন্য অ্যাডমিনের কাছে পাঠানো হয়েছে।</div>
-      <div class="meta">The academy will confirm your place and contact you on WhatsApp.</div></div>
-    </div>`).join("");
+    .map(a => `<div class="card course-card">${bandHtml(a.courseName || (courseById(a.courseId)||{}).name || "Course", "Pending Approval", modeLabel(a.mode))}
+      <div class="card-body"><div class="status-card waiting" style="margin:0"><h3>⏳ Enrollment Requested</h3>
+      <p class="meta bn" style="margin:0 0 4px">অনুমোদনের জন্য অ্যাডমিনের কাছে পাঠানো হয়েছে।</p>
+      <div class="meta" style="color:var(--ink)">Your request has been sent to the admin for approval. The academy will confirm your place and contact you on WhatsApp.</div></div>
+      </div></div>`).join("");
 }
 function trialRequestCardHtml(a, sid){
-  return `<div class="card">
-    <div class="row between"><h3>${esc(a.courseName || (courseById(a.courseId)||{}).name || "Course")}</h3><span class="tag gold">Trial requested</span></div>
-    <p class="meta">${modeLabel(a.mode)} · 3 free trial classes</p>
-    <div class="note-item"><b>Trial request sent — waiting for admin approval.</b>
-    <div class="bn">অনুমোদনের জন্য অ্যাডমিনের কাছে পাঠানো হয়েছে।</div>
-    <div class="meta">The academy will contact you on WhatsApp to arrange the classes. You can also join the full course now, without waiting.</div></div>
+  return `<div class="card course-card">${bandHtml(a.courseName || (courseById(a.courseId)||{}).name || "Course", "Pending Approval", modeLabel(a.mode) + " · 3 Free Trial Classes")}
+    <div class="card-body"><div class="status-card waiting" style="margin:0"><h3>⏳ Trial Request Submitted</h3>
+    <p class="meta bn" style="margin:0 0 4px">অনুমোদনের জন্য অ্যাডমিনের কাছে পাঠানো হয়েছে।</p>
+    <div class="meta" style="color:var(--ink)">The academy will contact you on WhatsApp to arrange the classes. You may also join the full course now, without waiting.</div></div>
     <div style="margin-top:10px">${enrollButtonHtml(a, sid)}</div>
-  </div>`;
+    </div></div>`;
 }
 function directEnrollHtml(heading, intro){
   const courses = liveCourses();
   if (!courses.length) return "";
   const sid = activeStudentId();
-  const courseLabel = c => {
-    const marks = [];
-    ["group","one-to-one"].forEach(m => {
-      const b = enrollmentBlock(c.id, sid, m);
-      if (b === "enrolled") marks.push("Enrolled (" + modeLabel(m) + ")");
-      else if (b === "requested") marks.push("Enrollment requested (" + modeLabel(m) + ")");
-    });
-    return c.name + (marks.length ? " — " + marks.join("; ") : "");
-  };
-  const firstFree = courses.find(c => !enrollmentBlock(c.id, sid, "group")) || courses[0];
-  return `<div class="card"><h3>${esc(heading || "Or enroll directly — skip the trial")}</h3>
-  <p class="meta" style="margin:4px 0 12px">${esc(intro || "Already sure? You can join the full course without doing the trial classes first. Your request goes to the academy admin, who will contact you to finish the enrollment.")}</p>
+  /* Blocking is per learning format: a student in a group batch may still
+     request the same course one-to-one, so a course card is disabled only
+     when both formats are taken, and each taken format is badged. */
+  const blocksFor = c => ({ "group": enrollmentBlock(c.id, sid, "group"), "one-to-one": enrollmentBlock(c.id, sid, "one-to-one") });
+  const firstFree = courses.find(c => !blocksFor(c)["group"]) ||
+    courses.find(c => !blocksFor(c)["one-to-one"]) || courses[0];
+  const firstBlocks = blocksFor(firstFree);
+  const firstMode = firstBlocks["group"] && !firstBlocks["one-to-one"] ? "one-to-one" : "group";
+  return `<div class="card course-card">
+  <div class="course-band hue-2"><div><h3>🎓 ${esc(heading || "Enroll in Another Course")}</h3><div class="subline bn">নতুন কোর্সে ভর্তির অনুরোধ করুন</div></div><span class="band-chip">Full Course</span></div>
+  <div class="card-body">
+  <p class="meta" style="margin:0">${esc(intro || "You may join the full course without completing the trial classes first. Your request will be sent to the academy admin for approval.")}</p>
   <form id="directEnrollForm">
-    ${state.children.length ? `<p class="meta" style="margin:0 0 12px">Requesting for: <b>${esc(activeStudentName())}</b>${sid === state.profile.id ? " (yourself)" : " (your child)"} — tap a different name at the top of the page to request for someone else.</p>` : ""}
-    <label class="f"><span>Course</span><select id="enCourse" required>${courses.map(c => `<option value="${c.id}" ${c.id === firstFree.id ? "selected" : ""}>${esc(courseLabel(c))}</option>`).join("")}</select></label>
-    <label class="f"><span>How would you like to learn?</span><select id="enMode"><option value="group">Group batch (learn with a small group)</option><option value="one-to-one">One-to-One (private teacher)</option></select></label>
-    <div class="note-item hidden" id="enBlockMsg" style="margin:0 0 12px"></div>
-    <button class="btn block" type="submit" id="enSubmit">I want to enroll</button>
-    <p class="meta" style="margin:10px 0 0">This sends a request to the academy — the academy will confirm your place and contact you on WhatsApp. <span class="bn">অনুমোদনের জন্য অ্যাডমিনের কাছে পাঠানো হবে।</span></p>
-  </form></div>`;
+    ${requestingForHtml(sid)}
+    <input type="hidden" id="enCourse" value="${esc(firstFree.id)}"/>
+    <input type="hidden" id="enMode" value="${firstMode}"/>
+    <p class="pick-label">Select a Course · <span class="bn">কোর্স বেছে নিন</span></p>
+    <div class="pick-grid">${courses.map(c => {
+      const b = blocksFor(c);
+      const badges = ["group","one-to-one"].filter(m => b[m])
+        .map(m => [(b[m] === "enrolled" ? "Enrolled" : "Requested") + " · " + modeLabel(m), b[m] === "enrolled" ? "green" : "gold"]);
+      return pickCardHtml("enCourse", c.id, c.name, c.audience || "Kids & Adults", badges, !!(b["group"] && b["one-to-one"]), c.name);
+    }).join("")}</div>
+    ${modePickHtml("enMode")}
+    <div class="note-item hidden" id="enBlockMsg" style="margin:12px 0 0"></div>
+    <button class="btn block cta-big" type="submit" id="enSubmit">Request Enrollment</button>
+    <p class="meta" style="margin:10px 0 0">Your request will be sent to the academy admin for approval, and the academy will contact you on WhatsApp to confirm your place. <span class="bn">অনুমোদনের জন্য অ্যাডমিনের কাছে পাঠানো হবে।</span></p>
+  </form></div></div>`;
 }
 function vStudentHome(){
   const sid = activeStudentId();
@@ -1927,9 +2023,9 @@ function vStudentHome(){
   const myAdmissions = famAdmissions().filter(a => admissionForStudent(a, sid));
   const approvedTrials = myAdmissions.filter(a => a.type === "trial" && (a.status === "trial-approved" || (a.trialSessionIds || []).length));
   const pendingTrials = myAdmissions.filter(a => a.type === "trial" && ["new","contacted","trial-booked"].includes(a.status) && enrollmentBlock(a.courseId, sid) !== "enrolled");
-  const joinAnother = directEnrollHtml("Join another class", hasEnrollment
-    ? "Finished a course, or want to add another program alongside your current classes? Choose the course here — for example, move on from Noorani Qaida to Quran Hifz — and the academy will confirm it."
-    : "No need to finish — or even start — the trial classes first. Choose a course and tell the academy you want to enroll.");
+  const joinAnother = directEnrollHtml("Join Another Class", hasEnrollment
+    ? "Have you completed a course, or would you like to add another program alongside your current classes? Please select the course below — for example, Noorani Qaida to Quran Hifz — and the academy will confirm your place."
+    : "You may enroll in the full course directly, without completing the trial classes first. Please select a course below.");
   if (approvedTrials.length && !hasEnrollment) {
     return `<h2>Assalamu alaikum, ${esc(state.profile.name.split(" ")[0])}</h2>
   <p class="lede">Your free trial is approved. These are your trial classes — the full course opens after you enroll.</p>
@@ -2065,14 +2161,14 @@ function vStudentPayments(){
   const cPaid = tuitionFor(all, sid, check, "paid");
   const cPending = tuitionFor(all, sid, check, "pending-verification");
   const cRejected = tuitionFor(all, sid, check, "rejected");
-  const rejectedHtml = cRejected && !cPaid && !cPending ? `<div class="status-card rejected"><h3>✕ ${esc(monthLabel(check))} — payment rejected · পেমেন্ট গ্রহণ করা হয়নি</h3><p class="meta" style="color:var(--ink)">${money(cRejected.amount, cRejected.currency)}${payMethod(cRejected) ? " · " + esc(payMethod(cRejected)) : ""}${payTxn(cRejected) ? " · Transaction ID " + esc(payTxn(cRejected)) : ""}${cRejected.rejectReason ? "<br/><b>Reason:</b> " + esc(cRejected.rejectReason) : ""}<br/>Please check the details and submit again, or message the academy on WhatsApp.</p></div>` : "";
+  const rejectedHtml = cRejected && !cPaid && !cPending ? `<div class="status-card rejected"><h3>✕ ${esc(monthLabel(check))} — Payment Rejected · পেমেন্ট গ্রহণ করা হয়নি</h3><p class="meta" style="color:var(--ink)">${money(cRejected.amount, cRejected.currency)}${payMethod(cRejected) ? " · " + esc(payMethod(cRejected)) : ""}${payTxn(cRejected) ? " · Transaction ID " + esc(payTxn(cRejected)) : ""}${cRejected.rejectReason ? "<br/><b>Reason:</b> " + esc(cRejected.rejectReason) : ""}<br/>Please check the details and submit again, or contact the academy on WhatsApp.</p></div>` : "";
   /* A gift on its own is shown as the extra it is — it never quietly
      stands in for tuition, and it is never hidden either. */
   const cExtras = list.filter(p => payMonth(p) === check && !countsAsTuition(p) &&
     ["paid","pending-verification"].includes(payStatus(p)));
   const extrasHtml = cExtras.map(p => `<div class="note-item"><b>${esc(payTypeLabel(payType(p)))} — ${money(p.amount, p.currency)}</b>
-      <div class="meta">${fmtDate(p.date)}${payMethod(p) ? " · " + esc(payMethod(p)) : ""} · ${payStatus(p) === "paid" ? "Received, jazakumullah khayran." : "Waiting for admin verification."}</div>
-      ${payStatus(p) === "paid" ? `<div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="pay-receipt" data-id="${p.id}">Collect receipt</button></div>` : ""}</div>`).join("");
+      <div class="meta">${fmtDate(p.date)}${payMethod(p) ? " · " + esc(payMethod(p)) : ""} · ${payStatus(p) === "paid" ? "Received, jazakumullah khayran." : "Pending Verification."}</div>
+      ${payStatus(p) === "paid" ? `<div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="pay-receipt" data-id="${p.id}">Collect Your Receipt</button></div>` : ""}</div>`).join("");
   /* If this month was paid under another profile of the same family
      (a sibling, or the parent account itself), say so plainly instead of
      a bare "Not paid" — and the receipt is still right here. */
@@ -2080,90 +2176,140 @@ function vStudentPayments(){
     payMonth(p) === check && payStatus(p) === "paid");
   const familyOtherHtml = familyOther.map(p => `<div class="note-item"><b>${esc(monthLabel(check))} is paid under ${esc(payName(p) || "another profile")} on this account.</b>
       <div class="meta">${money(p.amount, p.currency)} · ${fmtDate(p.date)}${p.invoiceNo ? " · Receipt " + esc(p.invoiceNo) : ""}. Tap that name at the top of the page to see their payments.</div>
-      <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="pay-receipt" data-id="${p.id}">Collect that receipt</button></div></div>`).join("");
+      <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="pay-receipt" data-id="${p.id}">Collect Your Receipt</button></div></div>`).join("");
   const checkHtml = (cPaid
-    ? `<div class="paid-result"><h3>✅ ${esc(monthLabel(check))} — Approved / Paid · অনুমোদিত</h3>
-       <div class="meta" style="color:var(--ink)"><b>${money(cPaid.amount, cPaid.currency)}</b> · ${esc(payTypeLabel(payType(cPaid)))} · ${fmtDate(cPaid.date)}${payMethod(cPaid) ? " · " + esc(payMethod(cPaid)) : ""}${payTxn(cPaid) ? " · Transaction ID " + esc(payTxn(cPaid)) : ""}${cPaid.invoiceNo ? "<br/>Receipt no. <b>" + esc(cPaid.invoiceNo) + "</b>" : ""}</div>
-       <div class="row" style="margin-top:12px"><button class="btn" data-act="pay-receipt" data-id="${cPaid.id}">Collect your receipt · <span class="bn">আপনার রসিদ সংগ্রহ করুন</span></button></div>
-       <p class="meta" style="margin:8px 0 0">This signed receipt is your document — download it and keep it safe.</p></div>`
+    ? `<div class="paid-result"><h3>✅ ${esc(monthLabel(check))} — Approved</h3>
+       <p class="meta" style="margin:0 0 6px"><span class="tag green" style="font-size:12.5px;padding:3px 11px">🧾 Receipt Available</span> <span class="bn">অনুমোদিত</span></p>
+       <div class="meta" style="color:var(--ink)"><b>${money(cPaid.amount, cPaid.currency)}</b> · ${esc(payTypeLabel(payType(cPaid)))} · ${fmtDate(cPaid.date)}${payMethod(cPaid) ? " · " + esc(payMethod(cPaid)) : ""}${payTxn(cPaid) ? " · Transaction ID " + esc(payTxn(cPaid)) : ""}${cPaid.invoiceNo ? "<br/>Receipt No. <b>" + esc(cPaid.invoiceNo) + "</b>" : ""}</div>
+       <div class="row" style="margin-top:12px"><button class="btn" data-act="pay-receipt" data-id="${cPaid.id}">Collect Your Receipt · <span class="bn">আপনার রসিদ সংগ্রহ করুন</span></button></div>
+       <p class="meta" style="margin:8px 0 0">This signed receipt is your official document — please download it and keep it safe.</p></div>`
     : cPending
-      ? `<div class="status-card waiting"><h3>⏳ Waiting for admin approval · অ্যাডমিনের অনুমোদনের অপেক্ষায়</h3>
-         <div class="meta" style="color:var(--ink)"><b>${esc(monthLabel(check))}</b> · ${money(cPending.amount, cPending.currency)} · ${esc(payTypeLabel(payType(cPending)))}${payMethod(cPending) ? " · Paid via " + esc(payMethod(cPending)) : ""}${payTxn(cPending) ? " · Transaction ID " + esc(payTxn(cPending)) : ""}.<br/>The admin will match your transaction and approve it — then your receipt appears right here.</div></div>`
-      : rejectedHtml + `<div class="note-item" style="margin-top:10px"><b>${esc(monthLabel(check))} — Not paid.</b>
-         <div class="meta">${fee ? "Monthly fee: " + money(fee.amount, fee.currency) + "." : "The monthly fee is agreed with the academy — ask on WhatsApp if you are unsure of the amount."}${check < cur ? " This month is already past." : ""}</div></div>
+      ? `<div class="status-card waiting"><h3>⏳ Pending Verification</h3>
+         <p class="meta bn" style="margin:0 0 4px">অ্যাডমিনের অনুমোদনের অপেক্ষায়</p>
+         <div class="meta" style="color:var(--ink)"><b>${esc(monthLabel(check))}</b> · ${money(cPending.amount, cPending.currency)} · ${esc(payTypeLabel(payType(cPending)))}${payMethod(cPending) ? " · " + esc(payMethod(cPending)) : ""}${cPending.source === "already-paid" ? " · Receipt Request — Already Paid" : ""}${payTxn(cPending) ? " · Transaction ID " + esc(payTxn(cPending)) : ""}.<br/>The admin will verify the transaction and approve it — your receipt will then be available here.</div></div>`
+      : rejectedHtml + `<div class="note-item" style="margin-top:10px"><b>${esc(monthLabel(check))} — Not Paid</b>
+         <div class="meta">${fee ? "Monthly Fee: " + money(fee.amount, fee.currency) + "." : "The monthly fee is agreed with the academy — please contact us on WhatsApp if you are unsure of the amount."}${check < cur ? " This month is already past." : ""}</div></div>
          <div class="row" style="margin-top:10px"><button class="btn sm" type="button" id="payThisMonth" data-month="${esc(check)}">Pay ${esc(monthLabel(check, true))}</button></div>`)
     + familyOtherHtml + extrasHtml;
   const whatsapp = st.whatsapp || "+880 1818-787900";
   const rows = list.map(p => `<tr>
     <td data-l="Month"><span><b>${esc(monthLabel(payMonth(p), true))}</b><br/><span class="meta">${esc(payTypeLabel(payType(p)))}</span></span></td>
     <td data-l="Amount"><span>${money(p.amount, p.currency)}<br/><span class="meta">${fmtDate(p.date)}</span></span></td>
-    <td data-l="Method"><span>${esc(payMethod(p) || "—")}${payTxn(p) ? `<br/><span class="meta">${esc(payTxn(p))}</span>` : ""}${p.note ? `<br/><span class="meta">${esc(p.note)}</span>` : ""}</span></td>
+    <td data-l="Payment Method"><span>${esc(payMethod(p) || "—")}${payTxn(p) ? `<br/><span class="meta">${esc(payTxn(p))}</span>` : ""}${p.note ? `<br/><span class="meta">${esc(p.note)}</span>` : ""}</span></td>
     <td data-l="Status"><span>${statusTag(payStatus(p))}${p.invoiceNo ? `<br/><span class="meta">${esc(p.invoiceNo)}</span>` : ""}${p.rejectReason ? `<br/><span class="meta">Reason: ${esc(p.rejectReason)}</span>` : ""}</span></td>
-    <td data-l="">${payStatus(p) === "paid" ? `<button class="btn sm" data-act="pay-receipt" data-id="${p.id}">Collect receipt</button>` : ""}</td></tr>`).join("");
-  const payForm = `<div class="card highlight-card" id="payNowCard"><h3>💳 Pay now · এখনই পেমেন্ট করুন</h3>
-    <p class="meta" style="margin-top:4px">For <b>${esc(name)}</b>${fee ? " · Monthly fee <b>" + money(fee.amount, fee.currency) + "</b>" : ""}. Choose how you want to pay — no need to message on WhatsApp first. <span class="bn">যেভাবে পাঠাতে চান, সেটিতে চাপ দিন।</span></p>
-    <div class="method-grid">${paymentMethods().map(m => m.number
-      ? `<button type="button" class="method-btn m-${m.key}" data-act="pay-method" data-id="${m.key}"><b>${esc(m.label)} · <span class="bn">${esc(m.bn)}</span></b><span>${esc(m.number)}</span><span>${esc(m.bank ? m.kind : "Personal")}</span></button>`
-      : `<button type="button" class="method-btn" disabled><b>Bank · <span class="bn">ব্যাংক</span></b><span>Bank details coming soon — please use mobile banking or WhatsApp</span></button>`).join("")}</div>
-    <p class="meta" style="margin:12px 0 0">Send the money in the app, tap “আমি টাকা পাঠিয়েছি”, then give the transaction number or a photo of the receipt. After the admin approves it, your signed receipt appears here.</p>
+    <td data-l="">${payStatus(p) === "paid" ? `<button class="btn sm" data-act="pay-receipt" data-id="${p.id}">Collect Your Receipt</button>` : ""}</td></tr>`).join("");
+  /* Two clearly separate paths, because families arrive here in two
+     different situations: they still need to send the money (the academy's
+     numbers and steps), or they already sent it after talking to the admin
+     and only need the receipt (a direct details form, no number screen).
+     Both end in the same pending-verification queue for the admin. */
+  const path = state.payPath === "already-paid" ? "already-paid" : "pay-here";
+  const payForm = `<div class="card highlight-card" id="payNowCard"><h3>💳 Payment Options</h3>
+    <p class="meta" style="margin-top:4px">For <b>${esc(name)}</b>${fee ? " · Monthly Fee <b>" + money(fee.amount, fee.currency) + "</b>" : ""}. Please choose one option below. <span class="bn">নিচের যেকোনো একটি অপশন বেছে নিন।</span></p>
+    <div class="pay-paths" id="payPaths">
+      <button type="button" class="pay-path pay-path-a ${path === "pay-here" ? "on" : ""}" data-pay-path="pay-here" aria-pressed="${path === "pay-here"}">
+        <b>💳 Make a Payment</b>
+        <span class="path-desc">Pay your fees via bKash, Nagad, Rocket, Upay or Bank<br/><span class="bn">বিকাশ, নগদ, রকেট, উপায় বা ব্যাংকের মাধ্যমে ফি পরিশোধ করুন</span></span>
+        <span class="sel">✓ Selected</span></button>
+      <button type="button" class="pay-path pay-path-b ${path === "already-paid" ? "on" : ""}" data-pay-path="already-paid" aria-pressed="${path === "already-paid"}">
+        <b>🧾 Already Paid? Request Receipt</b>
+        <span class="path-desc">Submit your transaction details for verification<br/><span class="bn">টাকা পাঠিয়ে থাকলে ট্রানজেকশনের তথ্য জমা দিন</span></span>
+        <span class="sel">✓ Selected</span></button>
+    </div>
+    <div id="payPathHere" class="${path === "pay-here" ? "" : "hidden"}">
+      <p class="meta" style="margin:0">Select a payment method. <span class="bn">পেমেন্টের মাধ্যম বেছে নিন।</span></p>
+      <div class="method-grid">${paymentMethods().map(m => m.number
+        ? `<button type="button" class="method-btn m-${m.key}" data-act="pay-method" data-id="${m.key}"><b>${esc(m.label)} · <span class="bn">${esc(m.bn)}</span></b><span>${esc(m.number)}</span><span>${esc(m.bank ? m.kind : "Personal")}</span></button>`
+        : `<button type="button" class="method-btn" disabled><b>Bank · <span class="bn">ব্যাংক</span></b><span>Bank details are not available yet — please use mobile banking</span></button>`).join("")}</div>
+      <p class="meta" style="margin:12px 0 0">Complete the payment in the app, select “I Have Paid”, then submit the Transaction ID or payment proof. After approval, your signed receipt will be available here.</p>
+    </div>
+    <div id="payPathAlready" class="${path === "already-paid" ? "" : "hidden"}">${alreadyPaidFormHtml()}</div>
   </div>`;
   /* A paid month needs no pay form pushed at the family — it stays folded
      away for the rare extra gift, and choosing another month above brings
      it back in full. */
   const paySection = cPaid
-    ? `<div class="card"><h3>${esc(monthLabel(check))} is already paid ✓</h3>
-       <p class="meta" style="margin-top:4px">No payment is needed for this month. To pay a different month, choose it in “Check a month” above.</p></div>
-       <details class="pay-more"><summary>Send an extra gift or another payment anyway</summary>${payForm}</details>`
-    : `<p class="secttl">Pay now</p>` + payForm;
-  return `<h2>${sid === state.profile.id ? "My payments &amp; receipts" : esc(name) + "'s payments &amp; receipts"}</h2>
-  <p class="lede">Only ${sid === state.profile.id ? "your" : esc(name) + "'s"} payments are shown here. Pay from right here by bKash, Nagad, Rocket or Upay — send the money, then submit the transaction number or receipt photo. Once it is approved, the month shows Paid and the signed receipt is yours to collect.</p>
+    ? `<div class="card"><h3>${esc(monthLabel(check))} — Approved ✓</h3>
+       <p class="meta" style="margin-top:4px">No payment is required for this month. To pay for a different month, please select it under “Payment Status &amp; Receipt” above.</p></div>
+       <details class="pay-more"><summary>Make an additional payment or send an extra gift</summary>${payForm}</details>`
+    : `<p class="secttl">Payment &amp; Receipt</p>` + payForm;
+  return `<h2>${sid === state.profile.id ? "My Payments &amp; Receipts" : esc(name) + "'s Payments &amp; Receipts"}</h2>
+  <p class="lede">Only ${sid === state.profile.id ? "your" : esc(name) + "'s"} payments are shown here. Make a payment via bKash, Nagad, Rocket, Upay or Bank — or, if you have already paid, submit your transaction details to request your receipt. After approval, the month shows Approved and your signed receipt is available to collect.</p>
   <div class="stats">
-    <div class="stat ${thisPaid ? "good" : thisPending ? "warn" : "bad"}"><b style="font-size:19px">${thisPaid ? "✅ Paid" : thisPending ? "⏳ Waiting" : "Not paid"}</b><span>${esc(monthLabel(cur))}</span><small>${thisPaid ? money(thisPaid.amount, thisPaid.currency) + " · " + fmtDate(thisPaid.date) : thisPending ? "Waiting for admin approval" : fee ? "Monthly fee: " + money(fee.amount, fee.currency) : "Fee agreed with the academy"}</small>${thisPaid ? `<div class="row" style="margin-top:9px"><button class="btn sm" data-act="pay-receipt" data-id="${thisPaid.id}">Collect receipt</button></div>` : ""}</div>
-    <div class="stat info"><b style="font-size:19px">${lastPaid ? money(lastPaid.amount, lastPaid.currency) : "—"}</b><span>Last payment</span><small>${lastPaid ? esc(monthLabel(payMonth(lastPaid))) + " · " + fmtDate(lastPaid.date) : "No approved payment yet"}</small></div>
-    <div class="stat ${unpaid.length ? "bad" : "good"}"><b>${unpaid.length}</b><span>Unpaid past months</span><small>${unpaid.length ? unpaid.map(m => esc(monthLabel(m, true))).join(", ") : "Nothing overdue — alhamdulillah"}</small></div>
+    <div class="stat ${thisPaid ? "good" : thisPending ? "warn" : "bad"}"><b style="font-size:19px">${thisPaid ? "✅ Approved" : thisPending ? "⏳ Pending Verification" : "Not Paid"}</b><span>${esc(monthLabel(cur))}</span><small>${thisPaid ? money(thisPaid.amount, thisPaid.currency) + " · " + fmtDate(thisPaid.date) : thisPending ? "অ্যাডমিনের অনুমোদনের অপেক্ষায়" : fee ? "Monthly Fee: " + money(fee.amount, fee.currency) : "Fee agreed with the academy"}</small>${thisPaid ? `<div class="row" style="margin-top:9px"><button class="btn sm" data-act="pay-receipt" data-id="${thisPaid.id}">Collect Your Receipt</button></div>` : ""}</div>
+    <div class="stat info"><b style="font-size:19px">${lastPaid ? money(lastPaid.amount, lastPaid.currency) : "—"}</b><span>Last Payment</span><small>${lastPaid ? esc(monthLabel(payMonth(lastPaid))) + " · " + fmtDate(lastPaid.date) : "No approved payment yet"}</small></div>
+    <div class="stat ${unpaid.length ? "bad" : "good"}"><b>${unpaid.length}</b><span>Unpaid Past Months</span><small>${unpaid.length ? unpaid.map(m => esc(monthLabel(m, true))).join(", ") : "Nothing overdue — alhamdulillah"}</small></div>
   </div>
   ${unpaid.length ? `<div class="card due-notice"><b class="bn">আপনার গত ${unpaid.length} মাসের টাকা বাকি আছে</b> — ${unpaid.length} month${unpaid.length === 1 ? "" : "s"} unpaid: <b>${unpaid.map(m => esc(monthLabel(m))).join(", ")}</b>.
-    <p class="meta" style="margin:4px 0 0">Please clear the oldest month first, or message the academy on WhatsApp (${esc(whatsapp)}) if you have already paid or need time.</p></div>` : ""}
-  <div class="card highlight-card"><h3>🧾 Check a month &amp; receipt · মাস ও রসিদ দেখুন</h3>
-    <p class="meta" style="margin:4px 0 10px">Choose any month for <b>${esc(name)}</b> to see whether it is paid, and to collect the receipt.</p>
+    <p class="meta" style="margin:4px 0 0">Please clear the oldest month first. If you have already paid, please use “Already Paid? Request Receipt” below, or contact the academy on WhatsApp (${esc(whatsapp)}) if you need more time.</p></div>` : ""}
+  <div class="card highlight-card"><h3>🧾 Payment Status &amp; Receipt</h3>
+    <p class="meta" style="margin:4px 0 10px"><span class="bn">মাস ও রসিদ দেখুন।</span> Select any month for <b>${esc(name)}</b> to view its status and collect the receipt.</p>
     <label class="f"><span>Month</span><input type="month" id="payCheckMonth" value="${esc(check)}"/></label>
     ${checkHtml}
   </div>
   ${paySection}
-  <p class="secttl">Payment history</p>
-  ${list.length ? `<div class="tbl-wrap"><table class="tbl resp"><thead><tr><th>Month</th><th>Amount</th><th>Method</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
-    : emptyBox("No payments yet", "When a fee is recorded or you submit one above, it will appear here with its receipt.")}`;
+  <p class="secttl">Payment History</p>
+  ${list.length ? `<div class="tbl-wrap"><table class="tbl resp"><thead><tr><th>Month</th><th>Amount</th><th>Payment Method</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+    : emptyBox("No Payments Yet", "When a fee is recorded or submitted above, it will appear here with its receipt.")}`;
 }
 function vStudentTrial(){
   const courses = liveCourses();
-  return `<h2>Book your 3 free trial classes</h2>
-  <p class="lede">Every course offers <b>3 completely free trial classes</b> — in a group batch or one-to-one, whichever suits you. No card, no payment, no obligation. <span class="bn">প্রথম ৩টি ক্লাস সম্পূর্ণ ফ্রি।</span></p>
-  <div class="card"><form id="trialForm">
-    ${state.children.length ? `<p class="meta" style="margin:0 0 12px">Requesting for: <b>${esc(activeStudentName())}</b>${activeStudentId() === state.profile.id ? " (yourself)" : " (your child)"} — tap a different name at the top of the page to request for someone else.</p>` : ""}
-    <label class="f"><span>Course</span><select id="trCourse" required>${courses.map(c => { const b = trialBlock(c.id); return `<option value="${c.id}">${esc(c.name)}${b === "enrolled" ? " — you are enrolled" : b === "requested" ? " — trial already requested" : ""}</option>`; }).join("")}</select></label>
-    <div class="note-item hidden" id="trBlockMsg" style="margin:0 0 12px"></div>
-    <label class="f"><span>How would you like to learn?</span><select id="trMode"><option value="group">Group batch (learn with a small group)</option><option value="one-to-one">One-to-One (private teacher)</option></select></label>
-    <label class="f"><span>Anything we should know? (optional)</span><textarea id="trNote" placeholder="Preferred days/times, current level…"></textarea></label>
-    <button class="btn block gold" type="submit" id="trSubmit">Request free trial classes</button>
-    <p class="meta" style="margin:10px 0 0">Your request goes straight to the academy admin, who will contact you on WhatsApp to arrange the classes. One open request per course is enough — you can request again only if the academy declines it.</p>
-  </form></div>
+  const sid = activeStudentId();
+  const firstFree = courses.find(c => !trialBlock(c.id, sid)) || courses[0];
+  const myAdmissions = famAdmissions().filter(a => admissionForStudent(a, sid));
+  const approvedTrials = myAdmissions.filter(a => a.type === "trial" && (a.status === "trial-approved" || (a.trialSessionIds || []).length));
+  const pendingTrials = myAdmissions.filter(a => a.type === "trial" && ["new","contacted","trial-booked"].includes(a.status) && enrollmentBlock(a.courseId, sid) !== "enrolled");
+  const requestCards = approvedTrials.map(a => trialCardHtml(a, sid, true)).join("") +
+    pendingTrials.map(a => trialRequestCardHtml(a, sid)).join("") + enrollRequestCardsHtml(sid);
+  return `<div class="trial-hero"><div class="trial-hero-num" aria-hidden="true">3</div>
+    <span class="trial-hero-tag">Free Trial Offer</span>
+    <h2>3 Free Trial Classes</h2>
+    <p class="trial-hero-bn bn">প্রথম ৩টি ক্লাস সম্পূর্ণ ফ্রি</p>
+    <p class="hero-sub">Every course includes three completely free trial classes — in a Group Batch or One-to-One, whichever suits you best.</p>
+    <div class="hero-chips"><span>✓ No Card Required</span><span>✓ No Payment</span><span>✓ No Obligation</span></div>
+  </div>
+  ${requestCards ? `<p class="secttl">Your Requests</p>` + requestCards : ""}
+  ${courses.length ? `<div class="card highlight-card"><h3>🎁 Trial Class Request</h3>
+  <p class="meta" style="margin:4px 0 0">Please select a course and learning format below. <span class="bn">কোর্স ও শেখার ধরন বেছে নিন।</span></p>
+  <form id="trialForm">
+    ${requestingForHtml(sid)}
+    <input type="hidden" id="trCourse" value="${esc(firstFree.id)}"/>
+    <input type="hidden" id="trMode" value="group"/>
+    <p class="pick-label">Select a Course · <span class="bn">কোর্স বেছে নিন</span></p>
+    <div class="pick-grid">${courses.map(c => {
+      const b = trialBlock(c.id, sid);
+      return pickCardHtml("trCourse", c.id, c.name, c.audience || "Kids & Adults",
+        [b === "enrolled" ? ["Enrolled","green"] : b === "requested" ? ["Trial Requested","gold"] : ["3 Free Classes","gold"]],
+        !!b, c.name);
+    }).join("")}</div>
+    <div class="note-item hidden" id="trBlockMsg" style="margin:12px 0 0"></div>
+    ${modePickHtml("trMode")}
+    <label class="f" style="margin-top:14px"><span>Additional Information (optional)</span><textarea id="trNote" placeholder="Preferred days and times, current level…"></textarea></label>
+    <button class="btn block gold cta-big" type="submit" id="trSubmit" style="margin-top:4px">Request Free Trial Classes</button>
+    <p class="meta" style="margin:10px 0 0">Your request will be sent directly to the academy admin, who will contact you on WhatsApp to arrange the classes. One open request per course is sufficient — you may request again only if the academy declines it.</p>
+  </form></div>` : emptyBox("No Courses Available Right Now", "Please check back soon.")}
   ${directEnrollHtml()}
-  <p class="secttl">Courses you can try</p>
-  ${courses.length ? courses.map(c => { const b = trialBlock(c.id); return `<div class="card"><div class="row between"><h3>${esc(c.name)}</h3>${b === "enrolled" ? `<span class="tag green">Enrolled</span>` : b === "requested" ? `<span class="tag gold">Trial requested</span>` : ""}</div><p class="meta">${esc(c.audience||"Kids & Adults")}</p><p style="margin:5px 0 0">${esc(c.description||"")}</p></div>`; }).join("") : emptyBox("No live courses right now", "Please check back soon.")}`;
+  <p class="secttl">Courses Available for Free Trial</p>
+  ${courses.length ? courses.map(c => { const b = trialBlock(c.id, sid);
+    return `<div class="card course-card">${bandHtml(c.name, b === "enrolled" ? "Enrolled" : b === "requested" ? "Trial Requested" : "3 Free Classes", c.audience || "Kids & Adults")}
+    <div class="card-body"><p style="margin:0;line-height:1.55">${esc(c.description||"")}</p>
+    ${b ? "" : `<div class="row" style="margin-top:11px"><button type="button" class="btn sm gold" data-try-course="${esc(c.id)}">Select This Course</button></div>`}
+    </div></div>`; }).join("") : emptyBox("No Courses Available Right Now", "Please check back soon.")}`;
 }
 
 function syncTrialForm(){
   const sel = $("#trCourse"), btn = $("#trSubmit"), msg = $("#trBlockMsg");
   if (!sel || !btn) return;
+  syncPickCards("trCourse"); syncPickCards("trMode");
   const c = courseById(sel.value);
   const block = c ? trialBlock(c.id) : null;
   btn.disabled = !!block;
-  btn.textContent = block === "enrolled" ? "Already enrolled in this course"
-    : block === "requested" ? "Trial already requested"
-    : "Request free trial classes";
+  btn.textContent = block === "enrolled" ? "Already Enrolled in This Course"
+    : block === "requested" ? "Trial Already Requested"
+    : "Request Free Trial Classes";
   if (msg) {
-    msg.textContent = block === "enrolled" ? "You are already enrolled in " + c.name + " — see My Classes for your schedule, so a trial request is not needed."
-      : block === "requested" ? "Trial request sent — waiting for admin approval. অনুমোদনের জন্য অ্যাডমিনের কাছে পাঠানো হয়েছে। Your trial request for " + c.name + " is already with the academy — we will contact you on WhatsApp. There is no need to request it again."
+    msg.textContent = block === "enrolled" ? "You are already enrolled in " + c.name + " — please see My Classes for your schedule. A trial request is not required."
+      : block === "requested" ? "Trial Request Submitted — Pending Approval. অনুমোদনের জন্য অ্যাডমিনের কাছে পাঠানো হয়েছে। Your trial request for " + c.name + " is already with the academy — we will contact you on WhatsApp. There is no need to request it again."
       : "";
     msg.classList.toggle("hidden", !block);
   }
@@ -2172,17 +2318,35 @@ function syncDirectEnrollForm(){
   const sel = $("#enCourse"), btn = $("#enSubmit"), modeSel = $("#enMode"), msg = $("#enBlockMsg");
   if (!sel || !btn) return;
   const c = courseById(sel.value);
-  const mode = modeSel ? modeSel.value : "group";
-  const block = c ? enrollmentBlock(c.id, activeStudentId(), mode) : null;
+  const sid = activeStudentId();
+  const blocks = c ? { "group": enrollmentBlock(c.id, sid, "group"), "one-to-one": enrollmentBlock(c.id, sid, "one-to-one") } : {};
+  let mode = modeSel ? modeSel.value : "group";
+  const other = mode === "group" ? "one-to-one" : "group";
+  /* A taken format is shown disabled and badged, never silently offered:
+     if the chosen one is taken but the other is free, the free one is
+     selected instead — the same course can still be requested that way. */
+  if (c && blocks[mode] && !blocks[other]) { mode = other; if (modeSel) modeSel.value = mode; }
+  $$('[data-pick="enMode"]').forEach(card => {
+    const b = blocks[card.dataset.value];
+    card.disabled = !!b;
+    const st = card.querySelector("[data-pick-state]");
+    if (st) st.innerHTML = b ? `<span class="tag ${b === "enrolled" ? "green" : "gold"}">${b === "enrolled" ? "Enrolled" : "Requested"}</span>` : "";
+  });
+  syncPickCards("enCourse"); syncPickCards("enMode");
+  const block = c ? blocks[mode] : null;
+  const otherMode = mode === "group" ? "one-to-one" : "group";
   btn.disabled = !!block;
-  btn.textContent = block === "enrolled" ? "Enrolled — " + c.name + " (" + modeLabel(mode) + ")"
-    : block === "requested" ? "Enrollment requested — we will contact you"
-    : "I want to enroll";
+  btn.textContent = block === "enrolled" ? "Enrolled — " + c.name
+    : block === "requested" ? "Enrollment Requested — Pending Approval"
+    : "Request Enrollment";
   if (msg) {
-    msg.textContent = block === "enrolled" ? "You are already enrolled in " + c.name + " (" + modeLabel(mode) + "). Choose another course to add a new program, or the other way of learning above."
+    msg.textContent = block === "enrolled" ? "You are already enrolled in " + c.name + ". Please select another course to add a new program."
       : block === "requested" ? "Your request has been sent to the admin for approval. অনুমোদনের জন্য অ্যাডমিনের কাছে পাঠানো হয়েছে। The academy will confirm your place and contact you on WhatsApp."
+      : c && blocks[otherMode] ? (blocks[otherMode] === "enrolled"
+          ? "You are already enrolled in " + c.name + " (" + modeLabel(otherMode) + "). " + modeLabel(mode) + " is available for this course."
+          : "An enrollment request for " + c.name + " (" + modeLabel(otherMode) + ") is pending approval. " + modeLabel(mode) + " is available for this course.")
       : "";
-    msg.classList.toggle("hidden", !block);
+    msg.classList.toggle("hidden", !msg.textContent);
   }
 }
 
@@ -2218,18 +2382,60 @@ function bindView(root){
   const ptm = $("#payThisMonth", root);
   if (ptm) ptm.addEventListener("click", () => {
     state.payCheckMonth = ptm.dataset.month;
-    const card = $("#payNowCard"); if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+    /* The receipt-request form is already on the page, so bring its month
+       into line with the month that was just chosen, then show the
+       two-option chooser. */
+    const apMonth = $("#apMonth", root); if (apMonth) apMonth.value = ptm.dataset.month;
+    const chooser = $("#payPaths") || $("#payNowCard");
+    if (chooser) chooser.scrollIntoView({ behavior: "smooth", block: "center" });
   });
+  /* Payment paths switch in place — no re-render, so nothing typed into
+     the receipt-request form is lost by looking at the other option. */
+  $$("[data-pay-path]", root).forEach(btn => btn.addEventListener("click", () => {
+    state.payPath = btn.dataset.payPath;
+    $$("[data-pay-path]", root).forEach(b => {
+      const on = b.dataset.payPath === state.payPath;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    const here = $("#payPathHere", root), already = $("#payPathAlready", root);
+    if (here) here.classList.toggle("hidden", state.payPath !== "pay-here");
+    if (already) already.classList.toggle("hidden", state.payPath !== "already-paid");
+  }));
   const pfm = $("#payFilterMonth", root);
   if (pfm) pfm.addEventListener("change", () => { state.payFilterMonth = pfm.value; render(); });
   const pfs = $("#payFilterStatus", root);
   if (pfs) pfs.addEventListener("change", () => { state.payFilterStatus = pfs.value; render(); });
   const spf = $("#studentPayForm", root);
   if (spf) spf.addEventListener("submit", submitStudentPayment);
+  const apf = $("#alreadyPayForm", root);
+  if (apf) apf.addEventListener("submit", submitStudentPayment);
+  /* Selectable cards write to the form's hidden input and fire change,
+     so the guards and submits run exactly as they did with dropdowns. */
+  $$("[data-pick]", root).forEach(btn => btn.addEventListener("click", () => {
+    if (btn.disabled) return;
+    const input = document.getElementById(btn.dataset.pick);
+    if (!input) return;
+    input.value = btn.dataset.value;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  }));
+  $$("[data-try-course]", root).forEach(btn => btn.addEventListener("click", () => {
+    const input = $("#trCourse", root);
+    if (!input) return;
+    input.value = btn.dataset.tryCourse;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    const form = $("#trialForm", root);
+    if (form) form.scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
   const tf = $("#trialForm", root);
   if (tf) tf.addEventListener("submit", submitTrial);
   const tc = $("#trCourse", root);
-  if (tc) { tc.addEventListener("change", syncTrialForm); syncTrialForm(); }
+  if (tc) {
+    tc.addEventListener("change", syncTrialForm);
+    const tm = $("#trMode", root);
+    if (tm) tm.addEventListener("change", syncTrialForm);
+    syncTrialForm();
+  }
   const ef = $("#directEnrollForm", root);
   if (ef) ef.addEventListener("submit", submitDirectEnroll);
   const ec = $("#enCourse", root);
@@ -2299,24 +2505,87 @@ const enrollmentPayLabel = e => {
   const b = e.batchId ? batchById(e.batchId) : null;
   return (e.courseName || "Course") + " · " + (b ? b.name : modeLabel(e.mode));
 };
+/* The two payment paths ask for the same details in the same words, so the
+   fields are built once here. The prefix keeps the ids apart: "sp" for
+   Make a Payment (in the sheet), "ap" for Already Paid? Request Receipt
+   (on the page) — both can be in the document at the same time. */
+function payCourseFieldHtml(ctx, prefix){
+  return ctx.enrollments.length > 1
+    ? `<label class="f"><span>Course · কোর্স</span><select id="${prefix}Course">${ctx.enrollments.map(e => `<option value="${esc(e.id)}">${esc(enrollmentPayLabel(e))}</option>`).join("")}</select></label>`
+    : ctx.enrollments.length === 1
+      ? `<input type="hidden" id="${prefix}Course" value="${esc(ctx.enrollments[0].id)}"/><div class="info-block schedule" style="margin-bottom:12px"><div class="lbl">🎓 Course</div><p><b>${esc(enrollmentPayLabel(ctx.enrollments[0]))}</b></p></div>`
+      : `<input type="hidden" id="${prefix}Course" value=""/><p class="meta" style="margin:0 0 12px">Course will be confirmed by the academy from your enrollment.</p>`;
+}
+const payMonthFieldHtml = (ctx, prefix) =>
+  `<label class="f"><span>Which month is this payment for? · কোন মাসের পেমেন্ট?</span><input type="month" id="${prefix}Month" value="${esc(ctx.month)}" required/></label>`;
+const payTypeFieldHtml = prefix => `<label class="f"><span>Payment Type · পেমেন্টের ধরন</span><select id="${prefix}Type">
+    <option value="tuition">Monthly Tuition · মাসিক ফি</option>
+    <option value="tip">Extra Gift for Teacher · শিক্ষকের জন্য অতিরিক্ত উপহার</option>
+    <option value="tuition-tip">Monthly Tuition + Extra Gift · মাসিক ফি ও অতিরিক্ত উপহার</option>
+    <option value="other">Other · অন্যান্য</option></select></label>`;
+function payAmountFieldHtml(ctx, prefix){
+  const fee = ctx.fee;
+  return `<label class="f"><span>Amount · টাকার পরিমাণ</span>
+      <input type="number" id="${prefix}Amount" min="1" step="any" required value="${fee ? esc(fee.amount) : ""}"/>
+      ${fee ? `<small>Monthly fee filled in — please change it if a different amount was sent.</small>` : ""}</label>
+    <label class="f"><span>Currency</span><select id="${prefix}Currency">
+      <option value="BDT" ${!fee || fee.currency === "BDT" ? "selected" : ""}>BDT (৳)</option>
+      <option value="USD" ${fee && fee.currency === "USD" ? "selected" : ""}>USD ($)</option></select></label>`;
+}
+const payProofFieldHtml = prefix => `<div class="proof-box">
+    <b>Payment Proof · পেমেন্টের প্রমাণ</b>
+    <p class="meta" style="margin:4px 0 12px">Please provide the Transaction ID, a photo/document of the payment, or both — <b>at least one is required</b>. <span class="bn">ট্রানজেকশন আইডি অথবা পেমেন্টের ছবি/ডকুমেন্ট — যেকোনো একটি অবশ্যই দিতে হবে।</span></p>
+    <label class="f"><span>Transaction ID · ট্রানজেকশন আইডি</span><input type="text" id="${prefix}Txn" placeholder="e.g. CJ7A2B3C4D" autocomplete="off"/></label>
+    <label class="f" style="margin:0"><span>Payment Proof (photo/document) · পেমেন্টের ছবি / ডকুমেন্ট</span>
+      <input type="file" id="${prefix}Proof" accept="image/*,application/pdf"/>
+      <small>A screenshot or photo is preferred; a small PDF (under 400 KB) is also accepted.</small></label>
+  </div>
+  <div class="field-err" id="${prefix}Err"></div>
+  <label class="f"><span>Note (optional) · নোট (ঐচ্ছিক)</span><input type="text" id="${prefix}Note" placeholder="e.g. Sent from a family member's number"/></label>
+  <button class="btn block" type="submit" id="${prefix}Submit" style="padding:13px">Submit for Verification · <span class="bn">যাচাইয়ের জন্য জমা দিন</span></button>`;
+/* Path B — the money was already sent, for example after talking to the
+   admin on WhatsApp, so there is no number screen: the family gives the
+   month and the transaction details, and the admin verifies and approves
+   it in the same queue as a payment made from the panel. */
+function alreadyPaidFormHtml(){
+  const ctx = payFlowContext();
+  return `<div class="already-box"><h3>🧾 Already Paid? Request Receipt</h3>
+    <p class="meta" style="margin:0 0 12px">Submit your transaction details for verification. <span class="bn">টাকা পাঠিয়ে থাকলে ট্রানজেকশনের তথ্য জমা দিন।</span> After the admin verifies the payment, your signed receipt will be available here.</p>
+    <form id="alreadyPayForm" data-prefix="ap" data-source="already-paid">
+      <p class="meta" style="margin:0 0 12px">Student: <b>${esc(ctx.name)}</b>${state.children.length ? (ctx.sid === state.profile.id ? " (yourself)" : " (your child)") + " — tap a different name at the top of the page to request a receipt for someone else." : ""}</p>
+      ${payMonthFieldHtml(ctx, "ap")}
+      ${payTypeFieldHtml("ap")}
+      ${payAmountFieldHtml(ctx, "ap")}
+      ${payCourseFieldHtml(ctx, "ap")}
+      <label class="f"><span>Payment Method · পেমেন্টের মাধ্যম</span><select id="apMethodKey">
+        <option value="bkash">bKash · বিকাশ</option>
+        <option value="nagad">Nagad · নগদ</option>
+        <option value="rocket">Rocket · রকেট</option>
+        <option value="upay">Upay · উপায়</option>
+        <option value="bank">Bank Transfer · ব্যাংক</option>
+        <option value="cash">Cash · ক্যাশ</option>
+        <option value="other">Other · অন্যান্য</option></select></label>
+      ${payProofFieldHtml("ap")}
+    </form></div>`;
+}
 function openPayMethod(key){
   const m = paymentMethods().find(x => x.key === key);
   if (!m || !m.number) return;
   const ctx = payFlowContext();
   const steps = m.bank
-    ? ["Open your bank app or go to the bank", "Transfer to the account number above", "Keep the transaction number or a photo of the slip"]
-    : ["Open the " + m.app + " app", "Tap Send Money", "Enter the number above (" + m.kind + ")", "Send the amount and keep the transaction number or a screenshot"];
+    ? ["Open your bank app or visit the bank", "Transfer the amount to the account number above", "Keep the Transaction ID or a photo of the slip"]
+    : ["Open the " + m.app + " app", "Select Send Money", "Enter the number above (" + m.kind + ")", "Complete the payment and keep the Transaction ID or a screenshot"];
   openSheet(`
     <div class="pay-hero m-${m.key}">
-      <div style="font-weight:700;opacity:.92">Pay with · পেমেন্ট করুন</div>
+      <div style="font-weight:700;opacity:.92">Make a Payment · Payment Method</div>
       <h3>${esc(m.label)} · <span class="bn">${esc(m.bn)}</span></h3>
       <div class="pay-number">${esc(m.number)}</div>
       <div class="row"><span class="band-chip">${esc(m.bank ? m.kind : "Personal")}</span>
-      <button class="btn sm" type="button" data-copy="${esc(m.number)}">Copy number</button></div>
+      <button class="btn sm" type="button" data-copy="${esc(m.number)}">Copy Number</button></div>
     </div>
-    <p class="sub" style="margin-bottom:6px">For <b>${esc(ctx.name)}</b> · ${esc(monthLabel(ctx.month))}${ctx.fee ? " · Amount due <b>" + money(ctx.fee.amount, ctx.fee.currency) + "</b>" : " · Send the fee agreed with the academy"}${ctx.enrollments.length === 1 ? "<br/>Course: <b>" + esc(enrollmentPayLabel(ctx.enrollments[0])) + "</b>" : ""}</p>
+    <p class="sub" style="margin-bottom:6px">For <b>${esc(ctx.name)}</b> · ${esc(monthLabel(ctx.month))}${ctx.fee ? " · Amount Due <b>" + money(ctx.fee.amount, ctx.fee.currency) + "</b>" : " · Please send the fee agreed with the academy"}${ctx.enrollments.length === 1 ? "<br/>Course: <b>" + esc(enrollmentPayLabel(ctx.enrollments[0])) + "</b>" : ""}</p>
     <ol class="pay-steps">${steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
-    <button class="btn block" type="button" id="payPaidBtn" style="margin-top:16px;padding:13px">✅ আমি টাকা পাঠিয়েছি · I have paid</button>
+    <button class="btn block" type="button" id="payPaidBtn" style="margin-top:16px;padding:13px">✅ I Have Paid · <span class="bn">আমি টাকা পাঠিয়েছি</span></button>
     <div class="row end" style="margin-top:10px"><button class="btn ghost" type="button" id="payCancel">Cancel</button></div>`);
   bindCopyButtons(sheet);
   $("#payCancel").onclick = closeSheet;
@@ -2324,45 +2593,21 @@ function openPayMethod(key){
 }
 function openPayDetails(m){
   const ctx = payFlowContext();
-  const fee = ctx.fee;
-  const courseField = ctx.enrollments.length > 1
-    ? `<label class="f"><span>Course / batch · কোর্স</span><select id="spCourse">${ctx.enrollments.map(e => `<option value="${esc(e.id)}">${esc(enrollmentPayLabel(e))}</option>`).join("")}</select></label>`
-    : ctx.enrollments.length === 1
-      ? `<input type="hidden" id="spCourse" value="${esc(ctx.enrollments[0].id)}"/><div class="info-block schedule" style="margin-bottom:12px"><div class="lbl">🎓 Course / batch</div><p><b>${esc(enrollmentPayLabel(ctx.enrollments[0]))}</b></p></div>`
-      : `<input type="hidden" id="spCourse" value=""/><p class="meta" style="margin:0 0 12px">Course will be confirmed by the academy from your enrollment.</p>`;
   openSheet(`
     <div class="pay-hero m-${m.key}" style="padding:14px 16px">
       <h3 style="font-size:20px">${esc(m.label)} · ${esc(m.number)}</h3>
-      <div style="font-weight:600;opacity:.94">${esc(m.bank ? m.kind : "Personal")} — now tell us what you sent</div>
+      <div style="font-weight:600;opacity:.94">${esc(m.bank ? m.kind : "Personal")} — Payment Details</div>
     </div>
-    <form id="studentPayForm">
+    <form id="studentPayForm" data-prefix="sp" data-source="pay-here">
       <input type="hidden" id="spMethodKey" value="${esc(m.key)}"/>
       <p class="meta" style="margin:0 0 12px">Student: <b>${esc(ctx.name)}</b>${state.children.length ? " — close this and tap a different name at the top to pay for someone else." : ""}</p>
-      <label class="f"><span>কোন মাসের বেতন? · Which month's fee?</span><input type="month" id="spMonth" value="${esc(ctx.month)}" required/></label>
-      ${courseField}
-      <label class="f"><span>What is this payment for?</span><select id="spType">
-        <option value="tuition">Monthly tuition · মাসিক বেতন</option>
-        <option value="tip">Extra gift for teacher (tips) · খুশি হয়ে শিক্ষককে</option>
-        <option value="tuition-tip">Monthly tuition + Extra gift · মাসিক ফি ও অতিরিক্ত একসাথে</option>
-        <option value="other">Other</option></select></label>
-      <label class="f"><span>Amount you sent${fee ? " (monthly fee filled in — change it if you sent a different amount)" : ""}</span>
-        <input type="number" id="spAmount" min="1" step="any" required value="${fee ? esc(fee.amount) : ""}"/></label>
-      <label class="f"><span>Currency</span><select id="spCurrency">
-        <option value="BDT" ${!fee || fee.currency === "BDT" ? "selected" : ""}>BDT (৳)</option>
-        <option value="USD" ${fee && fee.currency === "USD" ? "selected" : ""}>USD ($)</option></select></label>
-      <div class="proof-box">
-        <b>Proof of payment · পেমেন্টের প্রমাণ</b>
-        <p class="meta" style="margin:4px 0 12px">Give the transaction number, a photo/document of the receipt, or both — <b>at least one is required</b>. <span class="bn">ট্রানজেকশন নম্বর অথবা রসিদের ছবি — যেকোনো একটি অবশ্যই দিতে হবে।</span></p>
-        <label class="f"><span>Transaction number / ID · ট্রানজেকশন নম্বর</span><input type="text" id="spTxn" placeholder="e.g. CJ7A2B3C4D" autocomplete="off"/></label>
-        <label class="f" style="margin:0"><span>Receipt photo or document · রসিদের ছবি / ডকুমেন্ট</span>
-          <input type="file" id="spProof" accept="image/*,application/pdf"/>
-          <small>A screenshot or photo is best; a small PDF (under 400 KB) also works.</small></label>
-      </div>
-      <div class="field-err" id="spErr"></div>
-      <label class="f"><span>Note (optional)</span><input type="text" id="spNote" placeholder="e.g. sent from my brother's number"/></label>
-      <button class="btn block" type="submit" id="spSubmit" style="padding:13px">Submit for receipt · <span class="bn">রসিদের জন্য জমা দিন</span></button>
+      ${payMonthFieldHtml(ctx, "sp")}
+      ${payCourseFieldHtml(ctx, "sp")}
+      ${payTypeFieldHtml("sp")}
+      ${payAmountFieldHtml(ctx, "sp")}
+      ${payProofFieldHtml("sp")}
       <div class="row" style="justify-content:space-between;margin-top:10px">
-        <button class="btn ghost" type="button" id="payBack">← Back to number</button>
+        <button class="btn ghost" type="button" id="payBack">← Back</button>
         <button class="btn ghost" type="button" id="payCancel">Cancel</button></div>
     </form>`);
   $("#payCancel").onclick = closeSheet;
@@ -2379,40 +2624,47 @@ function readFileDataUrl(file){
 }
 async function submitStudentPayment(e){
   e.preventDefault();
+  /* One submit for both paths — the form says which one it is and where
+     its fields are, and both write the same pending-verification payment
+     for the admin to check. */
+  const form = e.target;
+  const prefix = form.dataset.prefix || "sp";
+  const source = form.dataset.source === "already-paid" ? "already-paid" : "pay-here";
+  const el = n => $("#" + prefix + n, form);
   const sid = activeStudentId();
-  const txn = $("#spTxn").value.trim();
-  const file = $("#spProof").files[0];
-  const errBox = $("#spErr");
+  const txn = el("Txn").value.trim();
+  const file = el("Proof").files[0];
+  const errBox = el("Err");
   if (!txn && !file) {
-    errBox.textContent = "ট্রানজেকশন নম্বর অথবা রসিদের ছবি/ডকুমেন্ট — যেকোনো একটি অবশ্যই দিতে হবে। Please give the transaction number or upload the receipt photo/document — at least one is required.";
+    errBox.textContent = "ট্রানজেকশন আইডি অথবা পেমেন্টের ছবি/ডকুমেন্ট — যেকোনো একটি অবশ্যই দিতে হবে। Please provide the Transaction ID or upload the payment proof (photo/document) — at least one is required.";
     errBox.classList.add("show");
-    $("#spTxn").focus();
+    el("Txn").focus();
     return;
   }
   errBox.classList.remove("show");
-  const btn = $("#spSubmit"); if (btn) btn.disabled = true;
+  const btn = el("Submit"); if (btn) btn.disabled = true;
   try {
     let proofImage = "", proofDocument = "", proofFileName = "";
     if (file && (file.type === "application/pdf" || /\.pdf$/i.test(file.name || ""))) {
-      if (file.size > 400 * 1024) throw new Error("That PDF is over 400 KB — please send a photo or screenshot of the receipt instead.");
+      if (file.size > 400 * 1024) throw new Error("That PDF is over 400 KB — please upload a photo or screenshot of the payment instead.");
       proofDocument = await readFileDataUrl(file);
-      proofFileName = file.name || "payment-receipt.pdf";
+      proofFileName = file.name || "payment-proof.pdf";
     } else if (file) {
       proofImage = await compressImageFile(file);
     }
-    const month = $("#spMonth").value || currentMonth();
-    const method = $("#spMethodKey").value;
-    const enr = famEnrollments().find(x => x.id === $("#spCourse").value);
+    const month = el("Month").value || currentMonth();
+    const method = el("MethodKey").value;
+    const enr = famEnrollments().find(x => x.id === el("Course").value);
     const batch = enr && enr.batchId ? batchById(enr.batchId) : null;
     const payload = {
       studentId: sid, studentName: activeStudentName(),
-      amount: Number($("#spAmount").value) || 0, currency: $("#spCurrency").value,
-      method, txnId: txn, note: $("#spNote").value.trim(),
-      month, type: $("#spType").value, date: todayStr(), proofImage, proofDocument, proofFileName,
+      amount: Number(el("Amount").value) || 0, currency: el("Currency").value,
+      method, txnId: txn, note: el("Note").value.trim(),
+      month, type: el("Type").value, date: todayStr(), proofImage, proofDocument, proofFileName,
       courseId: enr ? (enr.courseId || "") : "", courseName: enr ? (enr.courseName || "") : "",
       batchId: enr ? (enr.batchId || "") : "", batchName: batch ? batch.name : "",
       mode: enr ? (enr.mode || "group") : "", enrollmentId: enr ? enr.id : "",
-      status: "pending-verification", submittedBy: "student", invoiceNo: "",
+      status: "pending-verification", submittedBy: "student", source, invoiceNo: "",
       accountUid: state.profile.id, submittedByUid: state.profile.id,
       guardianUid: sid === state.profile.id ? "" : state.profile.id,
       createdAt: FieldValue.serverTimestamp()
@@ -2420,21 +2672,25 @@ async function submitStudentPayment(e){
     await db.collection("payments").add(payload);
     state.payCheckMonth = month;
     openSheet(`<div class="status-card waiting" style="margin:0">
-      <h3>⏳ Waiting for admin approval<br/><span class="bn">অ্যাডমিনের অনুমোদনের অপেক্ষায়</span></h3>
-      <p style="margin:8px 0">Jazakumullah khayran! Your payment has been submitted. The admin will match the transaction and approve it — then this month shows <b>✅ Approved / Paid</b> and you can download your signed receipt from Payments.</p>
+      <h3>⏳ Pending Verification</h3>
+      <p class="meta bn" style="margin:0 0 4px">অ্যাডমিনের অনুমোদনের অপেক্ষায়</p>
+      <p style="margin:8px 0">${source === "already-paid"
+        ? "Jazakumullah khayran! Your receipt request has been submitted. The admin will verify the transaction details and approve it"
+        : "Jazakumullah khayran! Your payment has been submitted. The admin will verify the transaction and approve it"} — then this month will show <b>✅ Approved</b> and your signed receipt will be available in Payments.</p>
       <div class="detail-grid">
         <div><span>Student</span><b>${esc(payload.studentName)}</b></div>
         <div><span>Month</span><b>${esc(monthLabel(month))}</b></div>
-        <div><span>Paid via</span><b>${esc(PAY_METHOD_LABELS[method] || method)}</b></div>
+        ${source === "already-paid" ? `<div><span>Request Type</span><b>Receipt Request — Already Paid</b></div>` : ""}
+        <div><span>Payment Method</span><b>${esc(PAY_METHOD_LABELS[method] || method)}</b></div>
         <div><span>Amount</span><b>${money(payload.amount, payload.currency)}</b></div>
         ${payload.courseName ? `<div><span>Course</span><b>${esc(payload.courseName)}${payload.batchName ? " · " + esc(payload.batchName) : " · " + esc(modeLabel(payload.mode))}</b></div>` : ""}
         ${txn ? `<div><span>Transaction ID</span><b>${esc(txn)}</b></div>` : ""}
-        ${proofImage || proofDocument ? `<div><span>Receipt</span><b>Photo/document attached ✓</b></div>` : ""}
+        ${proofImage || proofDocument ? `<div><span>Payment Proof</span><b>Photo/document attached ✓</b></div>` : ""}
       </div></div>
       <button class="btn block" type="button" id="payDone" style="margin-top:14px">Done · ঠিক আছে</button>`);
-    $("#payDone").onclick = closeSheet;
+    $("#payDone").onclick = () => { closeSheet(); render(); };
   } catch(err){
-    errBox.textContent = err && err.message && /image|MB|KB|PDF|document/.test(err.message) ? err.message : "Could not submit the payment. Please check your internet and try again.";
+    errBox.textContent = err && err.message && /image|MB|KB|PDF|document/.test(err.message) ? err.message : "The payment could not be submitted. Please check your internet connection and try again.";
     errBox.classList.add("show");
     if (btn) btn.disabled = false;
   }
@@ -2781,7 +3037,7 @@ async function handleAct(act, id, ds){
         ? e.studentId === studentId
         : !e.studentId && String(e.studentName || "").trim().toLowerCase() === studentName.trim().toLowerCase());
       const count = theirEnrollments().length;
-      const d = await openEnrollmentForm((count ? "Join another class — " : "Enroll in a course — ") + studentName,
+      const d = await openEnrollmentForm((count ? "Join Another Class — " : "Enroll in a Course — ") + studentName,
         count ? "Adds a new program alongside the " + count + " they already have — nothing they are in now is changed."
               : "Choose the course, and a group batch or a one-to-one teacher.",
         null, count ? "Join class" : "Enroll");
@@ -2818,15 +3074,15 @@ async function handleAct(act, id, ds){
     if (act === "pay-add") {
       if (!isAdmin()) return;
       if (!students().length) { toast("No active students yet.", true); return; }
-      const promise = formSheet("Record payment", "For money you have already received. An invoice number is generated automatically, and the student sees the month as paid with a downloadable receipt.", [
+      const promise = formSheet("Record Payment", "For a payment you have already received. A receipt number is generated automatically, and the student sees the month as Approved with a downloadable receipt.", [
         F.sel("studentId","Student", studentOpts()),
         `<label class="f"><span>Month</span><input type="month" name="month" value="${currentMonth()}" required /></label>`,
-        F.sel("type","What for", PAY_TYPE_OPTS),
+        F.sel("type","Payment Type", PAY_TYPE_OPTS),
         F.num("amount","Amount",""),
         F.sel("currency","Currency", [["BDT","BDT (৳)"],["USD","USD ($)"]]),
-        F.sel("method","Method", [["bkash","bKash"],["nagad","Nagad"],["rocket","Rocket"],["upay","Upay"],["bank","Bank transfer"],["cash","Cash"],["other","Other"]]),
+        F.sel("method","Payment Method", [["bkash","bKash"],["nagad","Nagad"],["rocket","Rocket"],["upay","Upay"],["bank","Bank transfer"],["cash","Cash"],["other","Other"]]),
         F.text("txnId","Transaction ID (optional)","","bKash / Nagad TrxID"),
-        F.sel("status","Status", [["paid","Paid"],["due","Not paid / due"],["pending","Pending"]]),
+        F.sel("status","Status", [["paid","Approved"],["due","Not Paid / Due"],["pending","Pending"]]),
         F.date("date","Date received", todayStr()),
         F.text("note","Note (optional)","","e.g. paid through his father")
       ].join(""), "Save payment");
@@ -2853,11 +3109,11 @@ async function handleAct(act, id, ds){
       const upd = { status: "paid", verifiedBy: state.profile.name, rejectReason: "" };
       if (!p0.invoiceNo) upd.invoiceNo = await nextInvoiceNo();
       await C("payments").doc(id).update(upd);
-      toast("Approved — " + (p0.studentName || "the student") + " now sees " + monthLabel(payMonth(p0)) + " as paid.");
+      toast("Approved — " + (p0.studentName || "the student") + " now sees " + monthLabel(payMonth(p0)) + " as Approved.");
     }
     if (act === "pay-reject") {
       if (!isAdmin()) return;
-      const d = await formSheet("Reject this payment?", "It stays in the list marked Rejected, and the month is not counted as paid. The student sees your reason and can submit again.",
+      const d = await formSheet("Reject This Payment?", "It stays in the list marked Rejected, and the month is not counted as paid. The student sees your reason and can submit again.",
         F.text("reason","Reason (optional — the student sees this)","","e.g. Transaction ID did not match"), "Reject payment");
       if (!d) return;
       await C("payments").doc(id).update({ status: "rejected", verifiedBy: state.profile.name, rejectReason: (d.reason || "").trim() });
@@ -2872,10 +3128,10 @@ async function handleAct(act, id, ds){
         ${paymentDetailsHtml(p0, true)}
         <div class="row" style="margin-top:16px;justify-content:space-between">
           <span class="row">
-          ${isAdmin() && st0 === "pending-verification" ? `<button class="btn sm" data-act="pay-approve" data-id="${p0.id}">Approve — mark paid</button>
+          ${isAdmin() && st0 === "pending-verification" ? `<button class="btn sm" data-act="pay-approve" data-id="${p0.id}">Approve Payment</button>
           <button class="btn sm danger" data-act="pay-reject" data-id="${p0.id}">Reject</button>` : ""}
-          ${isAdmin() && st0 !== "paid" && st0 !== "pending-verification" && st0 !== "rejected" ? `<button class="btn sm" data-act="pay-paid" data-id="${p0.id}">Mark paid</button>` : ""}
-          ${st0 === "paid" ? `<button class="btn sm" data-act="pay-receipt" data-id="${p0.id}">Collect receipt</button>` : ""}
+          ${isAdmin() && st0 !== "paid" && st0 !== "pending-verification" && st0 !== "rejected" ? `<button class="btn sm" data-act="pay-paid" data-id="${p0.id}">Mark as Approved</button>` : ""}
+          ${st0 === "paid" ? `<button class="btn sm" data-act="pay-receipt" data-id="${p0.id}">Collect Your Receipt</button>` : ""}
           </span>
           <button class="btn ghost" id="payDetailsClose">Close</button>
         </div>`);
@@ -2892,9 +3148,9 @@ async function handleAct(act, id, ds){
     if (act === "pay-proof") {
       const p0 = (isStudent() ? famPayments() : state.payments).find(x => x.id === id);
       if (!p0 || !safeImage(payProof(p0))) return;
-      openSheet(`<h3>Payment slip — ${esc(payName(p0))}</h3>
+      openSheet(`<h3>Payment Proof — ${esc(payName(p0))}</h3>
         <p class="sub">${esc(monthLabel(payMonth(p0)))} · ${money(p0.amount, p0.currency)} · ${esc(payMethod(p0))}${payTxn(p0) ? " · Transaction ID " + esc(payTxn(p0)) : ""}</p>
-        <img src="${safeImage(payProof(p0))}" alt="Payment slip" style="width:100%;border-radius:10px;border:1px solid var(--line)"/>
+        <img src="${safeImage(payProof(p0))}" alt="Payment proof" style="width:100%;border-radius:10px;border:1px solid var(--line)"/>
         <div class="row end" style="margin-top:12px"><button class="btn ghost" id="proofClose">Close</button></div>`);
       $("#proofClose").onclick = closeSheet;
     }
@@ -3001,7 +3257,7 @@ async function handleAct(act, id, ds){
       }));
       toast("Reschedule request sent to the academy.");
     }
-    if (act === "pay-paid") { if (!isAdmin()) return; await C("payments").doc(id).update({ status: "paid", verifiedBy: state.profile.name }); toast("Marked as paid."); }
+    if (act === "pay-paid") { if (!isAdmin()) return; await C("payments").doc(id).update({ status: "paid", verifiedBy: state.profile.name }); toast("Marked as Approved."); }
     if (act === "pay-del") {
       if (!isAdmin()) return;
       if (!(await confirmDlg("Delete this payment record?", "Invoice numbers of other payments do not change.", "Delete payment"))) return;
@@ -3038,11 +3294,11 @@ async function handleAct(act, id, ds){
     if (act === "ann-add-all" || act === "ann-add-batch") {
       const toBatch = act === "ann-add-batch";
       const myBatches = state.batches.filter(b => isAdmin() || b.teacherId === state.profile.id);
-      const d = await formSheet(toBatch ? "Announce to a batch" : "New announcement", "", [
+      const d = await formSheet(toBatch ? "Announce to a Batch" : "New Announcement", "", [
         F.text("title","Title","","",true),
         F.area("body","Message","","Write the announcement…"),
         toBatch ? F.sel("batchId","Batch", myBatches.map(b => [b.id, b.name])) : ""
-      ].join(""), "Post announcement");
+      ].join(""), "Post Announcement");
       if (!d) return;
       await C("announcements").add({ title: d.title, body: d.body, scope: toBatch ? "batch" : "all",
         batchId: toBatch ? d.batchId : "", authorId: state.profile.id, authorName: state.profile.name,
@@ -3050,7 +3306,7 @@ async function handleAct(act, id, ds){
       toast("Announcement posted.");
     }
     if (act === "ann-del") {
-      if (!(await confirmDlg("Delete this announcement?", "", "Delete"))) return;
+      if (!(await confirmDlg("Delete This Announcement?", "", "Delete"))) return;
       await C("announcements").doc(id).delete(); toast("Announcement deleted.");
     }
     /* ---------- guardian children ---------- */
