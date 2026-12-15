@@ -506,12 +506,18 @@ function admissionForStudent(a, sid){
   const p = state.profile;
   return !!(p && sid === p.id && p.email && (a.email || "").toLowerCase() === p.email.toLowerCase());
 }
-function enrollmentBlock(courseId, sid){
+/* With a mode, only that course+mode blocks — a student in a group batch
+   may still ask for the same course one-to-one, and other courses are
+   always requestable (several programs at once). Without a mode it answers
+   for the course as a whole, as the trial cards need. */
+function enrollmentBlock(courseId, sid, mode){
   const target = sid || activeStudentId();
-  if (famEnrollments().some(e => e.studentId === target && e.courseId === courseId && (e.status === "active" || e.status === "waiting"))) return "enrolled";
-  if (famAdmissions().some(a => a.type === "enroll-request" && a.courseId === courseId && ["new","contacted"].includes(a.status) && admissionForStudent(a, target))) return "requested";
+  const sameMode = x => !mode || (x.mode || "group") === mode;
+  if (famEnrollments().some(e => e.studentId === target && e.courseId === courseId && sameMode(e) && (e.status === "active" || e.status === "waiting"))) return "enrolled";
+  if (famAdmissions().some(a => a.type === "enroll-request" && a.courseId === courseId && sameMode(a) && ["new","contacted"].includes(a.status) && admissionForStudent(a, target))) return "requested";
   return null;
 }
+const modeLabel = m => m === "one-to-one" ? "One-to-One" : "Group batch";
 function studentTimezone(sid, fallback){
   const child = state.children.find(c => c.id === sid);
   return (child && child.timezone) || (state.profile && state.profile.timezone) || fallback || (Intl.DateTimeFormat().resolvedOptions().timeZone) || "Asia/Dhaka";
@@ -1050,21 +1056,56 @@ function vStudents(){
       ${batch ? `<div class="meta" style="margin-top:4px">Batch: ${esc(batch.name)}</div>` : ""}
       ${e.schedule ? `<div class="meta" style="margin-top:4px">Schedule: ${esc(e.schedule)}</div>` : ""}
       ${notes.length ? notes.map(n => `<div class="note-item">${esc(n.text)}<div class="meta">${esc(n.by||"")} · ${fmtDT(n.at)}</div></div>`).join("") : `<p class="meta" style="margin:5px 0 0">No progress notes yet.</p>`}
-      <div class="row" style="margin-top:8px"><button class="btn sm danger" data-act="enr-remove" data-id="${e.id}">Remove from course</button></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn sm ghost" data-act="enr-change" data-id="${e.id}">Change course / batch</button>
+        <button class="btn sm danger" data-act="enr-remove" data-id="${e.id}">Remove from course</button>
+      </div>
     </div>`;
   };
+  /* One student can be in several programs at the same time, so every card
+     always offers a way to add another one — including right after a wrong
+     course has been removed. */
+  const joinBtn = (count, id, ref) => `<div class="row" style="margin-top:12px"><button class="btn sm" data-act="enr-join" data-id="${esc(id)}" data-ref="${ref}">${count ? "+ Join another class" : "Enroll in a course"}</button></div>`;
+  /* A student's open "I want to enroll" request shows on their own card
+     here as well as in the Admissions inbox, so it can be approved from
+     either place. Child profiles are student accounts, so a child's
+     request lands on the child's card. Converting or declining it changes
+     its status, and the row disappears. */
+  const requestRows = u => state.admissions
+    .filter(a => a.type === "enroll-request" && ["new","contacted"].includes(a.status) &&
+      (a.studentUid === u.id || (!a.studentUid && u.email && (a.email || "").toLowerCase() === u.email.toLowerCase())))
+    .map(a => `<div class="note-item">
+      <b>Enrollment request: ${esc(a.courseName || (courseById(a.courseId)||{}).name || "Course")} · ${modeLabel(a.mode)}</b> — waiting for your approval
+      <div class="meta">Requested ${fmtDT(a.createdAt)}${a.phone ? " · " + esc(a.phone) : ""}</div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn sm" data-act="adm-convert" data-id="${a.id}">Convert to enrollment</button>
+        <button class="btn sm danger" data-act="adm-status" data-id="${a.id}" data-v="declined">Decline</button>
+      </div></div>`).join("");
   const accountsHtml = list.length ? list.map(u => {
     const es = enrOf(u.id);
-    if (!es.length) return userCard(u, `<p class="meta" style="margin-top:6px">Not enrolled in any course yet — convert an admission to enrol them.</p>`);
-    return userCard(u, es.map(enrollmentDetail).join(""));
+    const body = es.length
+      ? `<p class="meta" style="margin-top:8px"><b>${es.length} program${es.length === 1 ? "" : "s"}</b></p>` + es.map(enrollmentDetail).join("")
+      : `<p class="meta" style="margin-top:6px">Not enrolled in any course yet — enrol them here, or convert an admission.</p>`;
+    return userCard(u, body + requestRows(u) + joinBtn(es.length, u.id, "account"));
   }).join("") : emptyBox("No student accounts yet", "Students who sign up and are approved will appear here. Manually added students are listed in the section below.");
-  const unlinkedHtml = unlinked.length ? `<p class="secttl">Manually added — no student account (${unlinked.length})</p>
-  <p class="lede" style="margin-bottom:10px">These enrollments were created from admissions without a linked student account, so the student has no panel login yet. Their course, teacher and progress notes are shown here.</p>
-  ${unlinked.map(e => `<div class="card">
-    <div class="row between"><h3>${esc(e.studentName || "—")}</h3><span class="row">${statusTag(e.status)}<span class="tag gold">No student account</span></span></div>
-    ${enrollmentDetail(e)}
+  /* Manual enrollments have no account id, so group them by student name —
+     a manually added student in two programs still shows as one card. */
+  const unlinkedGroups = [];
+  unlinked.forEach(e => {
+    const key = e.studentId || "name:" + String(e.studentName || "").trim().toLowerCase();
+    let g = unlinkedGroups.find(x => x.key === key);
+    if (!g) { g = { key, name: e.studentName || "—", first: e, es: [] }; unlinkedGroups.push(g); }
+    g.es.push(e);
+  });
+  const unlinkedHtml = unlinkedGroups.length ? `<p class="secttl">Manually added — no student account (${unlinkedGroups.length})</p>
+  <p class="lede" style="margin-bottom:10px">These enrollments were created from admissions without a linked student account, so the student has no panel login yet. Their courses, teachers and progress notes are shown here.</p>
+  ${unlinkedGroups.map(g => `<div class="card">
+    <div class="row between"><h3>${esc(g.name)}</h3><span class="row"><span class="tag gold">No student account</span></span></div>
+    <p class="meta" style="margin-top:8px"><b>${g.es.length} program${g.es.length === 1 ? "" : "s"}</b></p>
+    ${g.es.map(enrollmentDetail).join("")}
+    ${joinBtn(g.es.length, g.first.id, "enrollment")}
   </div>`).join("")}` : "";
-  return `<h2>Students</h2><p class="lede">Every active student account, with their enrollments and the progress notes their teachers have written for them — plus manually added enrollments that have no student account yet. Children added by a guardian appear here as their own students, under the guardian's name; each child's enrollment and notes stay completely separate.</p>
+  return `<h2>Students</h2><p class="lede">Every active student account, with all their programs and the progress notes their teachers have written for them — plus manually added enrollments that have no student account yet. “Change course / batch” fixes a mistake or moves a student on after they finish a course, “+ Join another class” adds a program alongside their current ones, and a student's own enrollment request appears on their card here for your approval. Children added by a guardian appear here as their own students, under the guardian's name; each child's enrollment and notes stay completely separate.</p>
   ${accountsHtml}
   ${unlinkedHtml}`;
 }
@@ -1277,15 +1318,54 @@ function trialCardHtml(a, sid, compact){
     ${block === "enrolled" ? "" : `<div style="margin-top:12px"><p class="meta" style="margin:0 0 8px">${compact ? "Ready for the full course?" : "You do not have to wait for all 3 classes. Whenever you are ready for the full course, tell us here."}</p>${enrollButtonHtml(a, sid)}</div>`}
   </div>`;
 }
+/* Persistent request states, read back from the admission docs on every
+   render — so after a reload the student still sees exactly what is
+   waiting for the admin, not just a toast that has gone. */
+function enrollRequestCardsHtml(sid){
+  return famAdmissions()
+    .filter(a => a.type === "enroll-request" && ["new","contacted"].includes(a.status) && admissionForStudent(a, sid) &&
+      enrollmentBlock(a.courseId, sid, a.mode || "group") !== "enrolled")
+    .map(a => `<div class="card">
+      <div class="row between"><h3>${esc(a.courseName || (courseById(a.courseId)||{}).name || "Course")}</h3><span class="tag gold">Enrollment requested</span></div>
+      <p class="meta">${modeLabel(a.mode)}</p>
+      <div class="note-item"><b>Your request has been sent to the admin for approval.</b>
+      <div class="bn">অনুমোদনের জন্য অ্যাডমিনের কাছে পাঠানো হয়েছে।</div>
+      <div class="meta">The academy will confirm your place and contact you on WhatsApp.</div></div>
+    </div>`).join("");
+}
+function trialRequestCardHtml(a, sid){
+  return `<div class="card">
+    <div class="row between"><h3>${esc(a.courseName || (courseById(a.courseId)||{}).name || "Course")}</h3><span class="tag gold">Trial requested</span></div>
+    <p class="meta">${modeLabel(a.mode)} · 3 free trial classes</p>
+    <div class="note-item"><b>Trial request sent — waiting for admin approval.</b>
+    <div class="bn">অনুমোদনের জন্য অ্যাডমিনের কাছে পাঠানো হয়েছে।</div>
+    <div class="meta">The academy will contact you on WhatsApp to arrange the classes. You can also join the full course now, without waiting.</div></div>
+    <div style="margin-top:10px">${enrollButtonHtml(a, sid)}</div>
+  </div>`;
+}
 function directEnrollHtml(heading, intro){
   const courses = liveCourses();
   if (!courses.length) return "";
+  const sid = activeStudentId();
+  const courseLabel = c => {
+    const marks = [];
+    ["group","one-to-one"].forEach(m => {
+      const b = enrollmentBlock(c.id, sid, m);
+      if (b === "enrolled") marks.push("Enrolled (" + modeLabel(m) + ")");
+      else if (b === "requested") marks.push("Enrollment requested (" + modeLabel(m) + ")");
+    });
+    return c.name + (marks.length ? " — " + marks.join("; ") : "");
+  };
+  const firstFree = courses.find(c => !enrollmentBlock(c.id, sid, "group")) || courses[0];
   return `<div class="card"><h3>${esc(heading || "Or enroll directly — skip the trial")}</h3>
   <p class="meta" style="margin:4px 0 12px">${esc(intro || "Already sure? You can join the full course without doing the trial classes first. Your request goes to the academy admin, who will contact you to finish the enrollment.")}</p>
   <form id="directEnrollForm">
-    <label class="f"><span>Course</span><select id="enCourse" required>${courses.map(c => { const b = enrollmentBlock(c.id); return `<option value="${c.id}">${esc(c.name)}${b === "enrolled" ? " — you are enrolled" : b === "requested" ? " — enrollment requested" : ""}</option>`; }).join("")}</select></label>
+    ${state.children.length ? `<p class="meta" style="margin:0 0 12px">Requesting for: <b>${esc(activeStudentName())}</b>${sid === state.profile.id ? " (yourself)" : " (your child)"} — tap a different name at the top of the page to request for someone else.</p>` : ""}
+    <label class="f"><span>Course</span><select id="enCourse" required>${courses.map(c => `<option value="${c.id}" ${c.id === firstFree.id ? "selected" : ""}>${esc(courseLabel(c))}</option>`).join("")}</select></label>
     <label class="f"><span>How would you like to learn?</span><select id="enMode"><option value="group">Group batch (learn with a small group)</option><option value="one-to-one">One-to-One (private teacher)</option></select></label>
+    <div class="note-item hidden" id="enBlockMsg" style="margin:0 0 12px"></div>
     <button class="btn block" type="submit" id="enSubmit">I want to enroll</button>
+    <p class="meta" style="margin:10px 0 0">This sends a request to the academy — the academy will confirm your place and contact you on WhatsApp. <span class="bn">অনুমোদনের জন্য অ্যাডমিনের কাছে পাঠানো হবে।</span></p>
   </form></div>`;
 }
 function vStudentHome(){
@@ -1295,19 +1375,25 @@ function vStudentHome(){
   const hasEnrollment = es.some(e => e.status === "active" || e.status === "waiting");
   const myAdmissions = famAdmissions().filter(a => admissionForStudent(a, sid));
   const approvedTrials = myAdmissions.filter(a => a.type === "trial" && (a.status === "trial-approved" || (a.trialSessionIds || []).length));
-  const pendingTrials = myAdmissions.filter(a => a.type === "trial" && ["new","contacted","trial-booked"].includes(a.status));
+  const pendingTrials = myAdmissions.filter(a => a.type === "trial" && ["new","contacted","trial-booked"].includes(a.status) && enrollmentBlock(a.courseId, sid) !== "enrolled");
+  const joinAnother = directEnrollHtml("Join another class", hasEnrollment
+    ? "Finished a course, or want to add another program alongside your current classes? Choose the course here — for example, move on from Noorani Qaida to Quran Hifz — and the academy will confirm it."
+    : "No need to finish — or even start — the trial classes first. Choose a course and tell the academy you want to enroll.");
   if (approvedTrials.length && !hasEnrollment) {
     return `<h2>Assalamu alaikum, ${esc(state.profile.name.split(" ")[0])}</h2>
   <p class="lede">Your free trial is approved. These are your trial classes — the full course opens after you enroll.</p>
-  ${approvedTrials.map(a => trialCardHtml(a, sid, false)).join("")}`;
+  ${approvedTrials.map(a => trialCardHtml(a, sid, false)).join("")}
+  ${pendingTrials.map(a => trialRequestCardHtml(a, sid)).join("")}
+  ${enrollRequestCardsHtml(sid)}
+  ${joinAnother}`;
   }
   const now = new Date(Date.now() - 3*3600*1000);
   const next = famSessions().filter(s => (s.studentIds||[]).includes(sid) && s.startsAt && s.startsAt.toDate() >= now).slice(0,3);
   const cards = es.map(e => {
     if (e.status === "waiting") {
       const b = batchById(e.batchId);
-      return `<div class="card"><div class="row between"><h3>${esc(e.courseName||"")}</h3>${statusTag("waiting")}</div>
-      <p class="meta">You are on the waiting list for <b>${esc(b ? b.name : "this batch")}</b> — the batch is currently full. The academy will confirm your seat as soon as one opens.</p></div>`;
+      return `<div class="card"><div class="row between"><h3>${esc(e.courseName||"")}</h3><span class="row"><span class="tag green">Group batch</span>${statusTag("waiting")}</span></div>
+      <p class="meta">You are on the waiting list for <b>${esc(b ? b.name : "this batch")}</b>${(b && (b.teacherName || b.teacherId)) || e.teacherName || e.teacherId ? " · Teacher: " + esc((b && (b.teacherName || userName(b.teacherId))) || e.teacherName || userName(e.teacherId)) : ""} — the batch is currently full. The academy will confirm your seat as soon as one opens.</p></div>`;
     }
     if (e.mode === "one-to-one") {
       return `<div class="card"><div class="row between"><h3>${esc(e.courseName||"")}</h3><span class="tag green">One-to-One</span></div>
@@ -1319,16 +1405,17 @@ function vStudentHome(){
     return `<div class="card"><div class="row between"><h3>${esc(e.courseName||"")}</h3><span class="tag green">Group batch</span></div>
     ${b ? `<p class="meta"><b>${esc(b.name)}</b> · Teacher: ${esc(b.teacherName || userName(b.teacherId))}<br/>${esc((b.days||[]).join(", "))} · ${esc(b.time||"")} (${esc(b.timezone||"")})</p>
     ${b.classLink ? `<div class="row" style="margin-top:8px"><a class="btn sm gold" href="${esc(b.classLink)}" target="_blank" rel="noopener">Join class</a></div>` : ""}`
-    : `<p class="meta">Batch details will appear here shortly.</p>`}
+    : `<p class="meta">${e.teacherName ? "Your teacher: <b>" + esc(e.teacherName) + "</b><br/>" : ""}Batch details will appear here shortly.</p>`}
     ${(e.progressNotes||[]).slice().reverse().map(n => `<div class="note-item"><b>Teacher's note:</b> ${esc(n.text)}<div class="meta">${fmtDT(n.at)}</div></div>`).join("")}</div>`;
   }).join("");
   return `<h2>Assalamu alaikum, ${esc(state.profile.name.split(" ")[0])}</h2>
   <p class="lede bn">আপনার ক্লাস, সময় আর অগ্রগতি — সব এক জায়গায়।</p>
-  <p class="secttl">${isSelfView ? "My courses" : esc(activeStudentName()) + "'s courses"}</p>
+  <p class="secttl">${isSelfView ? "My courses" : esc(activeStudentName()) + "'s courses"}${es.length ? " · " + es.length + " program" + (es.length === 1 ? "" : "s") : ""}</p>
   ${es.length ? cards : emptyBox(isSelfView ? "You are not enrolled yet" : activeStudentName() + " is not enrolled yet", "Book the 3 free trial classes from the Free Trial tab — or enroll in the full course directly below.")}
   ${hasEnrollment && approvedTrials.length ? `<p class="secttl">Free trial classes</p>` + approvedTrials.map(a => trialCardHtml(a, sid, true)).join("") : ""}
-  ${!hasEnrollment && pendingTrials.length ? pendingTrials.map(a => `<div class="card"><div class="row between"><h3>${esc(a.courseName || "Course")}</h3><span class="tag gold">Trial requested</span></div><p class="meta">Your free trial request is with the academy. You can also join the full course now, without waiting.</p><div style="margin-top:10px">${enrollButtonHtml(a, sid)}</div></div>`).join("") : ""}
-  ${!hasEnrollment ? directEnrollHtml("Enroll in the full course", "No need to finish — or even start — the trial classes first. Choose a course and tell the academy you want to enroll.") : ""}
+  ${pendingTrials.map(a => trialRequestCardHtml(a, sid)).join("")}
+  ${enrollRequestCardsHtml(sid)}
+  ${joinAnother}
   <p class="secttl">Coming up</p>
   ${next.length ? next.map(sessionCard).join("") : emptyBox("No upcoming sessions", "The next class times will appear here once scheduled.")}`;
 }
@@ -1408,19 +1495,27 @@ function syncTrialForm(){
     : "Request free trial classes";
   if (msg) {
     msg.textContent = block === "enrolled" ? "You are already enrolled in " + c.name + " — see My Classes for your schedule, so a trial request is not needed."
-      : block === "requested" ? "Your trial request for " + c.name + " is already with the academy — we will contact you on WhatsApp. There is no need to request it again."
+      : block === "requested" ? "Trial request sent — waiting for admin approval. অনুমোদনের জন্য অ্যাডমিনের কাছে পাঠানো হয়েছে। Your trial request for " + c.name + " is already with the academy — we will contact you on WhatsApp. There is no need to request it again."
       : "";
     msg.classList.toggle("hidden", !block);
   }
 }
 function syncDirectEnrollForm(){
-  const sel = $("#enCourse"), btn = $("#enSubmit");
+  const sel = $("#enCourse"), btn = $("#enSubmit"), modeSel = $("#enMode"), msg = $("#enBlockMsg");
   if (!sel || !btn) return;
-  const block = sel.value ? enrollmentBlock(sel.value) : null;
+  const c = courseById(sel.value);
+  const mode = modeSel ? modeSel.value : "group";
+  const block = c ? enrollmentBlock(c.id, activeStudentId(), mode) : null;
   btn.disabled = !!block;
-  btn.textContent = block === "enrolled" ? "Already enrolled in this course"
+  btn.textContent = block === "enrolled" ? "Enrolled — " + c.name + " (" + modeLabel(mode) + ")"
     : block === "requested" ? "Enrollment requested — we will contact you"
     : "I want to enroll";
+  if (msg) {
+    msg.textContent = block === "enrolled" ? "You are already enrolled in " + c.name + " (" + modeLabel(mode) + "). Choose another course to add a new program, or the other way of learning above."
+      : block === "requested" ? "Your request has been sent to the admin for approval. অনুমোদনের জন্য অ্যাডমিনের কাছে পাঠানো হয়েছে। The academy will confirm your place and contact you on WhatsApp."
+      : "";
+    msg.classList.toggle("hidden", !block);
+  }
 }
 
 /* =====================================================================
@@ -1453,7 +1548,12 @@ function bindView(root){
   const ef = $("#directEnrollForm", root);
   if (ef) ef.addEventListener("submit", submitDirectEnroll);
   const ec = $("#enCourse", root);
-  if (ec) { ec.addEventListener("change", syncDirectEnrollForm); syncDirectEnrollForm(); }
+  if (ec) {
+    ec.addEventListener("change", syncDirectEnrollForm);
+    const em = $("#enMode", root);
+    if (em) em.addEventListener("change", syncDirectEnrollForm);
+    syncDirectEnrollForm();
+  }
 }
 
 function requestStudentFields(sid){
@@ -1471,15 +1571,15 @@ function requestStudentFields(sid){
 async function requestEnrollment(c, mode){
   const sid = activeStudentId();
   const fields = requestStudentFields(sid);
-  const block = enrollmentBlock(c.id, sid);
-  if (block === "enrolled") { toast(fields.studentName + " is already enrolled in " + c.name + ".", true); return false; }
-  if (block === "requested") { toast("Enrollment already requested for " + fields.studentName + " in " + c.name + " — we will contact you.", true); return false; }
+  const block = enrollmentBlock(c.id, sid, mode || "group");
+  if (block === "enrolled") { toast(fields.studentName + " is already enrolled in " + c.name + " (" + modeLabel(mode) + ").", true); return false; }
+  if (block === "requested") { toast("Enrollment already requested for " + fields.studentName + " in " + c.name + " — your request has been sent to the admin for approval.", true); return false; }
   await db.collection("admissions").add(Object.assign({}, fields, {
     courseId: c.id, courseName: c.name, mode: mode || "group",
     note: "Student requested enrollment from the panel",
     status: "new", type: "enroll-request", createdAt: FieldValue.serverTimestamp()
   }));
-  toast("Enrollment requested for " + fields.studentName + " — the academy will contact you to finish it.");
+  toast("Your request has been sent to the admin for approval — the academy will contact you on WhatsApp.");
   return true;
 }
 async function submitDirectEnroll(e){
@@ -1526,6 +1626,100 @@ function toLocalInput(date){
   if (!date || isNaN(date)) return "";
   const pad = n => String(n).padStart(2, "0");
   return date.getFullYear() + "-" + pad(date.getMonth()+1) + "-" + pad(date.getDate()) + "T" + pad(date.getHours()) + ":" + pad(date.getMinutes());
+}
+
+/* ---------- admin enrollment form (change course / join another) ----------
+   One form for both jobs: fixing a mistake or moving a student on after
+   they finish a course (prefilled with their current enrollment), and
+   adding another program alongside the ones they already have. The batch
+   list follows the chosen course, and only the fields for the chosen mode
+   are shown. */
+const batchSeatsExcluding = (b, excludeId) => Math.max(0, (Number(b.capacity)||0) -
+  state.enrollments.filter(e => e.batchId === b.id && e.status === "active" && e.id !== excludeId).length);
+function enrollmentTeacherOpts(current){
+  const opts = teacherOpts();
+  if (current && current.teacherId && !opts.some(o => o[0] === current.teacherId))
+    opts.push([current.teacherId, current.teacherName || userName(current.teacherId)]);
+  if (!opts.length) opts.push([state.profile.id, state.profile.name + " (admin)"]);
+  return opts;
+}
+function openEnrollmentForm(title, sub, current, submitLabel){
+  const courses = courseOpts(true);
+  if (current && current.courseId && !courses.some(o => o[0] === current.courseId))
+    courses.unshift([current.courseId, (current.courseName || "Current course") + " (current)"]);
+  const initialCourse = (current && current.courseId) || (courses[0] || [])[0] || "";
+  const batchesFor = courseId => {
+    const bs = state.batches.filter(b => b.courseId === courseId && b.status !== "Completed");
+    if (current && current.batchId && !bs.some(b => b.id === current.batchId)) {
+      const cb = batchById(current.batchId);
+      if (cb && cb.courseId === courseId) bs.unshift(cb);
+    }
+    return bs;
+  };
+  const batchOptionsHtml = (courseId, selected) => {
+    const bs = batchesFor(courseId);
+    if (!bs.length) return `<option value="">No batches for this course yet</option>`;
+    return bs.map(b => `<option value="${esc(b.id)}" ${b.id === selected ? "selected" : ""}>${esc(b.name + " — " + batchSeats(b) + " seat(s) free" + (current && b.id === current.batchId ? " (current batch)" : ""))}</option>`).join("");
+  };
+  const fields = [
+    F.sel("courseId","Course", courses, initialCourse),
+    F.sel("mode","Mode", [["group","Group batch"],["one-to-one","One-to-One"]], current ? (current.mode || "group") : "group"),
+    `<div id="enrGroupFields"><label class="f"><span>Batch</span><select name="batchId">${batchOptionsHtml(initialCourse, current ? current.batchId : "")}</select></label></div>`,
+    `<div id="enrOtoFields">` +
+      F.sel("teacherId","Teacher", enrollmentTeacherOpts(current), current ? current.teacherId : "") +
+      F.text("schedule","Schedule (one-to-one)", current ? (current.schedule || "") : "", "e.g. Sat & Tue, 7:00 PM") +
+      F.url("classLink","Class link (one-to-one)", current ? (current.classLink || "") : "") +
+    `</div>`,
+    `<div class="note-item hidden" id="enrFormHint" style="margin:0 0 12px"></div>`
+  ].join("");
+  const promise = formSheet(title, sub, fields, submitLabel);
+  const courseSel = $("[name=courseId]", sheet), modeSel = $("[name=mode]", sheet), batchSel = $("[name=batchId]", sheet);
+  const hint = $("#enrFormHint", sheet), submit = $("#sheetForm button[type=submit]", sheet);
+  const sync = () => {
+    const group = modeSel.value !== "one-to-one";
+    $("#enrGroupFields", sheet).classList.toggle("hidden", !group);
+    $("#enrOtoFields", sheet).classList.toggle("hidden", group);
+    const b = group ? batchById(batchSel.value) : null;
+    const full = !!(b && batchSeatsExcluding(b, current ? current.id : "") <= 0);
+    if (submit) submit.disabled = group && !b;
+    hint.textContent = group && !b ? "No group batch for this course yet — create one in the Batches tab first, or choose One-to-One above."
+      : full ? "This batch is full — saving will put the student on its waiting list instead of giving them a seat."
+      : "";
+    hint.classList.toggle("hidden", !hint.textContent);
+  };
+  courseSel.addEventListener("change", () => { batchSel.innerHTML = batchOptionsHtml(courseSel.value, ""); sync(); });
+  modeSel.addEventListener("change", sync);
+  batchSel.addEventListener("change", sync);
+  sync();
+  return promise;
+}
+/* The enrollment fields a change or a new enrollment writes. Capacity
+   works exactly as in Convert to enrollment — a full group batch means
+   "waiting" — except that a student staying in their own full batch keeps
+   their seat, because their current enrollment is not counted against them. */
+function enrollmentPayload(d, current){
+  if (!d.courseId) return { error: "Please choose a course." };
+  const c = courseById(d.courseId);
+  const courseName = c ? c.name : ((current && current.courseId === d.courseId && current.courseName) || "");
+  if (d.mode !== "one-to-one") {
+    const b = batchById(d.batchId);
+    if (!b || b.courseId !== d.courseId) return { error: "Please choose a batch for group mode." };
+    const full = batchSeatsExcluding(b, current ? current.id : "") <= 0;
+    return { batch: b, full, payload: { courseId: d.courseId, courseName, mode: "group", batchId: b.id,
+      teacherId: b.teacherId || "", teacherName: b.teacherName || (b.teacherId ? userName(b.teacherId) : ""),
+      schedule: "", classLink: "", status: full ? "waiting" : "active" } };
+  }
+  if (!d.teacherId) return { error: "Please choose a teacher for one-to-one mode." };
+  const teacherName = d.teacherId === state.profile.id ? state.profile.name
+    : userById(d.teacherId) ? userName(d.teacherId)
+    : (current && current.teacherId === d.teacherId ? (current.teacherName || "") : "");
+  return { full: false, payload: { courseId: d.courseId, courseName, mode: "one-to-one", batchId: "",
+    teacherId: d.teacherId, teacherName, schedule: d.schedule || "", classLink: d.classLink || "", status: "active" } };
+}
+function enrollmentDoneText(verb, name, built){
+  const p = built.payload;
+  if (built.full) return "That batch is full — " + name + " is on the waiting list for " + p.courseName + " (" + built.batch.name + ").";
+  return name + " " + verb + " " + p.courseName + (p.mode === "one-to-one" ? " (One-to-One)." : " — " + built.batch.name + " (Group batch).");
 }
 
 async function handleAct(act, id, ds){
@@ -1618,7 +1812,7 @@ async function handleAct(act, id, ds){
         F.sel("mode","Mode", [["group","Group batch"],["one-to-one","One-to-One"]], a.mode),
         F.sel("studentId","Student account (if they have signed up)", [["", "— Not linked —"]].concat(studentOpts()), a.studentUid || ""),
         F.sel("batchId","Batch (group mode)", courseBatches.length ? courseBatches.map(b => [b.id, `${b.name} — ${batchSeats(b)} seat(s) free`]) : [["", "No batches for this course yet"]]),
-        F.sel("teacherId","Teacher (one-to-one mode)", teacherOpts().length ? teacherOpts() : [["", "No active teachers yet"]]),
+        F.sel("teacherId","Teacher (one-to-one mode)", enrollmentTeacherOpts(null)),
         F.text("schedule","Schedule (one-to-one)", a.schedule || "", "e.g. Sat & Tue, 7:00 PM"),
         F.url("classLink","Class link (one-to-one)", "")
       ].join("");
@@ -1638,7 +1832,7 @@ async function handleAct(act, id, ds){
       } else {
         if (!d.teacherId) { toast("Please choose a teacher for one-to-one mode.", true); return; }
         await C("enrollments").add(Object.assign(base, { mode:"one-to-one", batchId: "", teacherId: d.teacherId,
-          teacherName: userName(d.teacherId), schedule: d.schedule, classLink: d.classLink, status: "active" }));
+          teacherName: d.teacherId === state.profile.id ? state.profile.name : userName(d.teacherId), schedule: d.schedule, classLink: d.classLink, status: "active" }));
         await C("admissions").doc(id).update({ status: "enrolled" });
         toast("One-to-one enrollment created.");
       }
@@ -1707,6 +1901,50 @@ async function handleAct(act, id, ds){
     if (act === "wait-remove") {
       if (!(await confirmDlg("Remove from waiting list?", "The student will no longer be waiting for a seat in this batch.", "Remove"))) return;
       await C("enrollments").doc(id).delete(); toast("Removed from waiting list.");
+    }
+    if (act === "enr-change") {
+      if (!isAdmin()) return;
+      const e0 = state.enrollments.find(x => x.id === id); if (!e0) return;
+      const sname = e0.studentName || userName(e0.studentId);
+      const d = await openEnrollmentForm("Change course / batch — " + sname,
+        "Now: " + (e0.courseName || "—") + " · " + modeLabel(e0.mode) + ". Use this to fix a mistake (put in the wrong batch) or to move the student on after finishing a course, for example Noorani Qaida to Quran Hifz. Their progress notes stay with them.",
+        e0, "Save change");
+      if (!d) return;
+      const built = enrollmentPayload(d, e0);
+      if (built.error) { toast(built.error, true); return; }
+      await C("enrollments").doc(id).update(built.payload);
+      toast(enrollmentDoneText("moved to", sname, built));
+    }
+    if (act === "enr-join") {
+      if (!isAdmin()) return;
+      if (!liveCourses().length) { toast("No live courses yet — make a course live first.", true); return; }
+      let studentId = "", studentName = "";
+      if (ds.ref === "enrollment") {
+        const src = state.enrollments.find(x => x.id === id); if (!src) return;
+        studentId = src.studentId || ""; studentName = src.studentName || userName(src.studentId);
+      } else {
+        const u = userById(id); if (!u) return;
+        studentId = u.id; studentName = u.name;
+      }
+      const theirEnrollments = () => state.enrollments.filter(e => studentId
+        ? e.studentId === studentId
+        : !e.studentId && String(e.studentName || "").trim().toLowerCase() === studentName.trim().toLowerCase());
+      const count = theirEnrollments().length;
+      const d = await openEnrollmentForm((count ? "Join another class — " : "Enroll in a course — ") + studentName,
+        count ? "Adds a new program alongside the " + count + " they already have — nothing they are in now is changed."
+              : "Choose the course, and a group batch or a one-to-one teacher.",
+        null, count ? "Join class" : "Enroll");
+      if (!d) return;
+      const built = enrollmentPayload(d, null);
+      if (built.error) { toast(built.error, true); return; }
+      const p = built.payload;
+      const duplicate = theirEnrollments().some(e => e.courseId === p.courseId && (e.mode || "group") === p.mode && (e.status === "active" || e.status === "waiting"));
+      if (duplicate && !(await confirmDlg("Already in this course?",
+        studentName + " already has " + p.courseName + " (" + modeLabel(p.mode) + "). Add a second enrollment in the same course and mode anyway?",
+        "Add anyway"))) return;
+      await C("enrollments").add(Object.assign({ studentId, studentName, progressNotes: [],
+        createdAt: FieldValue.serverTimestamp() }, p));
+      toast(enrollmentDoneText("joined", studentName, built));
     }
     if (act === "enr-remove") {
       if (!isAdmin()) return;
