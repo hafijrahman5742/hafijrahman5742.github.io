@@ -148,6 +148,9 @@
       table.tbl th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:6px 8px;border-bottom:2px solid var(--line)}
       table.tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
       .tbl-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+      .trial-session{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+      .trial-session b{display:block}
+      .trial-session .meta{overflow-wrap:anywhere}
       .note-item{background:var(--gold-soft);border-radius:9px;padding:9px 11px;font-size:13.5px;margin-top:8px}
       .note-item .meta{font-size:12px}
       .att-btns{display:flex;gap:6px;flex-wrap:wrap}
@@ -343,6 +346,7 @@ const F = {
   text:(n,l,v,ph,req)=>`<label class="f"><span>${l}</span><input type="text" name="${n}" value="${esc(v||"")}" placeholder="${esc(ph||"")}" ${req?"required":""} /></label>`,
   num:(n,l,v)=>`<label class="f"><span>${l}</span><input type="number" name="${n}" value="${esc(v==null?"":v)}" min="0" step="any" required /></label>`,
   date:(n,l,v)=>`<label class="f"><span>${l}</span><input type="date" name="${n}" value="${esc(v||"")}" required /></label>`,
+  datetime:(n,l,v)=>`<label class="f"><span>${l}</span><input type="datetime-local" name="${n}" value="${esc(v||"")}" required /></label>`,
   time:(n,l,v)=>`<label class="f"><span>${l}</span><input type="time" name="${n}" value="${esc(v||"")}" /></label>`,
   url:(n,l,v)=>`<label class="f"><span>${l}</span><input type="url" name="${n}" value="${esc(v||"")}" placeholder="https://zoom.us/j/…" /></label>`,
   area:(n,l,v,ph)=>`<label class="f"><span>${l}</span><textarea name="${n}" placeholder="${esc(ph||"")}">${esc(v||"")}</textarea></label>`,
@@ -474,7 +478,7 @@ const enrollmentsFor = sid => famEnrollments().filter(e => e.studentId === sid);
    children. Defaults to the first available option. */
 function viewOptions(){
   const opts = [];
-  if (state.profile && state.enrollments.length) opts.push({ id: state.profile.id, name: state.profile.name, self: true });
+  if (state.profile && (state.enrollments.length || state.admissions.length)) opts.push({ id: state.profile.id, name: state.profile.name, self: true });
   state.children.forEach(c => opts.push({ id: c.id, name: c.name, child: true }));
   return opts;
 }
@@ -496,7 +500,31 @@ function switcherHtml(){
   const btns = viewOptions().map(o => `<button type="button" data-viewas="${o.id}" class="${o.id === act ? "on" : ""}"><b>${esc(o.name)}</b><span>${o.self ? "My own" : "My child"}</span></button>`).join("");
   return `<p class="secttl">Showing details for — tap a name to switch</p><div class="switcher">${btns}</div>`;
 }
-const OPEN_TRIAL_STATUSES = ["new","contacted","trial-booked"];
+const OPEN_TRIAL_STATUSES = ["new","contacted","trial-booked","trial-approved"];
+function admissionForStudent(a, sid){
+  if (a.studentUid) return a.studentUid === sid;
+  const p = state.profile;
+  return !!(p && sid === p.id && p.email && (a.email || "").toLowerCase() === p.email.toLowerCase());
+}
+function enrollmentBlock(courseId, sid){
+  const target = sid || activeStudentId();
+  if (famEnrollments().some(e => e.studentId === target && e.courseId === courseId && (e.status === "active" || e.status === "waiting"))) return "enrolled";
+  if (famAdmissions().some(a => a.type === "enroll-request" && a.courseId === courseId && ["new","contacted"].includes(a.status) && admissionForStudent(a, target))) return "requested";
+  return null;
+}
+function studentTimezone(sid, fallback){
+  const child = state.children.find(c => c.id === sid);
+  return (child && child.timezone) || (state.profile && state.profile.timezone) || fallback || (Intl.DateTimeFormat().resolvedOptions().timeZone) || "Asia/Dhaka";
+}
+function fmtInTimezone(date, tz, opts){
+  try { return new Intl.DateTimeFormat(undefined, Object.assign({}, opts, { timeZone: tz })).format(date); }
+  catch(e){ return new Intl.DateTimeFormat(undefined, opts).format(date); }
+}
+function trialSessionsFor(a, sessions){
+  const ids = a.trialSessionIds || [];
+  return (sessions || []).filter(s => s.admissionId === a.id || ids.includes(s.id))
+    .slice().sort((x,y) => (x.trialIndex || 99) - (y.trialIndex || 99) || ((x.startsAt && x.startsAt.toDate()) - (y.startsAt && y.startsAt.toDate())));
+}
 /* Why the signed-in student cannot request another trial for a course:
    "enrolled" (already in the course), "requested" (an open trial request
    is already with the academy), or null (free to request). A declined
@@ -506,7 +534,7 @@ function trialBlock(courseId, sid){
   const target = sid || activeStudentId();
   if (famEnrollments().some(e => e.studentId === target && e.courseId === courseId && (e.status === "active" || e.status === "waiting"))) return "enrolled";
   const email = (p.email || "").toLowerCase();
-  const open = famAdmissions().some(a => a.courseId === courseId && OPEN_TRIAL_STATUSES.includes(a.status) &&
+  const open = famAdmissions().some(a => a.type !== "enroll-request" && a.courseId === courseId && OPEN_TRIAL_STATUSES.includes(a.status) &&
     (a.studentUid === target || (target === p.id && !a.studentUid && email && (a.email || "").toLowerCase() === email)));
   return open ? "requested" : null;
 }
@@ -935,9 +963,10 @@ function render(){
 const emptyBox = (title, sub) => `<div class="empty"><b>${esc(title)}</b>${esc(sub||"")}</div>`;
 const statusTag = s => {
   const map = { live:"green", active:"green", paid:"green", present:"green", enrolled:"green", open:"green",
-    draft:"gold", pending:"gold", due:"gold", late:"gold", waiting:"gold", contacted:"gold", "trial-booked":"gold",
+    draft:"gold", pending:"gold", due:"gold", late:"gold", waiting:"gold", contacted:"gold", "trial-booked":"gold", "trial-approved":"green",
     absent:"red", declined:"red", inactive:"red", completed:"", new:"gold" };
-  return `<span class="tag ${map[s]||""}">${esc(s)}</span>`;
+  const labels = { "trial-approved":"Trial approved", "trial-booked":"Trial booked" };
+  return `<span class="tag ${map[s]||""}">${esc(labels[s] || s)}</span>`;
 };
 
 /* =====================================================================
@@ -969,16 +998,22 @@ function vAdminOverview(){
 
 function admissionCard(a){
   const course = a.courseName || (courseById(a.courseId)||{}).name || "—";
+  const typeLabel = a.type === "trial" ? "Free trial request" : a.type === "enroll-request" ? "Enrollment request" : "Manual";
+  const typeClass = a.type === "enroll-request" ? "green" : a.type === "trial" ? "gold" : "";
+  const trialSessions = trialSessionsFor(a, state.sessions);
+  const trialApproved = a.status === "trial-approved" || trialSessions.length > 0;
   return `<div class="card">
-    <div class="row between"><h3>${esc(a.studentName)}</h3>${statusTag(a.status)}</div>
+    <div class="row between"><h3>${esc(a.studentName)}</h3><span class="row"><span class="tag ${typeClass}">${typeLabel}</span>${statusTag(a.status)}</span></div>
     <p class="meta">${esc(course)} · ${a.mode === "one-to-one" ? "One-to-One" : "Group batch"} · ${esc(a.timezone||"")}
     ${a.isChild ? `<br/>Child — parent: ${esc(a.parentName||"")} (${esc(a.parentPhone||"")})` : ""}
     ${a.phone ? `<br/>Phone/WhatsApp: ${esc(a.phone)}` : ""}${a.email ? ` · ${esc(a.email)}` : ""}
     ${a.note ? `<br/>Note: ${esc(a.note)}` : ""}<br/>Received ${fmtDT(a.createdAt)}</p>
+    ${trialSessions.length ? `<div style="margin-top:8px"><b style="font-size:13.5px">3 free trial classes</b>${trialSessions.map((s,i) => `<div class="meta">${s.trialIndex || i+1} of 3 — ${s.startsAt ? esc(s.startsAt.toDate().toLocaleString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})) : "Time not set"}${s.teacherName ? " · " + esc(s.teacherName) : ""}</div>`).join("")}</div>` : ""}
     <div class="row" style="margin-top:8px">
       ${a.status !== "enrolled" && a.status !== "declined" ? `
         ${a.status === "new" ? `<button class="btn sm ghost" data-act="adm-status" data-id="${a.id}" data-v="contacted">Mark contacted</button>` : ""}
-        ${a.status === "contacted" ? `<button class="btn sm ghost" data-act="adm-status" data-id="${a.id}" data-v="trial-booked">Trial booked</button>` : ""}
+        ${a.status === "contacted" && a.type === "trial" ? `<button class="btn sm ghost" data-act="adm-status" data-id="${a.id}" data-v="trial-booked">Trial booked</button>` : ""}
+        ${a.type === "trial" ? `<button class="btn sm gold" data-act="adm-trial" data-id="${a.id}">${trialApproved ? "Edit trial classes" : "Approve 3 free trial classes"}</button>` : ""}
         <button class="btn sm" data-act="adm-convert" data-id="${a.id}">Convert to enrollment</button>
         <button class="btn sm danger" data-act="adm-status" data-id="${a.id}" data-v="declined">Decline</button>` : ""}
     </div></div>`;
@@ -986,7 +1021,7 @@ function admissionCard(a){
 function vAdmissions(){
   const list = state.admissions;
   return `<h2>Admissions inbox</h2>
-  <p class="lede">Applications and free-trial bookings. Convert one into a real enrollment when the student is ready — batch capacity is checked automatically.</p>
+  <p class="lede">Three kinds of requests arrive here: <b>Free trial request</b>, <b>Enrollment request</b> (the student pressed “I want to enroll”), and <b>Manual</b> entries you add yourself. “Mark contacted” only records that you have spoken to them — it does not approve or enrol anyone; use “Approve 3 free trial classes” for the trial only, or “Convert to enrollment” for the full course.</p>
   <div class="row" style="margin-bottom:12px"><button class="btn" data-act="adm-add">+ Add admission manually</button></div>
   ${list.length ? list.map(admissionCard).join("") : emptyBox("No admissions yet", "When a student books free trial classes or applies, it will appear here.")}`;
 }
@@ -1096,10 +1131,13 @@ function vSessionsAdmin(){
 function sessionCard(s){
   const when = s.startsAt ? s.startsAt.toDate() : null;
   const mine = isStudent();
+  const tz = mine && s.type === "trial" ? studentTimezone(activeStudentId()) : "";
+  const dateText = when ? (tz ? fmtInTimezone(when, tz, {weekday:"short",day:"numeric",month:"short"}) : when.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})) : "";
+  const timeText = when ? (tz ? fmtInTimezone(when, tz, {hour:"numeric",minute:"2-digit"}) : when.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})) : "";
   const canMark = isAdmin() || (isTeacher() && s.teacherId === state.profile.id);
   return `<div class="card">
-    <div class="row between"><h3>${esc(s.title || s.courseName || "Class")}</h3><span class="tag green">${when ? when.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"}) : ""}</span></div>
-    <p class="meta">${when ? when.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}) : ""} · ${esc(s.courseName||"")} · ${s.mode === "one-to-one" ? "One-to-One" : "Group"} · Teacher: ${esc(s.teacherName || userName(s.teacherId))}
+    <div class="row between"><h3>${esc(s.title || s.courseName || "Class")}</h3><span class="row">${s.type === "trial" ? `<span class="tag gold">Free trial</span>` : ""}<span class="tag green">${esc(dateText)}</span></span></div>
+    <p class="meta">${esc(timeText)}${tz ? " (" + esc(tz) + ")" : ""} · ${esc(s.courseName||"")} · ${s.mode === "one-to-one" ? "One-to-One" : "Group"} · Teacher: ${esc(s.teacherName || userName(s.teacherId))}
     ${!mine ? `<br/>Students: ${esc((s.studentNames||[]).join(", ") || "—")}` : ""}</p>
     <div class="row" style="margin-top:8px">
       ${s.classLink ? `<a class="btn sm gold" href="${esc(s.classLink)}" target="_blank" rel="noopener">Join class</a>` : `<span class="meta">No class link set yet</span>`}
@@ -1217,10 +1255,52 @@ function vTeacherAttendance(){
 /* =====================================================================
    STUDENT VIEWS
    ===================================================================== */
+function enrollButtonHtml(a, sid){
+  const block = enrollmentBlock(a.courseId, sid);
+  if (block === "enrolled") return "";
+  if (block === "requested") return `<button class="btn" type="button" disabled>Enrollment requested — we will contact you</button>`;
+  return `<button class="btn" type="button" data-act="enroll-request" data-id="${a.id}">I want to enroll</button>`;
+}
+function trialCardHtml(a, sid, compact){
+  const tz = studentTimezone(sid, a.timezone);
+  const sessions = trialSessionsFor(a, famSessions());
+  const block = enrollmentBlock(a.courseId, sid);
+  return `<div class="card">
+    <div class="row between"><h3>${esc(a.courseName || (courseById(a.courseId)||{}).name || "Course")}</h3><span class="row"><span class="tag gold">3 free trial classes</span>${block === "enrolled" ? `<span class="tag green">Enrolled</span>` : ""}</span></div>
+    <p class="meta">${a.mode === "one-to-one" ? "One-to-One" : "Group batch"}${sessions[0] && sessions[0].teacherName ? " · Teacher: " + esc(sessions[0].teacherName) : ""}<br/>Times are shown in your timezone: <b>${esc(tz)}</b></p>
+    ${sessions.length ? sessions.map((s,i) => {
+      const when = s.startsAt ? s.startsAt.toDate() : null;
+      return `<div class="trial-session"><div><b>Free trial class ${s.trialIndex || i+1} of 3</b>
+        <span class="meta">${when ? esc(fmtInTimezone(when, tz, {weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"})) : "Time to be confirmed"} · ${esc(tz)}</span></div>
+        ${s.classLink ? `<a class="btn sm gold" href="${esc(s.classLink)}" target="_blank" rel="noopener">Join class</a>` : `<span class="meta">Class link coming soon</span>`}</div>`;
+    }).join("") : `<p class="meta" style="margin-top:8px">Your trial is approved — the class times will appear here shortly.</p>`}
+    ${block === "enrolled" ? "" : `<div style="margin-top:12px"><p class="meta" style="margin:0 0 8px">${compact ? "Ready for the full course?" : "You do not have to wait for all 3 classes. Whenever you are ready for the full course, tell us here."}</p>${enrollButtonHtml(a, sid)}</div>`}
+  </div>`;
+}
+function directEnrollHtml(heading, intro){
+  const courses = liveCourses();
+  if (!courses.length) return "";
+  return `<div class="card"><h3>${esc(heading || "Or enroll directly — skip the trial")}</h3>
+  <p class="meta" style="margin:4px 0 12px">${esc(intro || "Already sure? You can join the full course without doing the trial classes first. Your request goes to the academy admin, who will contact you to finish the enrollment.")}</p>
+  <form id="directEnrollForm">
+    <label class="f"><span>Course</span><select id="enCourse" required>${courses.map(c => { const b = enrollmentBlock(c.id); return `<option value="${c.id}">${esc(c.name)}${b === "enrolled" ? " — you are enrolled" : b === "requested" ? " — enrollment requested" : ""}</option>`; }).join("")}</select></label>
+    <label class="f"><span>How would you like to learn?</span><select id="enMode"><option value="group">Group batch (learn with a small group)</option><option value="one-to-one">One-to-One (private teacher)</option></select></label>
+    <button class="btn block" type="submit" id="enSubmit">I want to enroll</button>
+  </form></div>`;
+}
 function vStudentHome(){
   const sid = activeStudentId();
   const isSelfView = sid === state.profile.id;
   const es = enrollmentsFor(sid);
+  const hasEnrollment = es.some(e => e.status === "active" || e.status === "waiting");
+  const myAdmissions = famAdmissions().filter(a => admissionForStudent(a, sid));
+  const approvedTrials = myAdmissions.filter(a => a.type === "trial" && (a.status === "trial-approved" || (a.trialSessionIds || []).length));
+  const pendingTrials = myAdmissions.filter(a => a.type === "trial" && ["new","contacted","trial-booked"].includes(a.status));
+  if (approvedTrials.length && !hasEnrollment) {
+    return `<h2>Assalamu alaikum, ${esc(state.profile.name.split(" ")[0])}</h2>
+  <p class="lede">Your free trial is approved. These are your trial classes — the full course opens after you enroll.</p>
+  ${approvedTrials.map(a => trialCardHtml(a, sid, false)).join("")}`;
+  }
   const now = new Date(Date.now() - 3*3600*1000);
   const next = famSessions().filter(s => (s.studentIds||[]).includes(sid) && s.startsAt && s.startsAt.toDate() >= now).slice(0,3);
   const cards = es.map(e => {
@@ -1245,7 +1325,10 @@ function vStudentHome(){
   return `<h2>Assalamu alaikum, ${esc(state.profile.name.split(" ")[0])}</h2>
   <p class="lede bn">আপনার ক্লাস, সময় আর অগ্রগতি — সব এক জায়গায়।</p>
   <p class="secttl">${isSelfView ? "My courses" : esc(activeStudentName()) + "'s courses"}</p>
-  ${es.length ? cards : emptyBox(isSelfView ? "You are not enrolled yet" : activeStudentName() + " is not enrolled yet", "Book the 3 free trial classes from the Free Trial tab — the academy will set up the course after that.")}
+  ${es.length ? cards : emptyBox(isSelfView ? "You are not enrolled yet" : activeStudentName() + " is not enrolled yet", "Book the 3 free trial classes from the Free Trial tab — or enroll in the full course directly below.")}
+  ${hasEnrollment && approvedTrials.length ? `<p class="secttl">Free trial classes</p>` + approvedTrials.map(a => trialCardHtml(a, sid, true)).join("") : ""}
+  ${!hasEnrollment && pendingTrials.length ? pendingTrials.map(a => `<div class="card"><div class="row between"><h3>${esc(a.courseName || "Course")}</h3><span class="tag gold">Trial requested</span></div><p class="meta">Your free trial request is with the academy. You can also join the full course now, without waiting.</p><div style="margin-top:10px">${enrollButtonHtml(a, sid)}</div></div>`).join("") : ""}
+  ${!hasEnrollment ? directEnrollHtml("Enroll in the full course", "No need to finish — or even start — the trial classes first. Choose a course and tell the academy you want to enroll.") : ""}
   <p class="secttl">Coming up</p>
   ${next.length ? next.map(sessionCard).join("") : emptyBox("No upcoming sessions", "The next class times will appear here once scheduled.")}`;
 }
@@ -1309,6 +1392,7 @@ function vStudentTrial(){
     <button class="btn block gold" type="submit" id="trSubmit">Request free trial classes</button>
     <p class="meta" style="margin:10px 0 0">Your request goes straight to the academy admin, who will contact you on WhatsApp to arrange the classes. One open request per course is enough — you can request again only if the academy declines it.</p>
   </form></div>
+  ${directEnrollHtml()}
   <p class="secttl">Courses you can try</p>
   ${courses.length ? courses.map(c => { const b = trialBlock(c.id); return `<div class="card"><div class="row between"><h3>${esc(c.name)}</h3>${b === "enrolled" ? `<span class="tag green">Enrolled</span>` : b === "requested" ? `<span class="tag gold">Trial requested</span>` : ""}</div><p class="meta">${esc(c.audience||"Kids & Adults")}</p><p style="margin:5px 0 0">${esc(c.description||"")}</p></div>`; }).join("") : emptyBox("No live courses right now", "Please check back soon.")}`;
 }
@@ -1328,6 +1412,15 @@ function syncTrialForm(){
       : "";
     msg.classList.toggle("hidden", !block);
   }
+}
+function syncDirectEnrollForm(){
+  const sel = $("#enCourse"), btn = $("#enSubmit");
+  if (!sel || !btn) return;
+  const block = sel.value ? enrollmentBlock(sel.value) : null;
+  btn.disabled = !!block;
+  btn.textContent = block === "enrolled" ? "Already enrolled in this course"
+    : block === "requested" ? "Enrollment requested — we will contact you"
+    : "I want to enroll";
 }
 
 /* =====================================================================
@@ -1357,6 +1450,46 @@ function bindView(root){
   if (tf) tf.addEventListener("submit", submitTrial);
   const tc = $("#trCourse", root);
   if (tc) { tc.addEventListener("change", syncTrialForm); syncTrialForm(); }
+  const ef = $("#directEnrollForm", root);
+  if (ef) ef.addEventListener("submit", submitDirectEnroll);
+  const ec = $("#enCourse", root);
+  if (ec) { ec.addEventListener("change", syncDirectEnrollForm); syncDirectEnrollForm(); }
+}
+
+function requestStudentFields(sid){
+  const p = state.profile;
+  const isSelfReq = sid === p.id;
+  const child = isSelfReq ? null : state.children.find(x => x.id === sid);
+  return {
+    studentName: isSelfReq ? p.name : (child ? child.name : p.name),
+    studentUid: sid, email: p.email, phone: p.phone || "",
+    timezone: studentTimezone(sid), isChild: !isSelfReq || !!p.isChild,
+    parentName: isSelfReq ? (p.parentName || "") : p.name,
+    parentPhone: isSelfReq ? (p.parentPhone || "") : (p.phone || "")
+  };
+}
+async function requestEnrollment(c, mode){
+  const sid = activeStudentId();
+  const fields = requestStudentFields(sid);
+  const block = enrollmentBlock(c.id, sid);
+  if (block === "enrolled") { toast(fields.studentName + " is already enrolled in " + c.name + ".", true); return false; }
+  if (block === "requested") { toast("Enrollment already requested for " + fields.studentName + " in " + c.name + " — we will contact you.", true); return false; }
+  await db.collection("admissions").add(Object.assign({}, fields, {
+    courseId: c.id, courseName: c.name, mode: mode || "group",
+    note: "Student requested enrollment from the panel",
+    status: "new", type: "enroll-request", createdAt: FieldValue.serverTimestamp()
+  }));
+  toast("Enrollment requested for " + fields.studentName + " — the academy will contact you to finish it.");
+  return true;
+}
+async function submitDirectEnroll(e){
+  e.preventDefault();
+  const c = courseById($("#enCourse").value);
+  if (!c) return;
+  const btn = $("#enSubmit"); if (btn) btn.disabled = true;
+  try { await requestEnrollment(c, $("#enMode").value); }
+  catch(err){ toast("Could not send the enrollment request. Please try again.", true); }
+  syncDirectEnrollForm();
 }
 
 async function submitTrial(e){
@@ -1389,6 +1522,12 @@ async function submitTrial(e){
   } catch(err){ toast("Could not send the request. Please try again.", true); syncTrialForm(); }
 }
 
+function toLocalInput(date){
+  if (!date || isNaN(date)) return "";
+  const pad = n => String(n).padStart(2, "0");
+  return date.getFullYear() + "-" + pad(date.getMonth()+1) + "-" + pad(date.getDate()) + "T" + pad(date.getHours()) + ":" + pad(date.getMinutes());
+}
+
 async function handleAct(act, id, ds){
   const C = n => db.collection(n);
   try {
@@ -1397,6 +1536,59 @@ async function handleAct(act, id, ds){
       if (ds.v === "declined" && !(await confirmDlg("Decline this admission?", "The applicant will not be enrolled. You can still see the record in the inbox.", "Decline"))) return;
       await C("admissions").doc(id).update({ status: ds.v });
       toast("Admission updated.");
+    }
+    if (act === "enroll-request") {
+      const a = famAdmissions().find(x => x.id === id); if (!a) return;
+      const c = courseById(a.courseId) || { id: a.courseId, name: a.courseName || "Course" };
+      await requestEnrollment(c, a.mode || "group");
+    }
+    if (act === "adm-trial") {
+      const a = state.admissions.find(x => x.id === id); if (!a) return;
+      const existing = trialSessionsFor(a, state.sessions);
+      const byIndex = i => existing.find(s => Number(s.trialIndex) === i+1) || existing[i] || null;
+      let opts = teacherOpts();
+      if (!opts.length) opts = [[state.profile.id, state.profile.name + " (admin)"]];
+      const currentTeacher = existing[0] ? existing[0].teacherId : "";
+      if (currentTeacher && !opts.some(o => o[0] === currentTeacher)) opts.push([currentTeacher, existing[0].teacherName || userName(currentTeacher)]);
+      const adminTz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || state.profile.timezone || "Asia/Dhaka";
+      const studentTz = a.timezone || (userById(a.studentUid) || {}).timezone || "the student's timezone";
+      const fields = [
+        a.studentUid ? "" : F.sel("studentId","Student account (if they have signed up)", [["", "— Not linked yet —"]].concat(studentOpts()), ""),
+        F.sel("teacherId","Teacher", opts, currentTeacher),
+        F.url("classLink","Class link (Zoom / Meet)", existing[0] ? (existing[0].classLink || "") : ""),
+        F.datetime("trial1","Free trial class 1 of 3", byIndex(0) && byIndex(0).startsAt ? toLocalInput(byIndex(0).startsAt.toDate()) : ""),
+        F.datetime("trial2","Free trial class 2 of 3", byIndex(1) && byIndex(1).startsAt ? toLocalInput(byIndex(1).startsAt.toDate()) : ""),
+        F.datetime("trial3","Free trial class 3 of 3", byIndex(2) && byIndex(2).startsAt ? toLocalInput(byIndex(2).startsAt.toDate()) : "")
+      ].join("");
+      const d = await formSheet((existing.length ? "Edit" : "Approve") + " 3 free trial classes — " + a.studentName,
+        "Trial only, not the full course. Enter the times in your timezone (" + adminTz + "); the student will see them converted to their timezone (" + studentTz + ").",
+        fields, existing.length ? "Save trial classes" : "Approve trial classes");
+      if (!d) return;
+      const values = [d.trial1, d.trial2, d.trial3];
+      const dates = values.map(v => new Date(v));
+      if (dates.some(x => isNaN(x))) { toast("Please set all 3 trial class times.", true); return; }
+      const uid = a.studentUid || d.studentId || "";
+      const teacherName = d.teacherId === state.profile.id ? state.profile.name : userName(d.teacherId);
+      const ids = (a.trialSessionIds || []).slice();
+      const batch = db.batch();
+      const refs = dates.map((date, i) => {
+        const old = byIndex(i);
+        const ref = old ? C("sessions").doc(old.id) : (ids[i] ? C("sessions").doc(ids[i]) : C("sessions").doc());
+        ids[i] = ref.id;
+        const payload = { batchId: "", enrollmentId: "", mode: a.mode || "group",
+          courseId: a.courseId, courseName: a.courseName || (courseById(a.courseId)||{}).name || "",
+          teacherId: d.teacherId, teacherName, studentIds: [uid], studentNames: [a.studentName],
+          title: "Free trial class " + (i+1) + " of 3 — " + (a.courseName || "Course"),
+          classLink: d.classLink || "", startsAt: Timestamp.fromDate(date), dateStr: values[i].slice(0,10),
+          type: "trial", trialIndex: i+1, admissionId: a.id };
+        if (!old) payload.createdAt = FieldValue.serverTimestamp();
+        batch.set(ref, payload, { merge: true });
+        return ref;
+      });
+      batch.update(C("admissions").doc(id), { status: "trial-approved", trialSessionIds: refs.map(r => r.id), studentUid: uid });
+      await batch.commit();
+      toast(uid ? "3 free trial classes saved for " + a.studentName + " — they can see them in My Classes."
+        : "3 trial classes saved, but no student account is linked yet — the student cannot see them in the panel until an account is linked.", !uid);
     }
     if (act === "adm-add") {
       if (!liveCourses().length) { toast("No live courses yet — make a course live first.", true); return; }
