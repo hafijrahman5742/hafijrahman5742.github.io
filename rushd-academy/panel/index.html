@@ -169,6 +169,30 @@
       .toast{background:var(--green);color:#fdf6dd;border-radius:11px;padding:11px 14px;font-weight:600;font-size:14px;box-shadow:var(--shadow);text-align:center}
       @media (prefers-color-scheme: dark){.toast{color:#10160f}}
       .toast.bad{background:var(--red);color:#fff}
+      .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px;margin-top:12px}
+      .info-block{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+      .info-block .lbl{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+      .info-block p{margin:0}
+      .info-block .row{margin-top:8px}
+      details.more-notes{margin-top:8px}
+      details.more-notes summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--green2);padding:6px 0}
+      .att-line{margin-top:10px;font-size:13.5px;color:var(--muted)}
+      .att-line b{color:var(--ink)}
+      .pay-method{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line)}
+      .pay-method:first-of-type{border-top:0}
+      .pay-method .num{font-weight:700;overflow-wrap:anywhere}
+      .proof-thumb{width:74px;height:74px;object-fit:cover;border-radius:9px;border:1px solid var(--line);cursor:pointer;display:block}
+      .due-notice{border-color:var(--gold);background:var(--amber-soft)}
+      .filter-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+      .filter-row label{flex:1 1 150px;margin:0}
+      @media (max-width:680px){
+        table.tbl.resp thead{display:none}
+        table.tbl.resp,table.tbl.resp tbody,table.tbl.resp tr,table.tbl.resp td{display:block;width:100%}
+        table.tbl.resp tr{padding:8px 4px;border-bottom:1px solid var(--line)}
+        table.tbl.resp td{border:0;padding:4px 8px;display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+        table.tbl.resp td::before{content:attr(data-l);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);flex:none;padding-top:2px}
+        table.tbl.resp td:empty{display:none}
+      }
       .hidden{display:none !important}
       .foot{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px}
     </style>
@@ -384,7 +408,7 @@ const state = {
   users: [], courses: [], batches: [], enrollments: [], admissions: [],
   payments: [], sessions: [], attendance: [], announcements: [],
   children: [], childEnr: {}, childPay: {}, childAtt: {}, childSes: {}, childAdm: {},
-  childSubs: {}, viewAs: null,
+  childSubs: {}, viewAs: null, paymentSettings: {}, payCheckMonth: "", payFilterMonth: "", payFilterStatus: "",
   seeded: false
 };
 function clearSubs(){ state.unsubs.forEach(u => { try{u()}catch(e){} }); state.unsubs = []; }
@@ -890,6 +914,9 @@ function startApp(){
   buildTabs();
   // listeners — role-scoped queries (app-level isolation; Firestore is in test mode)
   const C = n => db.collection(n);
+  state.unsubs.push(C("meta").doc("paymentSettings").onSnapshot(
+    doc => { state.paymentSettings = doc.exists ? doc.data() : {}; render(); },
+    err => { console.warn("payment settings", err); }));
   if (isAdmin()) {
     sub(C("users").orderBy("createdAt","asc"), "users");
     sub(C("courses").orderBy("order","asc"), "courses", seedCoursesIfEmpty);
@@ -943,6 +970,7 @@ function buildTabs(){
     let badge = "";
     if (isAdmin() && id === "admissions" && pendingAdm) badge = `<span class="n">${pendingAdm}</span>`;
     if (isAdmin() && id === "users" && pendingUsr) badge = `<span class="n">${pendingUsr}</span>`;
+    if (isAdmin() && id === "payments") { const pv = state.payments.filter(x => x.status === "pending-verification").length; if (pv) badge = `<span class="n">${pv}</span>`; }
     return `<button data-tab="${id}" class="${state.tab===id?"on":""}">${label}${badge}</button>`;
   }).join("");
   $$("#tabsbar [data-tab]").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; render(); });
@@ -970,10 +998,280 @@ const emptyBox = (title, sub) => `<div class="empty"><b>${esc(title)}</b>${esc(s
 const statusTag = s => {
   const map = { live:"green", active:"green", paid:"green", present:"green", enrolled:"green", open:"green",
     draft:"gold", pending:"gold", due:"gold", late:"gold", waiting:"gold", contacted:"gold", "trial-booked":"gold", "trial-approved":"green",
-    absent:"red", declined:"red", inactive:"red", completed:"", new:"gold" };
-  const labels = { "trial-approved":"Trial approved", "trial-booked":"Trial booked" };
+    "pending-verification":"gold", absent:"red", declined:"red", rejected:"red", inactive:"red", completed:"", new:"gold" };
+  const labels = { "trial-approved":"Trial approved", "trial-booked":"Trial booked", "pending-verification":"Waiting for verification", due:"Not paid", pending:"Pending", rejected:"Rejected" };
   return `<span class="tag ${map[s]||""}">${esc(labels[s] || s)}</span>`;
 };
+
+/* =====================================================================
+   LAST UPDATE / NEXT CLASS / ATTENDANCE / PAYMENT HELPERS
+   Everything here is optional-field tolerant: older enrollment, session,
+   attendance and payment docs (no pointer, no fee, no month) still render.
+   ===================================================================== */
+function dateOf(v){
+  if (!v) return null;
+  if (v.toDate) return v.toDate();
+  const d = new Date(v);
+  return isNaN(d) ? null : d;
+}
+const notesNewestFirst = e => (e.progressNotes || []).slice()
+  .sort((a,b) => (dateOf(b.at) || 0) - (dateOf(a.at) || 0));
+function attendanceStats(list){
+  const present = list.filter(a => a.status === "present").length;
+  const late = list.filter(a => a.status === "late").length;
+  const absent = list.filter(a => a.status === "absent").length;
+  const total = list.length, attended = present + late;
+  return { total, present, late, absent, attended, pct: total ? Math.round(attended / total * 100) : 0 };
+}
+function attendanceLineHtml(list, label){
+  if (!list.length) return "";
+  const a = attendanceStats(list);
+  return `<p class="att-line">${esc(label || "Attendance")}: <b>present ${a.attended} of ${a.total} class${a.total === 1 ? "" : "es"} (${a.pct}%)</b>${a.late ? " · " + a.late + " late" : ""}${a.absent ? " · " + a.absent + " absent" : ""}</p>`;
+}
+const courseMatches = (x, e) => x.courseId && e.courseId ? x.courseId === e.courseId : (x.courseName || "") === (e.courseName || "");
+function attendanceForEnrollment(e, sid, list){
+  return (list || famAttendance()).filter(a => a.studentId === sid && courseMatches(a, e));
+}
+function upcomingSessionFor(e, sid, sessions){
+  const floor = new Date(Date.now() - 3*3600*1000);
+  return (sessions || famSessions())
+    .filter(s => (s.studentIds || []).includes(sid) && s.startsAt && s.startsAt.toDate() >= floor &&
+      (s.enrollmentId ? s.enrollmentId === e.id : (e.batchId && s.batchId ? s.batchId === e.batchId : courseMatches(s, e))))
+    .sort((a,b) => a.startsAt.toDate() - b.startsAt.toDate())[0] || null;
+}
+/* The agreed next date kept on the enrollment itself, for when no real
+   session has been scheduled yet. Date-only means the day is agreed but
+   the time is not fixed; a full datetime is a fixed time. A pointer that
+   has already passed is treated as spent, not shown as "next". */
+function pointerDate(e){
+  if (!e.nextClassAt) return null;
+  const raw = String(e.nextClassAt);
+  const d = raw.length <= 10 ? new Date(raw + "T12:00:00") : new Date(raw);
+  if (isNaN(d)) return null;
+  if (raw.length <= 10 ? raw < todayStr() : d < new Date(Date.now() - 3*3600*1000)) return null;
+  return d;
+}
+function pointerText(e, tz){
+  const raw = String(e.nextClassAt || ""), d = pointerDate(e);
+  if (!d) return "";
+  if (raw.length <= 10 || !e.nextClassTimeFixed)
+    return fmtDate(raw.slice(0,10)) + " — time to be confirmed";
+  return fmtInTimezone(d, tz, {weekday:"short",day:"numeric",month:"short",year:"numeric"}) +
+    " · " + fmtInTimezone(d, tz, {hour:"numeric",minute:"2-digit"}) + " (" + tz + ")";
+}
+function sessionWhenText(s, tz){
+  const when = s.startsAt ? s.startsAt.toDate() : null;
+  if (!when) return "Time to be confirmed";
+  return fmtInTimezone(when, tz, {weekday:"short",day:"numeric",month:"short",year:"numeric"}) +
+    " · " + fmtInTimezone(when, tz, {hour:"numeric",minute:"2-digit"}) + " (" + tz + ")";
+}
+/* Who may touch the next-class pointer: admin and the enrollment's own
+   teacher always; the student/parent only while it is unset or was set
+   from the student side. Once the teacher sets it, it is locked for them. */
+function canSetNextClass(e){
+  if (isAdmin()) return true;
+  if (isTeacher()) return e.teacherId === state.profile.id;
+  if (isStudent()) return famEnrollments().some(x => x.id === e.id) &&
+    (!pointerDate(e) || !e.nextClassSetBy || e.nextClassSetBy === "student");
+  return false;
+}
+function nextClassButtonHtml(e, hasSession){
+  if (isStudent() && hasSession) return "";
+  if (canSetNextClass(e))
+    return `<div class="row"><button class="btn sm ghost" data-act="next-class" data-id="${e.id}">${pointerDate(e) ? "Change next class date" : "Set next class date"}</button></div>`;
+  if (isStudent() && pointerDate(e) && (e.nextClassSetBy === "teacher" || e.nextClassSetBy === "admin"))
+    return `<p class="meta" style="margin-top:6px">Set by your teacher${e.nextClassSetByName ? " (" + esc(e.nextClassSetByName) + ")" : ""} — message the academy on WhatsApp if it needs to change.</p>`;
+  return "";
+}
+/* The middle of a course card: where the student has got to, and when the
+   next class is. A real scheduled session always wins over the agreed
+   pointer, which wins over the free-text schedule. */
+function courseMiddleHtml(e, sid, fallbackLink){
+  const tz = studentTimezone(sid);
+  const notes = notesNewestFirst(e);
+  const latest = notes[0];
+  const sess = upcomingSessionFor(e, sid);
+  const ptr = pointerDate(e);
+  const b = e.batchId ? batchById(e.batchId) : null;
+  const schedule = e.schedule || (b && (b.days || []).length ? (b.days || []).join(", ") + (b.time ? " · " + b.time : "") + (b.timezone ? " (" + b.timezone + ")" : "") : "");
+  const link = (sess && sess.classLink) || fallbackLink || "";
+  const nextBody = sess
+    ? `<p><b>${esc(sessionWhenText(sess, tz))}</b></p><p class="meta">${esc(sess.title || e.courseName || "Class")}${sess.teacherName ? " · " + esc(sess.teacherName) : ""}</p>`
+    : ptr
+      ? `<p><b>${esc(pointerText(e, tz))}</b></p>${e.nextClassSetByName ? `<p class="meta">Agreed with ${esc(e.nextClassSetByName)}</p>` : ""}`
+      : schedule
+        ? `<p><b>${esc(schedule)}</b></p><p class="meta">Regular class time — the exact next date is not set yet.</p>`
+        : `<p class="meta">Next class time not set yet.</p>`;
+  return `<div class="info-grid">
+    <div class="info-block"><div class="lbl">Last update · অগ্রগতি</div>
+      ${latest ? `<p>${esc(latest.text)}</p><p class="meta" style="margin-top:4px">${esc(latest.by || "Teacher")} · ${fmtDT(latest.at)}</p>`
+        : `<p class="meta">No update yet — your teacher will add progress after class.</p>`}
+      ${notes.length > 1 ? `<details class="more-notes"><summary>Earlier updates (${notes.length - 1})</summary>${notes.slice(1).map(n => `<div class="note-item">${esc(n.text)}<div class="meta">${esc(n.by || "")} · ${fmtDT(n.at)}</div></div>`).join("")}</details>` : ""}
+    </div>
+    <div class="info-block"><div class="lbl">Next class · পরের ক্লাস</div>
+      ${nextBody}
+      ${link ? `<div class="row"><a class="btn sm gold" href="${esc(link)}" target="_blank" rel="noopener">Join class</a></div>` : ""}
+      ${nextClassButtonHtml(e, !!sess)}
+    </div>
+  </div>
+  ${attendanceLineHtml(attendanceForEnrollment(e, sid))}`;
+}
+function latestUpdateAcross(es){
+  let best = null;
+  es.forEach(e => notesNewestFirst(e).forEach(n => {
+    if (!best || (dateOf(n.at) || 0) > (dateOf(best.note.at) || 0)) best = { note: n, courseName: e.courseName || "" };
+  }));
+  return best;
+}
+function nextClassAcross(es, sid){
+  const cands = [];
+  es.forEach(e => {
+    const s = upcomingSessionFor(e, sid);
+    if (s) cands.push({ at: s.startsAt.toDate(), e, session: s });
+    else if (pointerDate(e)) cands.push({ at: pointerDate(e), e, session: null });
+  });
+  return cands.sort((a,b) => a.at - b.at)[0] || null;
+}
+
+/* ---------------- payments: months, fees, dues ---------------- */
+const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const currentMonth = () => todayStr().slice(0,7);
+const monthOfDate = d => d ? d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") : "";
+function monthLabel(m, short){
+  if (!/^\d{4}-\d{2}$/.test(m || "")) return m || "—";
+  const name = MONTH_NAMES[Number(m.slice(5,7)) - 1] || m;
+  return short ? name.slice(0,3) + " " + m.slice(0,4) : name + " " + m.slice(0,4);
+}
+function shiftMonth(m, n){
+  const d = new Date(Number(m.slice(0,4)), Number(m.slice(5,7)) - 1 + n, 1);
+  return monthOfDate(d);
+}
+/* Older payment docs have no month — the month they were dated in stands in. */
+const payMonth = p => p.month || String(p.date || "").slice(0,7) || monthOfDate(dateOf(p.createdAt));
+const payType = p => p.type || "tuition";
+const payTypeLabel = t => t === "tip" ? "Extra gift for teacher" : t === "other" ? "Other" : "Monthly tuition";
+/* Stored images are other people's input: only a whole, strict base64
+   data URL is ever rendered, so nothing can break out of the src attribute. */
+const safeImage = v => typeof v === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v) ? esc(v) : "";
+/* A student's monthly fee is the sum of the fees the admin set on their
+   active enrollments (one currency — the first one set). */
+function feeForStudent(sid, enrollments){
+  const fees = (enrollments || []).filter(e => e.studentId === sid && e.status === "active" && Number(e.monthlyFee) > 0);
+  if (!fees.length) return null;
+  const cur = fees[0].feeCurrency || "USD";
+  return { amount: fees.filter(e => (e.feeCurrency || "USD") === cur).reduce((n,e) => n + Number(e.monthlyFee), 0), currency: cur };
+}
+const tuitionFor = (payments, sid, m, status) => payments.find(p => p.studentId === sid && payType(p) === "tuition" && payMonth(p) === m && p.status === status);
+/* Past months with no paid tuition, counting from the later of when the
+   student enrolled and their first payment month, looking back at most
+   six months. The running month is never called overdue. */
+function unpaidPastMonths(sid, enrollments, payments){
+  const cur = currentMonth();
+  const starts = (enrollments || []).filter(e => e.studentId === sid)
+    .map(e => monthOfDate(dateOf(e.createdAt))).filter(Boolean).sort();
+  const paidMonths = payments.filter(p => p.studentId === sid).map(payMonth).filter(Boolean).sort();
+  let start = starts[0] || paidMonths[0] || cur;
+  if (paidMonths[0] && paidMonths[0] > start) start = paidMonths[0];
+  const floor = shiftMonth(cur, -6);
+  if (start < floor) start = floor;
+  const out = [];
+  for (let m = start; m < cur; m = shiftMonth(m, 1))
+    if (!tuitionFor(payments, sid, m, "paid")) out.push(m);
+  return out;
+}
+/* Slip / screenshot / signature images are shrunk in the browser before
+   they are saved, so a phone photo never lands in the database at full size. */
+function compressImageFile(file){
+  return new Promise((res, rej) => {
+    if (!file) return res("");
+    if (!/^image\//.test(file.type || "")) return rej(new Error("Please choose an image file (a photo or screenshot of the slip)."));
+    if (file.size > 8 * 1024 * 1024) return rej(new Error("That image is over 8 MB — please choose a smaller photo or screenshot."));
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let scale = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
+      let out = "";
+      for (let i = 0; i < 5; i++) {
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        out = c.toDataURL("image/jpeg", 0.82 - i * 0.12);
+        if (out.length < 340000) break;
+        scale *= 0.75;
+      }
+      res(out);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("That image could not be read. Please try another one.")); };
+    img.src = url;
+  });
+}
+function receiptHtml(p, courses){
+  const st = state.paymentSettings || {};
+  const sig = safeImage(st.signatureImage);
+  const founder = st.founderName || "Hafijur Rahman";
+  const row = (k, v) => v ? `<tr><td class="k">${esc(k)}</td><td>${v}</td></tr>` : "";
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"/>
+<title>Rushd Academy receipt ${esc(p.invoiceNo || "")}</title>
+<style>
+  body{font-family:Georgia,'Times New Roman',serif;color:#1d2b1f;margin:0;background:#f4ead3}
+  .sheet{max-width:720px;margin:24px auto;background:#fffdf7;border:1px solid #c19a1f;padding:36px 40px;box-sizing:border-box}
+  .head{text-align:center;border-bottom:3px double #14532d;padding-bottom:16px}
+  .mark{width:54px;height:54px;border-radius:14px;background:#14532d;color:#fdf6dd;font-size:27px;font-weight:700;line-height:54px;margin:0 auto 8px}
+  h1{margin:0;font-size:28px;color:#14532d;letter-spacing:.01em}
+  .sub{color:#5c6b5e;font-size:13.5px;margin-top:3px;font-family:system-ui,sans-serif}
+  .title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0 6px}
+  .title h2{margin:0;font-size:19px;letter-spacing:.14em;text-transform:uppercase}
+  .stamp{border:2.5px solid #166534;color:#166534;font-weight:700;letter-spacing:.18em;padding:5px 16px;border-radius:6px;transform:rotate(-4deg);font-family:system-ui,sans-serif}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-family:system-ui,sans-serif;font-size:14.5px}
+  td{padding:9px 6px;border-bottom:1px solid #e2d7bd;vertical-align:top}
+  td.k{color:#5c6b5e;width:38%;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+  .amount{font-size:21px;font-weight:700;color:#14532d}
+  .sign{margin-top:44px;display:flex;justify-content:flex-end}
+  .sign div{text-align:center;min-width:220px}
+  .sign img{max-height:74px;max-width:220px;display:block;margin:0 auto 2px}
+  .line{border-top:1px solid #1d2b1f;margin-top:34px;padding-top:6px}
+  .sign img + .line{margin-top:2px}
+  .who{font-weight:700}
+  .role{color:#5c6b5e;font-size:12.5px;font-family:system-ui,sans-serif}
+  .foot{text-align:center;color:#5c6b5e;font-size:13px;margin-top:34px;border-top:1px solid #e2d7bd;padding-top:14px;font-family:system-ui,sans-serif}
+  @media print{body{background:#fff}.sheet{border:0;margin:0;max-width:none}}
+</style></head><body><div class="sheet">
+  <div class="head"><div class="mark">R</div><h1>Rushd Academy</h1>
+  <div class="sub">Online Quran &amp; Arabic Classes<br/>academy.rushdnetwork.com${st.whatsapp ? " · WhatsApp " + esc(st.whatsapp) : ""}</div></div>
+  <div class="title"><h2>Money Receipt</h2><div class="stamp">PAID</div></div>
+  <table>
+    ${row("Receipt no.", "<b>" + esc(p.invoiceNo || "—") + "</b>")}
+    ${row("Date", esc(fmtDate(p.date || todayStr())))}
+    ${row("Received from", "<b>" + esc(p.studentName || "") + "</b>")}
+    ${row("Course(s)", esc(courses))}
+    ${row("For the month of", "<b>" + esc(monthLabel(payMonth(p))) + "</b>")}
+    ${row("Payment for", esc(payTypeLabel(payType(p))))}
+    ${row("Amount", '<span class="amount">' + esc(money(p.amount, p.currency)) + "</span> " + esc(p.currency || ""))}
+    ${row("Method", esc(p.method || ""))}
+    ${row("Transaction ID", esc(p.txnId || ""))}
+    ${row("Note", esc(p.note || ""))}
+    ${row("Status", "<b>Paid in full</b>")}
+  </table>
+  <div class="sign"><div>${sig ? `<img src="${sig}" alt="Founder's signature"/>` : ""}
+    <div class="line"><div class="who">${esc(founder)}</div><div class="role">Founder, Rushd Academy</div></div></div></div>
+  <div class="foot">Jazakumullah khayran — thank you for learning with Rushd Academy.<br/>জাযাকুমুল্লাহ খাইরান — রুশদ একাডেমির সাথে থাকার জন্য ধন্যবাদ।</div>
+</div></body></html>`;
+}
+function downloadReceipt(p){
+  const es = (isStudent() ? famEnrollments() : state.enrollments).filter(e => e.studentId === p.studentId);
+  const courses = es.map(e => e.courseName).filter(Boolean).join(", ");
+  const blob = new Blob([receiptHtml(p, courses)], { type: "text/html" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "Rushd-Academy-receipt-" + (p.invoiceNo || payMonth(p)) + ".html";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("Receipt downloaded — open it to view or print.");
+}
 
 /* =====================================================================
    ADMIN VIEWS
@@ -1004,8 +1302,8 @@ function vAdminOverview(){
 
 function admissionCard(a){
   const course = a.courseName || (courseById(a.courseId)||{}).name || "—";
-  const typeLabel = a.type === "trial" ? "Free trial request" : a.type === "enroll-request" ? "Enrollment request" : "Manual";
-  const typeClass = a.type === "enroll-request" ? "green" : a.type === "trial" ? "gold" : "";
+  const typeLabel = a.type === "trial" ? "Free trial request" : a.type === "enroll-request" ? "Enrollment request" : a.type === "reschedule-request" ? "Reschedule request" : "Manual";
+  const typeClass = a.type === "enroll-request" ? "green" : a.type === "trial" || a.type === "reschedule-request" ? "gold" : "";
   const trialSessions = trialSessionsFor(a, state.sessions);
   const trialApproved = a.status === "trial-approved" || trialSessions.length > 0;
   return `<div class="card">
@@ -1013,6 +1311,7 @@ function admissionCard(a){
     <p class="meta">${esc(course)} · ${a.mode === "one-to-one" ? "One-to-One" : "Group batch"} · ${esc(a.timezone||"")}
     ${a.isChild ? `<br/>Child — parent: ${esc(a.parentName||"")} (${esc(a.parentPhone||"")})` : ""}
     ${a.phone ? `<br/>Phone/WhatsApp: ${esc(a.phone)}` : ""}${a.email ? ` · ${esc(a.email)}` : ""}
+    ${a.type === "reschedule-request" && a.sessionDate ? `<br/><b>Class they want to move:</b> ${esc(new Date(a.sessionDate).toLocaleString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}))}` : ""}
     ${a.note ? `<br/>Note: ${esc(a.note)}` : ""}<br/>Received ${fmtDT(a.createdAt)}</p>
     ${trialSessions.length ? `<div style="margin-top:8px"><b style="font-size:13.5px">3 free trial classes</b>${trialSessions.map((s,i) => `<div class="meta">${s.trialIndex || i+1} of 3 — ${s.startsAt ? esc(s.startsAt.toDate().toLocaleString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})) : "Time not set"}${s.teacherName ? " · " + esc(s.teacherName) : ""}</div>`).join("")}</div>` : ""}
     <div class="row" style="margin-top:8px">
@@ -1020,7 +1319,7 @@ function admissionCard(a){
         ${a.status === "new" ? `<button class="btn sm ghost" data-act="adm-status" data-id="${a.id}" data-v="contacted">Mark contacted</button>` : ""}
         ${a.status === "contacted" && a.type === "trial" ? `<button class="btn sm ghost" data-act="adm-status" data-id="${a.id}" data-v="trial-booked">Trial booked</button>` : ""}
         ${a.type === "trial" ? `<button class="btn sm gold" data-act="adm-trial" data-id="${a.id}">${trialApproved ? "Edit trial classes" : "Approve 3 free trial classes"}</button>` : ""}
-        <button class="btn sm" data-act="adm-convert" data-id="${a.id}">Convert to enrollment</button>
+        ${a.type === "reschedule-request" ? "" : `<button class="btn sm" data-act="adm-convert" data-id="${a.id}">Convert to enrollment</button>`}
         <button class="btn sm danger" data-act="adm-status" data-id="${a.id}" data-v="declined">Decline</button>` : ""}
     </div></div>`;
 }
@@ -1055,9 +1354,13 @@ function vStudents(){
       ${e.teacherId ? `<span class="meta">Teacher: ${esc(e.teacherName || userName(e.teacherId))}</span>` : ""}
       ${batch ? `<div class="meta" style="margin-top:4px">Batch: ${esc(batch.name)}</div>` : ""}
       ${e.schedule ? `<div class="meta" style="margin-top:4px">Schedule: ${esc(e.schedule)}</div>` : ""}
+      <div class="meta" style="margin-top:4px">Monthly fee: ${Number(e.monthlyFee) > 0 ? "<b>" + money(e.monthlyFee, e.feeCurrency || "USD") + "</b>" : "not set"} · Next class: ${pointerDate(e) ? "<b>" + esc(pointerText(e, (userById(e.studentId) || {}).timezone || state.profile.timezone || "Asia/Dhaka")) + "</b>" + (e.nextClassSetByName ? " (set by " + esc(e.nextClassSetByName) + ")" : "") : "not set"}</div>
       ${notes.length ? notes.map(n => `<div class="note-item">${esc(n.text)}<div class="meta">${esc(n.by||"")} · ${fmtDT(n.at)}</div></div>`).join("") : `<p class="meta" style="margin:5px 0 0">No progress notes yet.</p>`}
       <div class="row" style="margin-top:8px">
         <button class="btn sm ghost" data-act="enr-change" data-id="${e.id}">Change course / batch</button>
+        <button class="btn sm ghost" data-act="enr-fee" data-id="${e.id}">Edit fee</button>
+        <button class="btn sm ghost" data-act="next-class" data-id="${e.id}">${pointerDate(e) ? "Change next class date" : "Set next class date"}</button>
+        <button class="btn sm ghost" data-act="note-add" data-id="${e.id}">+ Progress note</button>
         <button class="btn sm danger" data-act="enr-remove" data-id="${e.id}">Remove from course</button>
       </div>
     </div>`;
@@ -1172,16 +1475,22 @@ function vSessionsAdmin(){
 function sessionCard(s){
   const when = s.startsAt ? s.startsAt.toDate() : null;
   const mine = isStudent();
-  const tz = mine && s.type === "trial" ? studentTimezone(activeStudentId()) : "";
+  const sid = mine ? activeStudentId() : "";
+  const tz = mine ? studentTimezone(sid) : "";
   const dateText = when ? (tz ? fmtInTimezone(when, tz, {weekday:"short",day:"numeric",month:"short"}) : when.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})) : "";
   const timeText = when ? (tz ? fmtInTimezone(when, tz, {hour:"numeric",minute:"2-digit"}) : when.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})) : "";
   const canMark = isAdmin() || (isTeacher() && s.teacherId === state.profile.id);
+  const upcoming = when && when >= new Date(Date.now() - 3*3600*1000);
+  const att = mine ? famAttendance().find(a => a.sessionId === s.id && a.studentId === sid) : null;
   return `<div class="card">
-    <div class="row between"><h3>${esc(s.title || s.courseName || "Class")}</h3><span class="row">${s.type === "trial" ? `<span class="tag gold">Free trial</span>` : ""}<span class="tag green">${esc(dateText)}</span></span></div>
+    <div class="row between"><h3>${esc(s.title || s.courseName || "Class")}</h3><span class="row">${s.type === "trial" ? `<span class="tag gold">Free trial</span>` : ""}${att ? statusTag(att.status) : ""}<span class="tag green">${esc(dateText)}</span></span></div>
     <p class="meta">${esc(timeText)}${tz ? " (" + esc(tz) + ")" : ""} · ${esc(s.courseName||"")} · ${s.mode === "one-to-one" ? "One-to-One" : "Group"} · Teacher: ${esc(s.teacherName || userName(s.teacherId))}
     ${!mine ? `<br/>Students: ${esc((s.studentNames||[]).join(", ") || "—")}` : ""}</p>
+    ${s.sessionNote ? `<div class="note-item"><b>What was taught / homework:</b> ${esc(s.sessionNote)}</div>` : ""}
+    ${att ? `<p class="meta" style="margin-top:6px">Attendance: <b>${esc(att.status)}</b></p>` : ""}
     <div class="row" style="margin-top:8px">
-      ${s.classLink ? `<a class="btn sm gold" href="${esc(s.classLink)}" target="_blank" rel="noopener">Join class</a>` : `<span class="meta">No class link set yet</span>`}
+      ${upcoming && s.classLink ? `<a class="btn sm gold" href="${esc(s.classLink)}" target="_blank" rel="noopener">Join class</a>` : upcoming ? `<span class="meta">No class link set yet</span>` : s.classLink && !mine ? `<a class="btn sm gold" href="${esc(s.classLink)}" target="_blank" rel="noopener">Join class</a>` : ""}
+      ${mine && upcoming ? `<button class="btn sm ghost" data-act="session-reschedule" data-id="${s.id}">Request reschedule</button>` : ""}
       ${canMark ? `<button class="btn sm ghost" data-act="session-attend" data-id="${s.id}">Mark attendance</button>
       <button class="btn sm danger" data-act="session-del" data-id="${s.id}">Delete</button>` : ""}
     </div></div>`;
@@ -1189,18 +1498,64 @@ function sessionCard(s){
 
 function vPaymentsAdmin(){
   const list = state.payments;
-  const rows = list.map(p => `<tr>
-    <td><b>${esc(p.invoiceNo||"")}</b><br/><span class="meta">${fmtDate(p.date)}</span></td>
-    <td>${esc(p.studentName||"")}</td>
-    <td>${money(p.amount, p.currency)}<br/><span class="meta">${esc(p.method||"")}</span></td>
-    <td>${statusTag(p.status)}</td>
-    <td><div class="row">
-      ${p.status !== "paid" ? `<button class="btn sm" data-act="pay-paid" data-id="${p.id}">Mark paid</button>` : ""}
+  const st = state.paymentSettings || {};
+  const pending = list.filter(p => p.status === "pending-verification");
+  const cur = currentMonth();
+  const collected = {};
+  list.filter(p => p.status === "paid" && payMonth(p) === cur)
+    .forEach(p => { const c = p.currency || "USD"; collected[c] = (collected[c] || 0) + (Number(p.amount) || 0); });
+  const collectedText = Object.keys(collected).length
+    ? Object.keys(collected).map(c => money(collected[c], c)).join(" + ") : money(0, "USD");
+  const owing = students().filter(u => unpaidPastMonths(u.id, state.enrollments, list).length);
+  const shown = list.filter(p =>
+    (!state.payFilterMonth || payMonth(p) === state.payFilterMonth) &&
+    (!state.payFilterStatus || p.status === state.payFilterStatus));
+  const pendingHtml = pending.length ? `<p class="secttl">Pending verification (${pending.length})</p>
+  <p class="lede" style="margin-bottom:10px">Payments students submitted themselves. Check the bKash / Nagad / bank transaction, then approve — the student then sees it as Paid and can download the receipt.</p>
+  ${pending.map(p => `<div class="card" style="border-color:var(--gold)">
+    <div class="row between"><h3>${esc(p.studentName || userName(p.studentId))}</h3>${statusTag(p.status)}</div>
+    <p class="meta" style="margin-top:4px"><b>${esc(monthLabel(payMonth(p)))}</b> · ${esc(payTypeLabel(payType(p)))} · <b>${money(p.amount, p.currency)}</b>
+    <br/>Method: ${esc(p.method || "—")}${p.txnId ? " · Transaction ID: <b>" + esc(p.txnId) + "</b>" : ""} · ${fmtDate(p.date)}${p.note ? "<br/>Note: " + esc(p.note) : ""}</p>
+    ${safeImage(p.proofImage) ? `<div style="margin-top:8px"><img class="proof-thumb" src="${safeImage(p.proofImage)}" alt="Payment slip submitted by ${esc(p.studentName || "the student")} — tap to view larger" data-act="pay-proof" data-id="${p.id}"/><span class="meta">Tap the slip to view it larger</span></div>` : `<p class="meta" style="margin-top:6px">No slip image attached.</p>`}
+    <div class="row" style="margin-top:10px">
+      <button class="btn sm" data-act="pay-approve" data-id="${p.id}">Approve — mark paid</button>
+      <button class="btn sm danger" data-act="pay-reject" data-id="${p.id}">Reject</button>
+    </div></div>`).join("")}` : "";
+  const methodsSet = [st.bkash && "bKash " + st.bkash, st.nagad && "Nagad " + st.nagad,
+    st.bankAccountNumber && (st.bankName || "Bank") + " " + st.bankAccountNumber].filter(Boolean);
+  const rows = shown.map(p => `<tr>
+    <td data-l="Invoice"><span><b>${esc(p.invoiceNo || "—")}</b><br/><span class="meta">${fmtDate(p.date)}</span></span></td>
+    <td data-l="Student"><span>${esc(p.studentName || "")}${p.submittedBy === "student" ? `<br/><span class="meta">submitted by student</span>` : ""}</span></td>
+    <td data-l="Month"><span>${esc(monthLabel(payMonth(p), true))}<br/><span class="meta">${esc(payTypeLabel(payType(p)))}</span></span></td>
+    <td data-l="Amount"><span>${money(p.amount, p.currency)}<br/><span class="meta">${esc(p.method || "")}${p.txnId ? " · " + esc(p.txnId) : ""}</span></span></td>
+    <td data-l="Status"><span>${statusTag(p.status)}${safeImage(p.proofImage) ? ` <button class="btn sm ghost" data-act="pay-proof" data-id="${p.id}">Slip</button>` : ""}</span></td>
+    <td data-l=""><div class="row">
+      ${p.status === "pending-verification" ? `<button class="btn sm" data-act="pay-approve" data-id="${p.id}">Approve</button>` : p.status !== "paid" && p.status !== "rejected" ? `<button class="btn sm" data-act="pay-paid" data-id="${p.id}">Mark paid</button>` : ""}
+      ${p.status === "paid" ? `<button class="btn sm ghost" data-act="pay-receipt" data-id="${p.id}">Receipt</button>` : ""}
       <button class="btn sm danger" data-act="pay-del" data-id="${p.id}">Delete</button></div></td></tr>`).join("");
-  return `<h2>Payments</h2><p class="lede">Recorded manually by admin (no online gateway in Phase 1). Invoice numbers are generated automatically in sequence. Students only ever see their own payments.</p>
-  <div class="row" style="margin-bottom:12px"><button class="btn" data-act="pay-add">+ Record payment</button></div>
-  ${list.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Invoice</th><th>Student</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
-    : emptyBox("No payments recorded yet", "Record the first payment when a student pays or a fee falls due.")}`;
+  return `<h2>Payments</h2><p class="lede">Money arrives by bKash, Nagad, bank or cash — there is no online gateway. Record what you received yourself, or let the student submit it with their transaction ID and slip and approve it here. Either way the student sees the month as Paid and can download a signed receipt. Students only ever see their own payments.</p>
+  <div class="stats">
+    <div class="stat"><b style="font-size:21px">${esc(collectedText)}</b><span>Collected — ${esc(monthLabel(cur))}</span></div>
+    <div class="stat"><b>${pending.length}</b><span>Pending verification</span></div>
+    <div class="stat"><b>${owing.length}</b><span>Students with unpaid past months</span></div>
+  </div>
+  ${owing.length ? `<div class="card due-notice"><b>Unpaid past months</b>${owing.map(u => `<p class="meta" style="margin:4px 0 0"><b>${esc(u.name)}</b> — ${unpaidPastMonths(u.id, state.enrollments, list).map(m => esc(monthLabel(m, true))).join(", ")}</p>`).join("")}</div>` : ""}
+  <div class="row" style="margin-bottom:12px"><button class="btn" data-act="pay-add">+ Record payment</button>
+  <button class="btn ghost" data-act="pay-settings">Payment methods &amp; signature</button></div>
+  <div class="card"><h3>What students see for paying</h3>
+    <p class="meta" style="margin-top:4px">${methodsSet.length ? esc(methodsSet.join(" · ")) : "No bKash / Nagad / bank details saved yet — students are told to contact the academy on WhatsApp. Add the numbers with “Payment methods &amp; signature” above."}
+    <br/>Founder signature: ${safeImage(st.signatureImage) ? "saved — it appears on every receipt." : "not added yet — receipts show a signature line until you upload a photo of your signature."}</p></div>
+  ${pendingHtml}
+  <p class="secttl">All payments</p>
+  <div class="filter-row">
+    <label class="f"><span>Month</span><input type="month" id="payFilterMonth" value="${esc(state.payFilterMonth)}"/></label>
+    <label class="f"><span>Status</span><select id="payFilterStatus">
+      ${[["","All statuses"],["paid","Paid"],["pending-verification","Waiting for verification"],["due","Not paid"],["pending","Pending"],["rejected","Rejected"]]
+        .map(o => `<option value="${o[0]}" ${state.payFilterStatus === o[0] ? "selected" : ""}>${o[1]}</option>`).join("")}
+    </select></label>
+  </div>
+  ${shown.length ? `<div class="tbl-wrap"><table class="tbl resp"><thead><tr><th>Invoice</th><th>Student</th><th>Month</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+    : emptyBox(list.length ? "No payments match that filter" : "No payments recorded yet", list.length ? "Clear the month or status filter to see everything." : "Record the first payment when a student pays or a fee falls due.")}`;
 }
 
 function vUsers(){
@@ -1276,7 +1631,9 @@ function enrollmentCardTeacher(e){
     <p class="meta">${esc(e.courseName||"")} · One-to-One${stu && stu.timezone ? " · Student timezone: " + esc(stu.timezone) : ""}
     ${e.schedule ? `<br/>Schedule: ${esc(e.schedule)}` : ""}${stu && stu.phone ? `<br/>WhatsApp: ${esc(stu.phone)}` : ""}</p>
     ${e.classLink ? `<div class="row" style="margin-top:8px"><a class="btn sm gold" href="${esc(e.classLink)}" target="_blank" rel="noopener">Join class</a></div>` : ""}
+    <p class="meta" style="margin-top:6px">Next class: ${pointerDate(e) ? "<b>" + esc(pointerText(e, (stu && stu.timezone) || state.profile.timezone || "Asia/Dhaka")) + "</b>" + (e.nextClassSetByName ? " (set by " + esc(e.nextClassSetByName) + ")" : "") : "not set yet"}</p>
     <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="note-add" data-id="${e.id}">+ Progress note</button>
+    <button class="btn sm ghost" data-act="next-class" data-id="${e.id}">${pointerDate(e) ? "Change next class date" : "Set next class date"}</button>
     <button class="btn sm ghost" data-act="session-add-oto" data-id="${e.id}">+ Session</button></div>
     ${(e.progressNotes||[]).slice().reverse().map(n => `<div class="note-item">${esc(n.text)}<div class="meta">${esc(n.by||"")} · ${fmtDT(n.at)}</div></div>`).join("")}
   </div>`;
@@ -1390,23 +1747,21 @@ function vStudentHome(){
   const now = new Date(Date.now() - 3*3600*1000);
   const next = famSessions().filter(s => (s.studentIds||[]).includes(sid) && s.startsAt && s.startsAt.toDate() >= now).slice(0,3);
   const cards = es.map(e => {
+    const b = batchById(e.batchId);
     if (e.status === "waiting") {
-      const b = batchById(e.batchId);
       return `<div class="card"><div class="row between"><h3>${esc(e.courseName||"")}</h3><span class="row"><span class="tag green">Group batch</span>${statusTag("waiting")}</span></div>
-      <p class="meta">You are on the waiting list for <b>${esc(b ? b.name : "this batch")}</b>${(b && (b.teacherName || b.teacherId)) || e.teacherName || e.teacherId ? " · Teacher: " + esc((b && (b.teacherName || userName(b.teacherId))) || e.teacherName || userName(e.teacherId)) : ""} — the batch is currently full. The academy will confirm your seat as soon as one opens.</p></div>`;
+      <p class="meta">You are on the waiting list for <b>${esc(b ? b.name : "this batch")}</b>${(b && (b.teacherName || b.teacherId)) || e.teacherName || e.teacherId ? " · Teacher: " + esc((b && (b.teacherName || userName(b.teacherId))) || e.teacherName || userName(e.teacherId)) : ""} — the batch is currently full. The academy will confirm your seat as soon as one opens.</p>
+      ${courseMiddleHtml(e, sid, "")}</div>`;
     }
     if (e.mode === "one-to-one") {
       return `<div class="card"><div class="row between"><h3>${esc(e.courseName||"")}</h3><span class="tag green">One-to-One</span></div>
       <p class="meta">Your teacher: <b>${esc(e.teacherName || userName(e.teacherId))}</b>${e.schedule ? `<br/>Schedule: ${esc(e.schedule)}` : ""}</p>
-      ${e.classLink ? `<div class="row" style="margin-top:8px"><a class="btn sm gold" href="${esc(e.classLink)}" target="_blank" rel="noopener">Join class</a></div>` : ""}
-      ${(e.progressNotes||[]).slice().reverse().map(n => `<div class="note-item"><b>Teacher's note:</b> ${esc(n.text)}<div class="meta">${fmtDT(n.at)}</div></div>`).join("")}</div>`;
+      ${courseMiddleHtml(e, sid, e.classLink || "")}</div>`;
     }
-    const b = batchById(e.batchId);
     return `<div class="card"><div class="row between"><h3>${esc(e.courseName||"")}</h3><span class="tag green">Group batch</span></div>
-    ${b ? `<p class="meta"><b>${esc(b.name)}</b> · Teacher: ${esc(b.teacherName || userName(b.teacherId))}<br/>${esc((b.days||[]).join(", "))} · ${esc(b.time||"")} (${esc(b.timezone||"")})</p>
-    ${b.classLink ? `<div class="row" style="margin-top:8px"><a class="btn sm gold" href="${esc(b.classLink)}" target="_blank" rel="noopener">Join class</a></div>` : ""}`
+    ${b ? `<p class="meta"><b>${esc(b.name)}</b> · Teacher: ${esc(b.teacherName || userName(b.teacherId))}<br/>${esc((b.days||[]).join(", "))} · ${esc(b.time||"")} (${esc(b.timezone||"")})</p>`
     : `<p class="meta">${e.teacherName ? "Your teacher: <b>" + esc(e.teacherName) + "</b><br/>" : ""}Batch details will appear here shortly.</p>`}
-    ${(e.progressNotes||[]).slice().reverse().map(n => `<div class="note-item"><b>Teacher's note:</b> ${esc(n.text)}<div class="meta">${fmtDT(n.at)}</div></div>`).join("")}</div>`;
+    ${courseMiddleHtml(e, sid, b ? (b.classLink || "") : "")}</div>`;
   }).join("");
   return `<h2>Assalamu alaikum, ${esc(state.profile.name.split(" ")[0])}</h2>
   <p class="lede bn">আপনার ক্লাস, সময় আর অগ্রগতি — সব এক জায়গায়।</p>
@@ -1423,17 +1778,32 @@ function vStudentChildren(){
   const kids = state.children;
   const cards = kids.map(c => {
     const es = enrollmentsFor(c.id);
+    const tz = studentTimezone(c.id);
+    const upd = latestUpdateAcross(es);
+    const next = nextClassAcross(es, c.id);
     return `<div class="card">
       <div class="row between"><h3>${esc(c.name)}</h3><span class="tag green">Child profile</span></div>
       <p class="meta">${c.dob ? "Born " + fmtDate(c.dob) + " · " : ""}${es.length ? es.length + " course(s): " + es.map(e => esc(e.courseName||"")).join(", ") : "Not enrolled in any course yet"}${c.note ? "<br/>" + esc(c.note) : ""}</p>
-      <div class="row" style="margin-top:8px">
+      <div class="info-grid">
+        <div class="info-block"><div class="lbl">Last update · অগ্রগতি</div>
+          ${upd ? `<p>${esc(upd.note.text)}</p><p class="meta" style="margin-top:4px">${esc(upd.courseName)} · ${esc(upd.note.by || "Teacher")} · ${fmtDT(upd.note.at)}</p>`
+            : `<p class="meta">No update yet — the teacher will add progress after class.</p>`}
+        </div>
+        <div class="info-block"><div class="lbl">Next class · পরের ক্লাস</div>
+          ${next ? `<p><b>${esc(next.session ? sessionWhenText(next.session, tz) : pointerText(next.e, tz))}</b></p><p class="meta">${esc(next.e.courseName || "")}${next.e.teacherName ? " · " + esc(next.e.teacherName) : ""}</p>
+            ${next.session && next.session.classLink ? `<div class="row"><a class="btn sm gold" href="${esc(next.session.classLink)}" target="_blank" rel="noopener">Join class</a></div>` : ""}`
+            : `<p class="meta">Next class not set yet.</p>`}
+        </div>
+      </div>
+      ${attendanceLineHtml(famAttendance().filter(a => a.studentId === c.id))}
+      <div class="row" style="margin-top:10px">
         <button class="btn sm" data-act="child-view" data-id="${c.id}">View ${esc(c.name.split(" ")[0])}'s panel</button>
         <button class="btn sm ghost" data-act="child-edit" data-id="${c.id}">Edit</button>
         <button class="btn sm danger" data-act="child-remove" data-id="${c.id}">Remove</button>
       </div></div>`;
   }).join("");
   return `<h2>My Children</h2>
-  <p class="lede">You log in once, with your own account — no separate logins for the children. Every child you add here becomes their own separate student at the academy, with their own courses, teacher's progress notes, attendance and payments. Tap a child's name at the top of any tab to see their details.</p>
+  <p class="lede">You log in once, with your own account — no separate logins for the children. Every child you add here becomes their own separate student at the academy, with their own courses, teacher's progress notes, attendance and payments. Each card shows the teacher's last update and the next class at a glance; open a child's panel for everything else.</p>
   <div class="row" style="margin-bottom:12px"><button class="btn" data-act="child-add">+ Add child</button></div>
   ${kids.length ? cards : emptyBox("No children added yet", "Tap “Add child” to create a student profile for your child under your account.")}`;
 }
@@ -1441,31 +1811,136 @@ function vStudentSessions(){
   const sid = activeStudentId();
   const mine = famSessions().filter(s => (s.studentIds||[]).includes(sid));
   const now = new Date(Date.now() - 3*3600*1000);
-  const up = mine.filter(s => s.startsAt && s.startsAt.toDate() >= now);
-  const past = mine.filter(s => !s.startsAt || s.startsAt.toDate() < now).reverse().slice(0,10);
-  return `<h2>${sid === state.profile.id ? "My sessions" : esc(activeStudentName()) + "'s sessions"}</h2><p class="lede">The class schedule for the selected student. Tap “Join class” when it's time.</p>
-  ${up.length ? up.map(sessionCard).join("") : emptyBox("No upcoming sessions", "The teacher will schedule classes here.")}
+  const up = mine.filter(s => s.startsAt && s.startsAt.toDate() >= now)
+    .sort((a,b) => a.startsAt.toDate() - b.startsAt.toDate());
+  const past = mine.filter(s => !s.startsAt || s.startsAt.toDate() < now)
+    .sort((a,b) => ((b.startsAt && b.startsAt.toDate()) || 0) - ((a.startsAt && a.startsAt.toDate()) || 0)).slice(0,15);
+  return `<h2>${sid === state.profile.id ? "My sessions" : esc(activeStudentName()) + "'s sessions"}</h2>
+  <p class="lede">A <b>session</b> is one scheduled class. The teacher or admin creates it for a batch or a one-to-one student, and it appears here at once with the date, the time in your timezone (${esc(studentTimezone(sid))}) and a Join button. After the class, the same card shows the attendance the teacher marked and what was taught / the homework. If a time does not suit you, “Request reschedule” sends a message to the academy — the class itself only changes once the academy agrees.</p>
+  <p class="secttl">Upcoming classes</p>
+  ${up.length ? up.map(sessionCard).join("") : emptyBox("No upcoming sessions", "The teacher will schedule classes here. An agreed next date that is not a full session yet still shows on the course card in My Classes.")}
   ${past.length ? `<p class="secttl">Past classes</p>` + past.map(sessionCard).join("") : ""}`;
 }
 function vStudentAttendance(){
   const sid = activeStudentId();
-  const list = famAttendance().filter(a => a.studentId === sid).sort((a,b) => (b.sessionStartsAt||"") < (a.sessionStartsAt||"") ? -1 : 1);
-  return `<h2>${sid === state.profile.id ? "My attendance" : esc(activeStudentName()) + "'s attendance"}</h2><p class="lede">The attendance record for the selected student, class by class.</p>
-  ${list.length ? list.map(a => `<div class="card"><div class="row between"><h3>${esc(a.sessionTitle||a.courseName||"Class")}</h3>${statusTag(a.status)}</div>
-    <p class="meta">${a.sessionStartsAt ? fmtDate(a.sessionStartsAt) : ""} · ${esc(a.courseName||"")}</p></div>`).join("")
-    : emptyBox("No attendance recorded yet", "After the first class, attendance will show here.")}`;
+  const list = famAttendance().filter(a => a.studentId === sid)
+    .sort((a,b) => String(b.sessionStartsAt || "").localeCompare(String(a.sessionStartsAt || "")));
+  const head = `<h2>${sid === state.profile.id ? "My attendance" : esc(activeStudentName()) + "'s attendance"}</h2>
+  <p class="lede">The teacher marks attendance after every class — present, late or absent — and it is recorded here class by class, so you can always see how regular the classes have been.</p>`;
+  if (!list.length) return head + emptyBox("No attendance recorded yet", "After the first class, the teacher marks attendance from that session and the record, the totals and the monthly summary will all appear here.");
+  const a = attendanceStats(list);
+  const byMonth = {}, byCourse = {};
+  list.forEach(x => {
+    const m = String(x.sessionStartsAt || "").slice(0,7) || monthOfDate(dateOf(x.createdAt)) || currentMonth();
+    (byMonth[m] = byMonth[m] || []).push(x);
+    const c = x.courseName || "Class";
+    (byCourse[c] = byCourse[c] || []).push(x);
+  });
+  return head + `
+  <div class="stats">
+    <div class="stat"><b>${a.total}</b><span>Total classes</span></div>
+    <div class="stat"><b>${a.present}</b><span>Present</span></div>
+    <div class="stat"><b>${a.late}</b><span>Late</span></div>
+    <div class="stat"><b>${a.absent}</b><span>Absent</span></div>
+    <div class="stat"><b>${a.pct}%</b><span>Attendance</span></div>
+  </div>
+  <p class="secttl">Month by month</p>
+  ${Object.keys(byMonth).sort().reverse().map(m => { const s = attendanceStats(byMonth[m]);
+    return `<div class="card"><div class="row between"><h3>${esc(monthLabel(m))}</h3><span class="tag green">${s.pct}%</span></div>
+    <p class="meta">${s.total} class${s.total === 1 ? "" : "es"}, ${s.attended} present${s.late ? " (" + s.late + " late)" : ""}${s.absent ? ", " + s.absent + " absent" : ""}</p></div>`; }).join("")}
+  <p class="secttl">By course</p>
+  ${Object.keys(byCourse).map(c => `<div class="card"><h3>${esc(c)}</h3>${attendanceLineHtml(byCourse[c])}</div>`).join("")}
+  <p class="secttl">Every class</p>
+  ${list.map(x => `<div class="card"><div class="row between"><h3>${esc(x.sessionTitle||x.courseName||"Class")}</h3>${statusTag(x.status)}</div>
+    <p class="meta">${x.sessionStartsAt ? fmtDate(x.sessionStartsAt) : ""} · ${esc(x.courseName||"")}</p></div>`).join("")}`;
 }
 function vStudentPayments(){
-  const list = famPayments().filter(p => p.studentId === activeStudentId());
-  const due = list.filter(p => p.status !== "paid");
-  const rows = list.map(p => `<tr><td><b>${esc(p.invoiceNo||"")}</b><br/><span class="meta">${fmtDate(p.date)}</span></td>
-    <td>${money(p.amount, p.currency)}<br/><span class="meta">${esc(p.method||"")}${p.note ? " · " + esc(p.note) : ""}</span></td>
-    <td>${statusTag(p.status)}</td></tr>`).join("");
-  return `<h2>${activeStudentId() === state.profile.id ? "My payments &amp; invoices" : esc(activeStudentName()) + "'s payments &amp; invoices"}</h2><p class="lede">Only the selected student's payments are shown here.</p>
-  ${due.length ? `<div class="card" style="border-color:var(--gold)"><b>${due.length} payment(s) outstanding.</b><p class="meta" style="margin:4px 0 0">Please contact the academy on WhatsApp if you have a question about a due payment.</p></div>` : ""}
-  ${list.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Invoice</th><th>Amount</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`
-    : emptyBox("No payments yet", "When a fee is recorded for you, the invoice will appear here.")}`;
+  const sid = activeStudentId();
+  const name = activeStudentName();
+  const all = famPayments();
+  const list = all.filter(p => p.studentId === sid)
+    .sort((a,b) => String(payMonth(b)).localeCompare(String(payMonth(a))) || String(b.date || "").localeCompare(String(a.date || "")));
+  const st = state.paymentSettings || {};
+  const fee = feeForStudent(sid, famEnrollments());
+  const cur = currentMonth();
+  const check = state.payCheckMonth || cur;
+  const thisPaid = tuitionFor(all, sid, cur, "paid");
+  const thisPending = tuitionFor(all, sid, cur, "pending-verification");
+  const lastPaid = list.filter(p => p.status === "paid")
+    .sort((a,b) => String(b.date || "").localeCompare(String(a.date || "")))[0];
+  const unpaid = unpaidPastMonths(sid, famEnrollments(), all);
+  const cPaid = tuitionFor(all, sid, check, "paid");
+  const cPending = tuitionFor(all, sid, check, "pending-verification");
+  const checkHtml = cPaid
+    ? `<div class="note-item"><b>${esc(monthLabel(check))} — Paid.</b>
+       <div class="meta">${money(cPaid.amount, cPaid.currency)} · ${fmtDate(cPaid.date)}${cPaid.method ? " · " + esc(cPaid.method) : ""}${cPaid.invoiceNo ? " · Receipt " + esc(cPaid.invoiceNo) : ""}</div></div>
+       <div class="row" style="margin-top:10px"><button class="btn sm" data-act="pay-receipt" data-id="${cPaid.id}">Download receipt · রসিদ ডাউনলোড করুন</button></div>`
+    : cPending
+      ? `<div class="note-item"><b>${esc(monthLabel(check))} — payment submitted, waiting for admin verification.</b>
+         <div class="meta">${money(cPending.amount, cPending.currency)}${cPending.method ? " · " + esc(cPending.method) : ""}${cPending.txnId ? " · Transaction ID " + esc(cPending.txnId) : ""}. The receipt can be downloaded as soon as the academy approves it.</div></div>`
+      : `<div class="note-item"><b>${esc(monthLabel(check))} — Not paid.</b>
+         <div class="meta">${fee ? "Monthly fee: " + money(fee.amount, fee.currency) + "." : "The monthly fee is agreed with the academy — ask on WhatsApp if you are unsure of the amount."}${check < cur ? " This month is already past." : ""}</div></div>
+         <div class="row" style="margin-top:10px"><button class="btn sm" type="button" id="payThisMonth" data-month="${esc(check)}">Pay ${esc(monthLabel(check, true))}</button></div>`;
+  const copyRow = (label, value, extra) => value ? `<div class="pay-method">
+      <span><b>${esc(label)}</b><br/><span class="num">${esc(value)}</span>${extra ? `<br/><span class="meta">${esc(extra)}</span>` : ""}</span>
+      <button class="btn sm ghost" type="button" data-copy="${esc(value)}">Copy</button></div>` : "";
+  const bankExtra = [st.bankName, st.bankAccountName && "Account name: " + st.bankAccountName, st.bankBranch && "Branch: " + st.bankBranch].filter(Boolean).join(" · ");
+  const methods = copyRow("bKash", st.bkash) + copyRow("Nagad", st.nagad) + copyRow("Bank account", st.bankAccountNumber, bankExtra);
+  const whatsapp = st.whatsapp || "+880 1818-787900";
+  const rows = list.map(p => `<tr>
+    <td data-l="Month"><span><b>${esc(monthLabel(payMonth(p), true))}</b><br/><span class="meta">${esc(payTypeLabel(payType(p)))}</span></span></td>
+    <td data-l="Amount"><span>${money(p.amount, p.currency)}<br/><span class="meta">${fmtDate(p.date)}</span></span></td>
+    <td data-l="Method"><span>${esc(p.method || "—")}${p.txnId ? `<br/><span class="meta">${esc(p.txnId)}</span>` : ""}${p.note ? `<br/><span class="meta">${esc(p.note)}</span>` : ""}</span></td>
+    <td data-l="Status"><span>${statusTag(p.status)}${p.invoiceNo ? `<br/><span class="meta">${esc(p.invoiceNo)}</span>` : ""}</span></td>
+    <td data-l="">${p.status === "paid" ? `<button class="btn sm ghost" data-act="pay-receipt" data-id="${p.id}">Receipt</button>` : ""}</td></tr>`).join("");
+  return `<h2>${sid === state.profile.id ? "My payments &amp; receipts" : esc(name) + "'s payments &amp; receipts"}</h2>
+  <p class="lede">Only ${sid === state.profile.id ? "your" : esc(name) + "'s"} payments are shown here. Pay by bKash, Nagad, bank or cash as usual — then either the academy records it, or you submit the transaction ID and slip below. Once it is approved, the month shows Paid and the signed receipt is yours to download.</p>
+  <div class="card">
+    <div class="row between"><h3>${esc(monthLabel(cur))}</h3>${thisPaid ? statusTag("paid") : thisPending ? statusTag("pending-verification") : statusTag("due")}</div>
+    <p class="meta" style="margin-top:4px">${thisPaid ? "This month is paid — " + money(thisPaid.amount, thisPaid.currency) + " on " + fmtDate(thisPaid.date) + "."
+      : thisPending ? "Your payment for this month has been submitted and is waiting for admin verification."
+      : "This month is not paid yet." + (fee ? " Monthly fee: " + money(fee.amount, fee.currency) + "." : "")}
+    ${lastPaid ? `<br/>Last payment: <b>${money(lastPaid.amount, lastPaid.currency)}</b> for ${esc(monthLabel(payMonth(lastPaid)))} (${fmtDate(lastPaid.date)}).` : ""}</p>
+  </div>
+  ${unpaid.length ? `<div class="card due-notice"><b class="bn">আপনার গত ${unpaid.length} মাসের টাকা বাকি আছে</b> — ${unpaid.length} month${unpaid.length === 1 ? "" : "s"} unpaid: <b>${unpaid.map(m => esc(monthLabel(m))).join(", ")}</b>.
+    <p class="meta" style="margin:4px 0 0">Please clear the oldest month first, or message the academy on WhatsApp (${esc(whatsapp)}) if you have already paid or need time.</p></div>` : ""}
+  <div class="card"><h3>Check a month</h3>
+    <p class="meta" style="margin:4px 0 10px">Choose any month for <b>${esc(name)}</b> to see whether it is paid, and to collect the receipt.</p>
+    <label class="f"><span>Month</span><input type="month" id="payCheckMonth" value="${esc(check)}"/></label>
+    ${checkHtml}
+  </div>
+  <p class="secttl">Pay now</p>
+  <div class="card" id="payNowCard"><h3>Academy payment methods</h3>
+    ${methods || `<p class="meta" style="margin-top:4px">The academy has not published its bKash / bank numbers here yet — please message us on WhatsApp (<b>${esc(whatsapp)}</b>) for the number, pay as usual, and then submit the details below so your month is marked paid.</p>`}
+    ${methods ? `<p class="meta" style="margin-top:8px">Send the money first, then fill in the form below with the transaction ID and a photo of the slip.</p>` : ""}
+  </div>
+  <div class="card"><h3>Submit a payment</h3>
+  <form id="studentPayForm">
+    <p class="meta" style="margin:4px 0 12px">For: <b>${esc(name)}</b>${state.children.length ? " — tap a different name at the top of the page to pay for someone else." : ""}</p>
+    <label class="f"><span>Month</span><input type="month" id="spMonth" value="${esc(check)}" required/></label>
+    <label class="f"><span>What is this payment for?</span><select id="spType">
+      <option value="tuition">Monthly tuition</option>
+      <option value="tip">Extra gift for the teacher (খুশি হয়ে শিক্ষককে)</option>
+      <option value="other">Other</option></select></label>
+    <label class="f"><span>Amount${fee ? " (monthly fee filled in — change it if you sent a different amount)" : ""}</span>
+      <input type="number" id="spAmount" min="0" step="any" required value="${fee ? esc(fee.amount) : ""}"/></label>
+    <label class="f"><span>Currency</span><select id="spCurrency">
+      <option value="BDT" ${fee && fee.currency === "BDT" ? "selected" : ""}>BDT (৳)</option>
+      <option value="USD" ${!fee || fee.currency === "USD" ? "selected" : ""}>USD ($)</option></select></label>
+    <label class="f"><span>Method</span><select id="spMethod">
+      ${["bKash","Nagad","Bank transfer","Cash","Other"].map(m => `<option value="${m}">${m}</option>`).join("")}</select></label>
+    <label class="f"><span>Transaction ID (bKash / Nagad TrxID, if any)</span><input type="text" id="spTxn" placeholder="e.g. CJ7A2B3C4D"/></label>
+    <label class="f"><span>Slip / screenshot (optional, but it makes approval faster)</span>
+      <input type="file" id="spProof" accept="image/*"/></label>
+    <label class="f"><span>Note (optional)</span><input type="text" id="spNote" placeholder="e.g. sent from my brother's bKash"/></label>
+    <button class="btn block" type="submit" id="spSubmit">Submit payment for verification</button>
+    <p class="meta" style="margin:10px 0 0">It appears below at once as “Waiting for verification”. When the academy approves it, the month becomes Paid and the receipt can be downloaded.</p>
+  </form></div>
+  <p class="secttl">Payment history</p>
+  ${list.length ? `<div class="tbl-wrap"><table class="tbl resp"><thead><tr><th>Month</th><th>Amount</th><th>Method</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+    : emptyBox("No payments yet", "When a fee is recorded or you submit one above, it will appear here with its receipt.")}`;
 }
+
 function vStudentTrial(){
   const courses = liveCourses();
   return `<h2>Book your 3 free trial classes</h2>
@@ -1541,6 +2016,23 @@ const daysOpts = ["Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday",
 function bindView(root){
   $$("[data-act]", root).forEach(el => el.addEventListener("click", () => handleAct(el.dataset.act, el.dataset.id, el.dataset)));
   $$("[data-viewas]", root).forEach(el => el.addEventListener("click", () => { state.viewAs = el.dataset.viewas; render(); }));
+  $$("[data-copy]", root).forEach(el => el.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(el.dataset.copy); toast("Copied: " + el.dataset.copy); }
+    catch(e){ toast(el.dataset.copy); }
+  }));
+  const pcm = $("#payCheckMonth", root);
+  if (pcm) pcm.addEventListener("change", () => { state.payCheckMonth = pcm.value; render(); });
+  const ptm = $("#payThisMonth", root);
+  if (ptm) ptm.addEventListener("click", () => {
+    const m = $("#spMonth"); if (m) m.value = ptm.dataset.month;
+    const card = $("#payNowCard"); if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  const pfm = $("#payFilterMonth", root);
+  if (pfm) pfm.addEventListener("change", () => { state.payFilterMonth = pfm.value; render(); });
+  const pfs = $("#payFilterStatus", root);
+  if (pfs) pfs.addEventListener("change", () => { state.payFilterStatus = pfs.value; render(); });
+  const spf = $("#studentPayForm", root);
+  if (spf) spf.addEventListener("submit", submitStudentPayment);
   const tf = $("#trialForm", root);
   if (tf) tf.addEventListener("submit", submitTrial);
   const tc = $("#trCourse", root);
@@ -1592,6 +2084,28 @@ async function submitDirectEnroll(e){
   syncDirectEnrollForm();
 }
 
+async function submitStudentPayment(e){
+  e.preventDefault();
+  const sid = activeStudentId();
+  const btn = $("#spSubmit"); if (btn) btn.disabled = true;
+  try {
+    const proofImage = await compressImageFile($("#spProof").files[0]);
+    const month = $("#spMonth").value || currentMonth();
+    await db.collection("payments").add({
+      studentId: sid, studentName: activeStudentName(),
+      amount: Number($("#spAmount").value) || 0, currency: $("#spCurrency").value,
+      method: $("#spMethod").value, txnId: $("#spTxn").value.trim(), note: $("#spNote").value.trim(),
+      month, type: $("#spType").value, date: todayStr(), proofImage,
+      status: "pending-verification", submittedBy: "student", invoiceNo: "",
+      createdAt: FieldValue.serverTimestamp()
+    });
+    state.payCheckMonth = month;
+    toast("Payment submitted — waiting for admin verification.");
+  } catch(err){
+    toast(err && err.message && /image|MB/.test(err.message) ? err.message : "Could not submit the payment. Please try again.", true);
+    if (btn) btn.disabled = false;
+  }
+}
 async function submitTrial(e){
   e.preventDefault();
   const p = state.profile;
@@ -1670,6 +2184,8 @@ function openEnrollmentForm(title, sub, current, submitLabel){
       F.text("schedule","Schedule (one-to-one)", current ? (current.schedule || "") : "", "e.g. Sat & Tue, 7:00 PM") +
       F.url("classLink","Class link (one-to-one)", current ? (current.classLink || "") : "") +
     `</div>`,
+    `<label class="f"><span>Monthly fee for this course (optional — the student sees it in Payments)</span><input type="number" name="monthlyFee" min="0" step="any" value="${esc(current && current.monthlyFee ? current.monthlyFee : "")}" placeholder="e.g. 5000" /></label>`,
+    F.sel("feeCurrency","Fee currency", [["BDT","BDT (৳)"],["USD","USD ($)"]], current ? (current.feeCurrency || "BDT") : "BDT"),
     `<div class="note-item hidden" id="enrFormHint" style="margin:0 0 12px"></div>`
   ].join("");
   const promise = formSheet(title, sub, fields, submitLabel);
@@ -1707,14 +2223,16 @@ function enrollmentPayload(d, current){
     const full = batchSeatsExcluding(b, current ? current.id : "") <= 0;
     return { batch: b, full, payload: { courseId: d.courseId, courseName, mode: "group", batchId: b.id,
       teacherId: b.teacherId || "", teacherName: b.teacherName || (b.teacherId ? userName(b.teacherId) : ""),
-      schedule: "", classLink: "", status: full ? "waiting" : "active" } };
+      schedule: "", classLink: "", monthlyFee: Number(d.monthlyFee) || 0, feeCurrency: d.feeCurrency || "BDT",
+      status: full ? "waiting" : "active" } };
   }
   if (!d.teacherId) return { error: "Please choose a teacher for one-to-one mode." };
   const teacherName = d.teacherId === state.profile.id ? state.profile.name
     : userById(d.teacherId) ? userName(d.teacherId)
     : (current && current.teacherId === d.teacherId ? (current.teacherName || "") : "");
   return { full: false, payload: { courseId: d.courseId, courseName, mode: "one-to-one", batchId: "",
-    teacherId: d.teacherId, teacherName, schedule: d.schedule || "", classLink: d.classLink || "", status: "active" } };
+    teacherId: d.teacherId, teacherName, schedule: d.schedule || "", classLink: d.classLink || "",
+    monthlyFee: Number(d.monthlyFee) || 0, feeCurrency: d.feeCurrency || "BDT", status: "active" } };
 }
 function enrollmentDoneText(verb, name, built){
   const p = built.payload;
@@ -1964,25 +2482,162 @@ async function handleAct(act, id, ds){
     if (act === "session-attend") { openAttendance(id); }
     /* ---------- payments ---------- */
     if (act === "pay-add") {
+      if (!isAdmin()) return;
       if (!students().length) { toast("No active students yet.", true); return; }
-      const d = await formSheet("Record payment", "An invoice number is generated automatically.", [
+      const promise = formSheet("Record payment", "For money you have already received. An invoice number is generated automatically, and the student sees the month as paid with a downloadable receipt.", [
         F.sel("studentId","Student", studentOpts()),
+        `<label class="f"><span>Month</span><input type="month" name="month" value="${currentMonth()}" required /></label>`,
+        F.sel("type","What for", [["tuition","Monthly tuition"],["tip","Extra gift for teacher"],["other","Other"]]),
         F.num("amount","Amount",""),
-        F.sel("currency","Currency", [["USD","USD ($)"],["BDT","BDT (৳)"]]),
-        F.text("method","Method", "", "e.g. bKash, bank transfer, cash"),
-        F.sel("status","Status", [["paid","Paid"],["due","Due"],["pending","Pending"]]),
-        F.date("date","Date", todayStr()),
-        F.text("note","Note","","e.g. December fees")
+        F.sel("currency","Currency", [["BDT","BDT (৳)"],["USD","USD ($)"]]),
+        F.sel("method","Method", [["bKash","bKash"],["Nagad","Nagad"],["Bank transfer","Bank transfer"],["Cash","Cash"],["Other","Other"]]),
+        F.text("txnId","Transaction ID (optional)","","bKash / Nagad TrxID"),
+        F.sel("status","Status", [["paid","Paid"],["due","Not paid / due"],["pending","Pending"]]),
+        F.date("date","Date received", todayStr()),
+        F.text("note","Note (optional)","","e.g. paid through his father")
       ].join(""), "Save payment");
+      /* The agreed monthly fee fills itself in, so recording a normal
+         month is just: pick the student, save. */
+      const stuSel = $("[name=studentId]", sheet), amtEl = $("[name=amount]", sheet), curEl = $("[name=currency]", sheet);
+      const fillFee = () => { const f = feeForStudent(stuSel.value, state.enrollments);
+        if (f) { amtEl.value = f.amount; curEl.value = f.currency; } };
+      stuSel.addEventListener("change", fillFee); fillFee();
+      const d = await promise;
       if (!d) return;
       const invoiceNo = await nextInvoiceNo();
       await C("payments").add({ studentId: d.studentId, studentName: userName(d.studentId), amount: Number(d.amount)||0,
         currency: d.currency, method: d.method, status: d.status, date: d.date, note: d.note, invoiceNo,
-        createdAt: FieldValue.serverTimestamp() });
-      toast("Payment recorded — invoice " + invoiceNo + ".");
+        month: d.month || String(d.date || "").slice(0,7), type: d.type || "tuition", txnId: d.txnId || "",
+        submittedBy: "admin", verifiedBy: state.profile.name, createdAt: FieldValue.serverTimestamp() });
+      toast("Payment recorded for " + monthLabel(d.month) + " — invoice " + invoiceNo + ".");
     }
-    if (act === "pay-paid") { await C("payments").doc(id).update({ status: "paid" }); toast("Marked as paid."); }
+    if (act === "pay-approve") {
+      if (!isAdmin()) return;
+      const p0 = state.payments.find(x => x.id === id); if (!p0) return;
+      const upd = { status: "paid", verifiedBy: state.profile.name };
+      if (!p0.invoiceNo) upd.invoiceNo = await nextInvoiceNo();
+      await C("payments").doc(id).update(upd);
+      toast("Approved — " + (p0.studentName || "the student") + " now sees " + monthLabel(payMonth(p0)) + " as paid.");
+    }
+    if (act === "pay-reject") {
+      if (!isAdmin()) return;
+      if (!(await confirmDlg("Reject this payment?", "It stays in the list marked Rejected, and the month is not counted as paid. The student can submit it again.", "Reject payment"))) return;
+      await C("payments").doc(id).update({ status: "rejected", verifiedBy: state.profile.name });
+      toast("Payment rejected.");
+    }
+    if (act === "pay-proof") {
+      const p0 = (isStudent() ? famPayments() : state.payments).find(x => x.id === id);
+      if (!p0 || !safeImage(p0.proofImage)) return;
+      openSheet(`<h3>Payment slip — ${esc(p0.studentName || "")}</h3>
+        <p class="sub">${esc(monthLabel(payMonth(p0)))} · ${money(p0.amount, p0.currency)} · ${esc(p0.method || "")}${p0.txnId ? " · " + esc(p0.txnId) : ""}</p>
+        <img src="${safeImage(p0.proofImage)}" alt="Payment slip" style="width:100%;border-radius:10px;border:1px solid var(--line)"/>
+        <div class="row end" style="margin-top:12px"><button class="btn ghost" id="proofClose">Close</button></div>`);
+      $("#proofClose").onclick = closeSheet;
+    }
+    if (act === "pay-receipt") {
+      const p0 = (isStudent() ? famPayments() : state.payments).find(x => x.id === id);
+      if (p0 && p0.status === "paid") downloadReceipt(p0);
+    }
+    if (act === "pay-settings") {
+      if (!isAdmin()) return;
+      const st = state.paymentSettings || {};
+      openSheet(`<h3>Payment methods &amp; signature</h3>
+        <p class="sub">Students see these numbers in their Payments tab so they can pay from there. Leave anything you do not use blank — blank fields are hidden. Your signature photo appears on every receipt.</p>
+        <form id="paySettingsForm">
+        ${F.text("bkash","bKash number", st.bkash || "", "01XXX-XXXXXX")}
+        ${F.text("nagad","Nagad number", st.nagad || "", "01XXX-XXXXXX")}
+        ${F.text("bankName","Bank name", st.bankName || "", "e.g. Islami Bank Bangladesh")}
+        ${F.text("bankAccountName","Bank account name", st.bankAccountName || "", "")}
+        ${F.text("bankAccountNumber","Bank account number", st.bankAccountNumber || "", "")}
+        ${F.text("bankBranch","Branch", st.bankBranch || "", "")}
+        ${F.text("whatsapp","WhatsApp (shown on receipts)", st.whatsapp || "+880 1818-787900", "")}
+        ${F.text("founderName","Founder name (on receipts)", st.founderName || "Hafijur Rahman", "")}
+        <label class="f"><span>Founder signature photo ${safeImage(st.signatureImage) ? "(one is saved — choose a new one only to replace it)" : ""}</span>
+          <input type="file" id="sigFile" accept="image/*"/>
+          <small>Sign on white paper and photograph it straight on. It is shrunk automatically before saving.</small></label>
+        ${safeImage(st.signatureImage) ? `<img src="${safeImage(st.signatureImage)}" alt="Saved founder signature" style="max-height:70px;max-width:100%;border:1px solid var(--line);border-radius:9px;margin-bottom:12px"/>` : ""}
+        <div class="row end"><button type="button" class="btn ghost" id="psCancel">Cancel</button>
+        <button type="submit" class="btn">Save payment methods</button></div></form>`);
+      $("#psCancel").onclick = closeSheet;
+      $("#paySettingsForm").onsubmit = async e => {
+        e.preventDefault();
+        const data = {};
+        $$("#paySettingsForm [name]").forEach(el => { data[el.name] = el.value.trim(); });
+        try {
+          const f = $("#sigFile").files[0];
+          if (f) data.signatureImage = await compressImageFile(f);
+          await C("meta").doc("paymentSettings").set(data, { merge: true });
+          closeSheet(); toast("Payment methods saved — students see them in Payments.");
+        } catch(err){ toast(err.message || "Could not save that. Please try again.", true); }
+      };
+    }
+    if (act === "enr-fee") {
+      if (!isAdmin()) return;
+      const e0 = state.enrollments.find(x => x.id === id); if (!e0) return;
+      const d = await formSheet("Monthly fee — " + (e0.studentName || "") + " · " + (e0.courseName || ""),
+        "The agreed fee for this course. It fills itself in when a payment is recorded or the student pays, and the student sees it as the amount due.", [
+        `<label class="f"><span>Monthly fee</span><input type="number" name="monthlyFee" min="0" step="any" value="${esc(e0.monthlyFee || "")}" placeholder="e.g. 5000" /></label>`,
+        F.sel("feeCurrency","Currency", [["BDT","BDT (৳)"],["USD","USD ($)"]], e0.feeCurrency || "BDT")
+      ].join(""), "Save fee");
+      if (!d) return;
+      await C("enrollments").doc(id).update({ monthlyFee: Number(d.monthlyFee) || 0, feeCurrency: d.feeCurrency });
+      toast("Monthly fee saved.");
+    }
+    /* ---------- next class date (agreed pointer) ---------- */
+    if (act === "next-class") {
+      const pool = isStudent() ? famEnrollments() : state.enrollments;
+      const e0 = pool.find(x => x.id === id); if (!e0) return;
+      if (!canSetNextClass(e0)) { toast("This next class date was set by the teacher — please message the academy to change it.", true); return; }
+      const sid = e0.studentId || activeStudentId();
+      const tz = isStudent() ? studentTimezone(sid) : ((userById(sid) || {}).timezone || state.profile.timezone || "Asia/Dhaka");
+      const raw = String(e0.nextClassAt || "");
+      const local = raw && raw.length > 10 ? toLocalInput(new Date(raw)) : "";
+      openSheet(`<h3>Next class — ${esc(e0.courseName || "Class")}</h3>
+        <p class="sub">${esc(e0.studentName || "")}. Pick the date. Add a time only if the time is fixed — with no time, the card shows the date and “time to be confirmed”. The time you enter is your own local time; it is shown to the student in their timezone (${esc(tz)}).${isStudent() ? " If your teacher sets the date later, theirs is the one that stays." : " Once you set it, the student cannot change it."}</p>
+        <form id="nextClassForm">
+        <label class="f"><span>Date</span><input type="date" id="ncDate" required value="${esc(raw.length <= 10 ? raw : local.slice(0,10))}"/></label>
+        <label class="f"><span>Time (only if fixed)</span><input type="time" id="ncTime" value="${esc(e0.nextClassTimeFixed ? local.slice(11,16) : "")}"/></label>
+        <div class="row" style="justify-content:space-between">
+          <span>${e0.nextClassAt ? `<button type="button" class="btn danger" id="ncClear">Clear date</button>` : ""}</span>
+          <span class="row"><button type="button" class="btn ghost" id="ncCancel">Cancel</button>
+          <button type="submit" class="btn">Save next class</button></span></div></form>`);
+      $("#ncCancel").onclick = closeSheet;
+      const clearBtn = $("#ncClear");
+      if (clearBtn) clearBtn.onclick = async () => {
+        await C("enrollments").doc(id).update({ nextClassAt: "", nextClassTimeFixed: false, nextClassSetBy: "", nextClassSetByName: "" });
+        closeSheet(); toast("Next class date cleared.");
+      };
+      $("#nextClassForm").onsubmit = async e => {
+        e.preventDefault();
+        const date = $("#ncDate").value, time = $("#ncTime").value;
+        if (!date) return;
+        await C("enrollments").doc(id).update({
+          nextClassAt: time ? new Date(date + "T" + time + ":00").toISOString() : date,
+          nextClassTimeFixed: !!time,
+          nextClassSetBy: isAdmin() ? "admin" : isTeacher() ? "teacher" : "student",
+          nextClassSetByName: state.profile.name
+        });
+        closeSheet(); toast("Next class saved" + (time ? "." : " — time to be confirmed."));
+      };
+    }
+    if (act === "session-reschedule") {
+      const s0 = famSessions().find(x => x.id === id); if (!s0) return;
+      const sid = activeStudentId();
+      const d = await formSheet("Request reschedule", "This sends a message to the academy admin. The class stays where it is until the academy agrees and moves it.", [
+        F.area("reason","Why, and what time would suit you? (optional)","","e.g. school exam that day — Saturday morning would be better")
+      ].join(""), "Send request");
+      if (!d) return;
+      await C("admissions").add(Object.assign({}, requestStudentFields(sid), {
+        courseId: s0.courseId || "", courseName: s0.courseName || s0.title || "Class", mode: s0.mode || "group",
+        sessionId: s0.id, sessionDate: s0.startsAt ? s0.startsAt.toDate().toISOString() : "",
+        note: d.reason || "Reschedule requested from the panel",
+        status: "new", type: "reschedule-request", createdAt: FieldValue.serverTimestamp()
+      }));
+      toast("Reschedule request sent to the academy.");
+    }
+    if (act === "pay-paid") { if (!isAdmin()) return; await C("payments").doc(id).update({ status: "paid", verifiedBy: state.profile.name }); toast("Marked as paid."); }
     if (act === "pay-del") {
+      if (!isAdmin()) return;
       if (!(await confirmDlg("Delete this payment record?", "Invoice numbers of other payments do not change.", "Delete payment"))) return;
       await C("payments").doc(id).delete(); toast("Payment deleted.");
     }
@@ -2134,6 +2789,8 @@ function openAttendance(sessionId){
   openSheet(`<h3>Attendance — ${esc(s.title || s.courseName || "Class")}</h3>
     <p class="sub">${s.startsAt ? fmtDate(s.startsAt.toDate().toISOString()) : ""} · tap a status for each student, then save.</p>
     ${rows || `<p class="meta">This session has no students attached.</p>`}
+    <label class="f" style="margin-top:14px"><span>What was taught / homework (optional — students see this on the class)</span>
+      <textarea id="atNote" placeholder="e.g. Surah Al-Fil verses 1–3. Homework: memorise verse 4 and revise Al-Humazah.">${esc(s.sessionNote || "")}</textarea></label>
     <div class="row end" style="margin-top:12px"><button class="btn ghost" id="atCancel">Close</button>
     <button class="btn" id="atSave">Save attendance</button></div>`);
   const chosen = Object.assign({}, existing);
@@ -2150,11 +2807,12 @@ function openAttendance(sessionId){
       if (!chosen[sid]) return;
       batch.set(db.collection("attendance").doc(s.id + "_" + sid), {
         sessionId: s.id, studentId: sid, studentName: (s.studentNames||[])[i] || userName(sid),
-        status: chosen[sid], sessionTitle: s.title || s.courseName || "Class", courseName: s.courseName || "",
+        status: chosen[sid], sessionTitle: s.title || s.courseName || "Class", courseName: s.courseName || "", courseId: s.courseId || "",
         sessionStartsAt: s.dateStr || "", teacherId: s.teacherId || "", markedBy: state.profile.id,
         createdAt: FieldValue.serverTimestamp()
       }, { merge: true });
     });
+    batch.update(db.collection("sessions").doc(s.id), { sessionNote: $("#atNote").value.trim() });
     await batch.commit();
     closeSheet();
     toast("Attendance saved.");
