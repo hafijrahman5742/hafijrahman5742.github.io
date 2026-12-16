@@ -458,16 +458,15 @@
         </form>
 
         <form id="signupForm" class="hidden" autocomplete="on">
-          <label class="f"><span>Full name</span><input type="text" id="suName" required autocomplete="name" placeholder="Student or teacher name" /></label>
+          <label class="f"><span>Full name</span><input type="text" id="suName" required autocomplete="name" placeholder="Your full name" /></label>
           <label class="f"><span>I am joining as</span>
             <select id="suRole" required>
               <option value="student">Student</option>
-              <option value="teacher">Teacher</option>
               <option value="parent">Parent (registering a child)</option>
             </select>
           </label>
           <label class="f"><span>Email</span><input type="email" id="suEmail" required autocomplete="email" placeholder="you@example.com" /></label>
-          <label class="f"><span>Password</span><div class="pw-wrap"><input type="password" id="suPass" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters" /><button type="button" class="pw-toggle" data-pw-toggle="suPass" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path class="pw-slash" d="M4 4l16 16"/></svg></button></div></label>
+          <label class="f"><span>Password</span><div class="pw-wrap"><input type="password" id="suPass" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" /><button type="button" class="pw-toggle" data-pw-toggle="suPass" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path class="pw-slash" d="M4 4l16 16"/></svg></button></div></label>
           <label class="f"><span>Confirm password</span><div class="pw-wrap"><input type="password" id="suPassConfirm" required autocomplete="new-password" placeholder="Type the same password again" /><button type="button" class="pw-toggle" data-pw-toggle="suPassConfirm" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path class="pw-slash" d="M4 4l16 16"/></svg></button></div></label>
           <label class="f"><span>Phone / WhatsApp</span><input type="tel" id="suPhone" required autocomplete="tel" placeholder="+880 1XXX-XXXXXX" /></label>
           <div id="suParentFields" class="hidden">
@@ -479,7 +478,7 @@
           <div class="field"><span>Your timezone</span><div id="suTzMount"></div>
             <small>Class times are shown and scheduled in timezones — pick the one where the student lives.</small></div>
           <button class="btn block gold" type="submit" id="suBtn">Create account</button>
-          <p class="meta" style="margin:12px 0 0">New accounts are reviewed by the academy admin before they become active. The very first account created becomes the Admin automatically.</p>
+          <p class="meta" style="margin:12px 0 0">New accounts are reviewed by the academy admin before they become active.</p>
         </form>
       </div>
       <p class="foot">Rushd Academy — online Quran &amp; Arabic classes.<br/>First 3 trial classes are free, in group and one-to-one.</p>
@@ -493,11 +492,10 @@
         <p class="auth-sub" id="pendingMsg">Assalamu alaikum! Your account has been created and is waiting for approval by the academy admin. Once approved, you can log in and see your classes here.</p>
         <form id="completeForm" class="hidden" autocomplete="on" style="text-align:left">
           <div class="err" id="cpErr"></div>
-          <label class="f"><span>Full name</span><input type="text" id="cpName" required autocomplete="name" placeholder="Student or teacher name" /></label>
+          <label class="f"><span>Full name</span><input type="text" id="cpName" required autocomplete="name" placeholder="Your full name" /></label>
           <label class="f"><span>I am joining as</span>
             <select id="cpRole" required>
               <option value="student">Student</option>
-              <option value="teacher">Teacher</option>
               <option value="parent">Parent (registering a child)</option>
             </select>
           </label>
@@ -959,7 +957,7 @@ function friendlyAuthError(e){
   const c = (e && e.code) || "";
   if (c.includes("user-not-found") || c.includes("wrong-password") || c.includes("invalid-credential")) return "Email or password is not correct. Please check and try again.";
   if (c.includes("email-already-in-use")) return "This email already has an account. Please log in instead.";
-  if (c.includes("weak-password")) return "Password is too weak — use at least 6 characters.";
+  if (c.includes("weak-password")) return "Password is too weak — use at least 8 characters.";
   if (c.includes("invalid-email")) return "That email address does not look valid.";
   if (c.includes("network")) return "Network problem — check your connection and try again.";
   if (c.includes("too-many-requests")) return "Too many attempts. Please wait a little and try again.";
@@ -982,12 +980,12 @@ $$("[data-pw-toggle]").forEach(btn => {
 function syncSignupRole(){
   const isParentRole = $("#suRole").value === "parent";
   $("#suParentFields").classList.toggle("hidden", !isParentRole);
-  $("#suName").placeholder = isParentRole ? "Parent / guardian full name" : "Student or teacher name";
+  $("#suName").placeholder = isParentRole ? "Parent / guardian full name" : "Your full name";
 }
 $("#suRole").onchange = syncSignupRole;
 syncSignupRole();
 $("#cpRole").onchange = e => {
-  $("#cpName").placeholder = e.target.value === "parent" ? "Parent / guardian full name" : "Student or teacher name";
+  $("#cpName").placeholder = e.target.value === "parent" ? "Parent / guardian full name" : "Your full name";
 };
 
 $("#loginForm").addEventListener("submit", async e => {
@@ -1023,22 +1021,20 @@ $("#signupForm").addEventListener("submit", async e => {
   try {
     const cred = await auth.createUserWithEmailAndPassword($("#suEmail").value.trim(), $("#suPass").value);
     const uid = cred.user.uid;
-    let makeAdmin = false;
-    try { const any = await db.collection("users").limit(1).get(); makeAdmin = any.empty; } catch(_){}
     await db.collection("users").doc(uid).set({
       name: $("#suName").value.trim(),
       email: $("#suEmail").value.trim(),
-      role: makeAdmin ? "admin" : role,
+      role: role,
       phone: $("#suPhone").value.trim(),
       isChild: false,
       parentName: isParentRole ? parentName : "",
       parentPhone: isParentRole ? parentPhone : "",
       country: $("#suCountry").value.trim(),
       timezone: $("#suTz").value,
-      status: makeAdmin ? "active" : "pending",
+      status: "pending",
       createdAt: FieldValue.serverTimestamp()
     });
-    toast(makeAdmin ? "Welcome! You are the first account — you are now the Admin." : "Account created — waiting for admin approval.");
+    toast("Account created — waiting for admin approval.");
   } catch(err){ authErr(friendlyAuthError(err)); }
   btn.disabled = false; btn.textContent = "Create account";
 });
@@ -1051,24 +1047,22 @@ $("#completeForm").addEventListener("submit", async e => {
   if (!state.user) return;
   const btn = $("#cpBtn"); btn.disabled = true; btn.textContent = "Saving…";
   try {
-    // Same bootstrap rule as sign-up: the first profile ever becomes Admin.
-    let makeAdmin = false;
-    try { const any = await db.collection("users").limit(1).get(); makeAdmin = any.empty; } catch(_){}
+    // Profile completion: always pending until the admin approves.
     const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || "Asia/Dhaka";
     await db.collection("users").doc(state.user.uid).set({
       name: $("#cpName").value.trim(),
       email: state.user.email || "",
-      role: makeAdmin ? "admin" : $("#cpRole").value,
+      role: $("#cpRole").value,
       phone: $("#cpPhone").value.trim(),
       isChild: false,
       parentName: "",
       parentPhone: "",
       country: $("#cpCountry").value.trim(),
       timezone: tz,
-      status: makeAdmin ? "active" : "pending",
+      status: "pending",
       createdAt: FieldValue.serverTimestamp()
     });
-    toast(makeAdmin ? "Welcome! You are the first account — you are now the Admin." : "Profile completed — waiting for admin approval.");
+    toast("Profile completed — waiting for admin approval.");
     location.reload();
   } catch(err){
     cpErr(friendlyAuthError(err));
