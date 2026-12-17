@@ -1269,7 +1269,12 @@
           </div>
           <div class="reel-wrap">
             <div class="reel-frame">
-              <iframe loading="lazy" src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1580025377499898&show_text=false&width=320" width="320" height="569" style="border:none;overflow:hidden" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" title="Rushd Academy — Why Tajweed Matters (Facebook reel)"></iframe>
+              <div class="consent-placeholder" data-consent-placeholder>
+                <p>This video is hosted by Facebook, which may set cookies when it loads.</p>
+                <button type="button" class="consent-load-btn" data-consent-load>Load video</button>
+              </div>
+              
+              <iframe loading="lazy" data-consent-src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1580025377499898&show_text=false&width=320" width="320" height="569" style="border:none;overflow:hidden" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" title="Rushd Academy — Why Tajweed Matters (Facebook reel)"></iframe>
             </div>
             <p class="reel-link"><a href="https://www.facebook.com/reel/1580025377499898" target="_blank" rel="noopener">Watch on Facebook</a></p>
           </div>
@@ -2334,6 +2339,60 @@
           } catch (e) { /* silent */ }
         });
       }
+    </script>
+
+    <!-- Cookie consent (UK/EU): Facebook embeds load only after consent -->
+    <style>
+      .consent-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:linear-gradient(160deg,#0b5d3b,#0e9594);color:#fff;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+      .consent-placeholder p{margin:0;font-size:15px;line-height:1.55;max-width:260px}
+      .consent-load-btn{border:0;cursor:pointer;background:#fff;color:#0b5d3b;font-weight:700;font-size:15px;padding:11px 26px;border-radius:999px;font-family:inherit}
+      .consent-load-btn:hover{background:#eaf5ec}
+      .reel-frame{position:relative}
+      #cookie-banner{position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;max-width:640px;margin:0 auto;background:#fff;color:#12312a;border:1px solid #dcefe0;border-radius:16px;box-shadow:0 18px 50px rgba(11,93,59,.28);padding:18px 20px;font-family:"Plus Jakarta Sans",system-ui,sans-serif;display:none}
+      #cookie-banner.show{display:block}
+      #cookie-banner p{margin:0 0 14px;font-size:14.5px;line-height:1.6}
+      #cookie-banner a{color:#0b5d3b;font-weight:600}
+      .cookie-actions{display:flex;gap:10px;flex-wrap:wrap}
+      .cookie-actions button{cursor:pointer;border-radius:999px;padding:10px 22px;font-size:14.5px;font-weight:700;font-family:inherit}
+      #cookie-accept{border:0;background:#0b5d3b;color:#fff}
+      #cookie-accept:hover{background:#0e9594}
+      #cookie-decline{background:#fff;color:#0b5d3b;border:1.5px solid #0b5d3b}
+    </style>
+    <div id="cookie-banner" role="dialog" aria-label="Cookie consent">
+      <p>We use cookies to understand visits and to load videos from Facebook. The Facebook video loads only if you accept. See our <a href="#/privacy">Privacy Policy</a>.</p>
+      <div class="cookie-actions">
+        <button type="button" id="cookie-accept">Accept</button>
+        <button type="button" id="cookie-decline">Decline</button>
+      </div>
+    </div>
+    <script>
+      (function(){
+        var KEY='rushd-cookie-consent';
+        var choice=null;
+        try{choice=localStorage.getItem(KEY);}catch(e){}
+        function loadEmbeds(){
+          document.querySelectorAll('iframe[data-consent-src]').forEach(function(f){
+            f.src=f.getAttribute('data-consent-src');
+            f.removeAttribute('data-consent-src');
+          });
+          document.querySelectorAll('[data-consent-placeholder]').forEach(function(p){p.style.display='none';});
+        }
+        var banner=document.getElementById('cookie-banner');
+        if(choice==='accepted'){loadEmbeds();}
+        else if(choice!=='declined'&&banner){banner.classList.add('show');}
+        function decide(v){
+          try{localStorage.setItem(KEY,v);}catch(e){}
+          if(banner)banner.classList.remove('show');
+          if(v==='accepted')loadEmbeds();
+        }
+        var a=document.getElementById('cookie-accept');
+        var d=document.getElementById('cookie-decline');
+        if(a)a.addEventListener('click',function(){decide('accepted');});
+        if(d)d.addEventListener('click',function(){decide('declined');});
+        document.querySelectorAll('[data-consent-load]').forEach(function(b){
+          b.addEventListener('click',function(){decide('accepted');});
+        });
+      })();
     </script>
   </body>
 </html>
