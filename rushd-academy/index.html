@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="Rushd Academy — live one-to-one and small-group online Quran & Arabic classes for children and adults: Noorani Qaida, Quran Reading, Quran Hifz and Basic Arabic. Taught in Bengali and English by a student of Al-Azhar University. Your first 3 classes are completely free." />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://academy.rushdnetwork.com/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Rushd Academy — Online Quran &amp; Arabic Classes" />
+    <meta name="twitter:description" content="Live one-to-one online Quran &amp; Arabic classes for children and adults. First 3 classes completely free." />
+
     <meta property="og:title" content="Rushd Academy — Online Quran & Arabic Classes | First 3 Classes Free" />
     <meta property="og:description" content="Live 1-on-1 and group Quran & Arabic classes for children and adults, worldwide. Noorani Qaida, Quran Reading, Quran Hifz and Basic Arabic — first 3 classes free." />
     <meta property="og:type" content="website" />
@@ -728,6 +734,7 @@
       .lb-next { right: 10px; top: 50%; transform: translateY(-50%); }
       @media (max-width: 560px) { .lb-prev { left: 4px; } .lb-next { right: 4px; } .lb-btn { width: 42px; height: 42px; } }
     </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "EducationalOrganization", "name": "Rushd Academy", "url": "https://academy.rushdnetwork.com/", "logo": "https://academy.rushdnetwork.com/icon-512.png", "email": "rushdnetwork@gmail.com", "telephone": "+8801818787900", "founder": {"@type": "Person", "name": "Hafijur Rahman"}}, {"@type": "Course", "name": "Noorani Qaida", "url": "https://academy.rushdnetwork.com/#/course/noorani-qaida", "provider": {"@type": "EducationalOrganization", "name": "Rushd Academy", "url": "https://academy.rushdnetwork.com/"}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online"}}, {"@type": "Course", "name": "Quran Reading", "url": "https://academy.rushdnetwork.com/#/course/quran-reading", "provider": {"@type": "EducationalOrganization", "name": "Rushd Academy", "url": "https://academy.rushdnetwork.com/"}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online"}}, {"@type": "Course", "name": "Quran Hifz", "url": "https://academy.rushdnetwork.com/#/course/quran-hifz", "provider": {"@type": "EducationalOrganization", "name": "Rushd Academy", "url": "https://academy.rushdnetwork.com/"}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online"}}, {"@type": "Course", "name": "Basic Arabic", "url": "https://academy.rushdnetwork.com/#/course/arabic-beginner", "provider": {"@type": "EducationalOrganization", "name": "Rushd Academy", "url": "https://academy.rushdnetwork.com/"}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online"}}, {"@type": "Course", "name": "Basic Islam", "url": "https://academy.rushdnetwork.com/#/course/basic-islam", "provider": {"@type": "EducationalOrganization", "name": "Rushd Academy", "url": "https://academy.rushdnetwork.com/"}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online"}}]}</script>
   </head>
   <body>
     <div class="topbar">
@@ -1483,7 +1490,7 @@
                 <div class="form-grid">
                   <div class="field">
                     <label for="cfName" data-i18n="form.name">Your name</label>
-                    <input id="cfName" name="name" type="text" required autocomplete="name" />
+                    <input id="cfName" name="name" type="text" required maxlength="80" autocomplete="name" />
                   </div>
                   <div class="field">
                     <label for="cfTopic" data-i18n="form.topic">What is it about?</label>
@@ -1556,7 +1563,7 @@
                 </div>
                 <div class="field">
                   <label for="afStudent" data-i18n="adm.fStudent">Student's name</label>
-                  <input id="afStudent" type="text" required autocomplete="off" />
+                  <input id="afStudent" type="text" required maxlength="80" autocomplete="off" />
                 </div>
                 <div class="field">
                   <label for="afAge" data-i18n="adm.fAge">Student's age</label>
@@ -1564,19 +1571,19 @@
                 </div>
                 <div class="field">
                   <label for="afParent" data-i18n="adm.fParent">Parent's name (for child students)</label>
-                  <input id="afParent" type="text" autocomplete="off" />
+                  <input id="afParent" type="text" maxlength="80" autocomplete="off" />
                 </div>
                 <div class="field">
                   <label for="afPhone" data-i18n="adm.fPhone">Parent / contact WhatsApp number</label>
-                  <input id="afPhone" type="tel" autocomplete="tel" />
+                  <input id="afPhone" type="tel" maxlength="20" inputmode="tel" pattern="[+0-9 ()-]{6,20}" title="Please enter a valid phone / WhatsApp number" autocomplete="tel" />
                 </div>
                 <div class="field">
                   <label for="afTz" data-i18n="adm.fTz">Country &amp; time zone</label>
-                  <input id="afTz" type="text" placeholder="e.g. London, UK" />
+                  <input id="afTz" type="text" maxlength="60" placeholder="e.g. London, UK" />
                 </div>
                 <div class="field">
                   <label for="afTime" data-i18n="adm.fTime">Preferred class time</label>
-                  <input id="afTime" type="text" placeholder="e.g. Weekdays after 5 pm" />
+                  <input id="afTime" type="text" maxlength="80" placeholder="e.g. Weekdays after 5 pm" />
                 </div>
               </div>
               <div class="field" style="margin-top:.9rem">
@@ -1940,7 +1947,7 @@
           }
         };
 
-        var lang = 'en';
+        var lang = 'en'; try { var savedLang = localStorage.getItem('rushd-lang'); if (savedLang === 'bn' || savedLang === 'en') lang = savedLang; } catch (e) {}
         function courseText(c) { return COURSES[c][lang] || COURSES[c].en; }
 
         var historyCardEl = document.getElementById('historyCard');
@@ -2225,6 +2232,7 @@
 
         function applyLang(next) {
           lang = next;
+          try { localStorage.setItem('rushd-lang', next); } catch (e) {}
           document.documentElement.lang = next === 'bn' ? 'bn' : 'en';
           document.body.classList.toggle('lang-bn', next === 'bn');
           document.querySelectorAll('.lang-btn').forEach(function (b) {
@@ -2325,7 +2333,7 @@
           goAdmission(a.getAttribute('data-course'), a.getAttribute('data-mode'));
         });
 
-        renderCatalog();
+        applyLang(lang);
         route();
       })();
     </script>
