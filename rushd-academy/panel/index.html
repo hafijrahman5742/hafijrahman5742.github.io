@@ -1650,11 +1650,12 @@ function receiptHtml(p, courses){
   .foot{text-align:center;color:#737b75;font-size:13px;line-height:1.65;margin-top:36px;border-top:1px solid #e4ebe4;padding-top:16px}
   .foot b{color:#155b3b}
   @media(max-width:560px){.sheet{padding:26px 20px}h1{font-size:25px}.amount{font-size:25px}}
-  @media print{body{background:#fff;padding:0}.sheet{border:0;border-top:6px solid #155b3b;box-shadow:none;margin:0;max-width:none;border-radius:0}}
+  @page{size:A4;margin:14mm}
+  @media print{body{background:#fff;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet{border:0;border-top:6px solid #155b3b;box-shadow:none;margin:0;max-width:none;border-radius:0}}
 </style></head><body><div class="sheet">
   <div class="head"><div class="mark">R</div><h1>Rushd Academy</h1>
   <div class="sub">Online Quran &amp; Arabic Classes</div>
-  <div class="contact">academy.rushdnetwork.com · WhatsApp ${esc(st.whatsapp || "+880 1818-787900")}</div></div>
+  <div class="contact">academy.rushdnetwork.com · WhatsApp ${esc(st.whatsapp || "+880 1818-787900")}<br/>Please keep this receipt for your records.</div></div>
   <div class="title"><div><h2>Money Receipt</h2><div class="official">Official Payment Confirmation</div></div><div class="stamp">✓ PAID</div></div>
   <table>
     ${row("Receipt No.", "<b>" + esc(p.invoiceNo || "—") + "</b>")}
@@ -1664,7 +1665,7 @@ function receiptHtml(p, courses){
     ${row("Billing Period", "<b>" + esc(monthLabel(payMonth(p))) + "</b>")}
     ${row("Payment Type", esc(payTypeLabel(payType(p))))}
   </table>
-  <div class="amount-box"><div><div class="al">Total Amount Received</div><div class="aw">${esc(amountWords(p.amount))}${amountWords(p.amount) ? " " + esc(p.currency === "USD" ? "US Dollars" : "Bangladeshi Taka") + " Only" : ""}</div></div><div class="amount">${esc(money(p.amount, p.currency))} <small>${esc(p.currency || "")}</small></div></div>
+  <div class="amount-box"><div><div class="al">Total Amount Received</div><div class="aw">Balance due: ${esc(money(0, p.currency))} · ${esc(amountWords(p.amount))}${amountWords(p.amount) ? " " + esc(p.currency === "USD" ? "US Dollars" : "Bangladeshi Taka") + " Only" : ""}</div></div><div class="amount">${esc(money(p.amount, p.currency))} <small>${esc(p.currency || "")}</small></div></div>
   <div class="sign"><div>${sig ? `<img src="${sig}" alt="Founder's signature"/>` : ""}
     <div class="line"><div class="who">${esc(founder)}</div><div class="role">Founder &amp; Authorized Signatory, Rushd Academy</div></div></div></div>
   <div class="foot"><b>Thank you for choosing Rushd Academy.</b><br/>Jazakumullahu khayran for your trust and support.<br/>জাযাকুমুল্লাহ খাইরান — রুশদ একাডেমির সাথে থাকার জন্য ধন্যবাদ।<br/>academy.rushdnetwork.com · WhatsApp ${esc(st.whatsapp || "+880 1818-787900")}</div>
