@@ -1660,7 +1660,7 @@ function receiptHtml(p, courses){
   <table>
     ${row("Receipt No.", "<b>" + esc(p.invoiceNo || "—") + "</b>")}
     ${row("Issue Date", esc(fmtDate(p.date || todayStr())))}
-    ${row("Received From", "<b>" + esc(payName(p)) + "</b>")}
+    ${row("Received From", "<b>" + esc(payName(p) + (p.coversNames ? " & " + p.coversNames : "")) + "</b>")}
     ${row("Course", esc(courses))}
     ${row("Billing Period", "<b>" + esc(monthLabel(payMonth(p))) + "</b>")}
     ${row("Payment Type", esc(payTypeLabel(payType(p))))}
@@ -3257,6 +3257,7 @@ async function handleAct(act, id, ds){
         F.text("txnId","Transaction ID (optional)","","bKash / Nagad TrxID"),
         F.sel("status","Status", [["paid","Approved"],["due","Not Paid / Due"],["pending","Pending"]]),
         F.date("date","Date received", todayStr()),
+        F.text("coversNames","Also covers (sibling names, optional)","","e.g. Ayman — if one payment covers both children"),
         F.text("note","Note (optional)","","e.g. paid through his father")
       ].join(""), "Save payment");
       /* The agreed monthly fee fills itself in, so recording a normal
@@ -3269,7 +3270,7 @@ async function handleAct(act, id, ds){
       if (!d) return;
       const invoiceNo = await nextInvoiceNo();
       await C("payments").add({ studentId: d.studentId, studentName: userName(d.studentId), amount: Number(d.amount)||0,
-        currency: d.currency, method: d.method, status: d.status, date: d.date, note: d.note, invoiceNo,
+        currency: d.currency, method: d.method, status: d.status, date: d.date, note: d.note, coversNames: d.coversNames || "", invoiceNo,
         month: d.month || String(d.date || "").slice(0,7), type: d.type || "tuition", txnId: d.txnId || "",
         submittedBy: "admin", verifiedBy: state.profile.name,
         accountUid: (userById(d.studentId) || {}).guardianUid || d.studentId,
