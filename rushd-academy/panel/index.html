@@ -134,9 +134,9 @@
       nav.tabsbar button.on{background:var(--primary-bg);border-color:transparent;color:var(--on-primary);font-weight:700}
       nav.tabsbar button .n{background:var(--red);color:#fff;border-radius:999px;font-size:11px;padding:0 6px;margin-left:5px}
       .switcher{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-      .switcher button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:0;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;cursor:pointer;color:var(--ink);text-align:left;box-shadow:var(--shadow)}
-      .switcher button b{font-size:14.5px;line-height:1.25}
-      .switcher button span{font-size:11.5px;color:var(--muted);font-weight:600}
+      .switcher button{flex:1 1 140px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:2px solid var(--line);background:var(--card);border-radius:15px;padding:14px 18px;cursor:pointer;color:var(--ink);text-align:left;box-shadow:var(--shadow)}
+      .switcher button b{font-size:22px;font-weight:800;line-height:1.2}
+      .switcher button span{font-size:13px;color:var(--muted);font-weight:600}
       .switcher button.on{border-color:var(--green);background:var(--green-soft)}
       main{padding-top:16px}
       .view{display:none}
@@ -1142,7 +1142,7 @@ function startApp(){
   const p = state.profile;
   $("#whoName").innerHTML = esc(p.name) + " " + `<span class="chip ${p.role}">${esc(p.role.toUpperCase())}</span>`;
   $("#whoSub").textContent = p.email + (p.timezone ? " · " + p.timezone : "");
-  state.tab = isAdmin() ? "overview" : isTeacher() ? "t-sessions" : isParent() ? "s-children" : "s-home";
+  state.tab = isAdmin() ? "overview" : isTeacher() ? "t-sessions" : (isParent() || state.children.length) ? "s-children" : "s-home";
   showOnly("appView");
   buildTabs();
   // listeners — role-scoped queries (app-level isolation; Firestore is in test mode)
@@ -1196,7 +1196,7 @@ function tabsForRole(){
     ["t-sessions","Sessions"],["t-batches","My Batches"],["t-oto","One-to-One"],["t-attend","Attendance"],["t-announce","Announcements"]
   ];
   return [
-    ["s-home","My Classes"],["s-children","My Children"],["s-sessions","Sessions"],["s-attend","My Attendance"],["s-pay","Payments"],["s-trial","Free Trial"],["s-announce","Announcements"]
+    ["s-children","My Children"],["s-home","My Classes"],["s-sessions","Sessions"],["s-attend","My Attendance"],["s-pay","Payments"],["s-trial","Free Trial"],["s-announce","Announcements"]
   ];
 }
 function buildTabs(){
