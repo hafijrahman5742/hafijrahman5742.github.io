@@ -3511,7 +3511,7 @@ async function handleAct(act, id, ds){
       toast("Progress note saved.");
     }
     if (act === "guardian-note-add") {
-      const e0 = state.enrollments.find(x => x.id === id); if (!e0) return;
+      const e0 = famEnrollments().find(x => x.id === id) || state.enrollments.find(x => x.id === id); if (!e0) return;
       const d = await formSheet("Guardian note — " + e0.studentName, "The teacher will read this before the next class.", [
         F.area("text","Your note · আপনার নোট","","e.g. Please also teach this page tomorrow…"),
         `<label class="f"><span>Photo (optional) · ছবি</span><input type="file" name="photo" accept="image/*" /></label>`
