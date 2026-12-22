@@ -171,14 +171,21 @@
       .trial-session .meta{overflow-wrap:anywhere}
       .note-photo{display:block;margin:8px 0;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
       .note-photo img{display:block;width:100%;max-height:420px;object-fit:contain;background:#fff}
-      .note-next{margin-top:8px;padding:9px 11px;border-radius:10px;background:var(--gold-soft,#f7ecd2);font-size:14px}
+      .note-next{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--note-line);border-left:4px solid var(--gold,#c9a227)}
+      .note-next .nn-lbl{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--note-ink);margin-bottom:5px}
+      .note-next .nn-body{font-size:15px;line-height:1.55;font-weight:600}
+      .note-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--note-line)}
+      .note-head .nh-title{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--note-ink)}
+      .note-head .nh-date{font-size:12.5px;font-weight:700;background:var(--card);border:1px solid var(--note-line);border-radius:999px;padding:4px 12px;white-space:nowrap}
+      .note-body-txt{font-size:15.5px;line-height:1.65}
+      .note-foot{margin-top:12px;font-size:12.5px;color:var(--muted)}
       .child-band{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:20px 18px;color:#fff}
       .child-avatar{flex:none;width:58px;height:58px;border-radius:50%;background:#fff;color:#073d2c;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800}
       .child-name{color:#fff;font-size:29px;font-weight:800;margin:0;line-height:1.15;letter-spacing:-.01em}
       .child-sub{font-size:13.5px;color:rgba(255,255,255,.9);font-weight:600;margin-top:3px}
       .child-view-btn{font-size:16px;padding:13px 20px;border-radius:13px}
-      .note-date{font-size:14px;margin-bottom:8px}
-      .note-section-lbl{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--note-ink);margin-bottom:4px}
+      .note-date{display:none}
+      .note-section-lbl{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--note-ink);opacity:.75;margin-bottom:6px}
       .guardian-note{background:var(--sched-bg);border:1px solid var(--sched-line);border-radius:11px;padding:10px 12px;margin-top:9px;font-size:14px}
       .guardian-note .g-lbl{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--sched-ink);margin-bottom:4px}
       .note-item{background:var(--gold-soft);border-radius:9px;padding:9px 11px;font-size:13.5px;margin-top:8px}
@@ -1262,7 +1269,7 @@ const notesNewestFirst = e => (e.progressNotes || []).slice()
   .sort((a,b) => (dateOf(b.at) || 0) - (dateOf(a.at) || 0));
 function noteBodyHtml(n){
   const nd = n.date || (n.at ? String(n.at).slice(0,10) : "");
-  return `${nd ? `<div class="note-date">📅 Class date · ক্লাসের তারিখ: <b>${fmtDate(nd)}</b></div>` : ""}${n.text ? `<div class="note-section-lbl">✅ Today's progress · আজকের পড়া</div>${esc(n.text)}` : ""}${n.photo ? `<a class="note-photo" href="${esc(n.photo)}" target="_blank" rel="noopener"><img src="${esc(n.photo)}" alt="Lesson page photo" loading="lazy" /></a>` : ""}${n.next ? `<div class="note-next"><b>➡️ Next lesson · পরের পড়া</b><br/>${esc(n.next)}</div>` : ""}`;
+  return `<div class="note-head"><span class="nh-title">📝 Student notes · অগ্রগতি</span>${nd ? `<span class="nh-date">📅 ${fmtDate(nd)}</span>` : ""}</div>${n.text ? `<div class="note-section-lbl">Today's progress · আজকের পড়া</div><div class="note-body-txt">${esc(n.text)}</div>` : ""}${n.photo ? `<a class="note-photo" href="${esc(n.photo)}" target="_blank" rel="noopener"><img src="${esc(n.photo)}" alt="Lesson page photo" loading="lazy" /></a>` : ""}${n.next ? `<div class="note-next"><div class="nn-lbl">➡️ Next lesson · পরের পড়া</div><div class="nn-body">${esc(n.next)}</div></div>` : ""}`;
 }
 function guardianNotesHtml(e){
   const gs = (e.guardianNotes || []).slice().reverse();
@@ -1379,7 +1386,7 @@ function courseMiddleHtml(e, sid, fallbackLink){
         ? `<p><b>${esc(schedule)}</b></p><p class="meta">Regular class time — the exact next date is not set yet.</p>`
         : `<p class="meta">Next class time not set yet.</p>`;
   return `<div class="info-grid">
-    <div class="info-block notes"><div class="lbl">📝 Student notes / Last update · অগ্রগতি</div>
+    <div class="info-block notes">
       ${latest ? `<div class="note-text">${noteBodyHtml(latest)}</div><p class="meta" style="margin-top:4px">${esc(latest.by || "Teacher")} · ${fmtDT(latest.at)}</p>`
         : `<p class="meta">No update yet — your teacher will add progress after class.</p>`}
       ${notes.length > 1 ? `<details class="more-notes"><summary>Earlier updates (${notes.length - 1})</summary>${notes.slice(1).map(n => `<div class="note-item">${noteBodyHtml(n)}<div class="meta">${esc(n.by || "")} · ${fmtDT(n.at)}</div></div>`).join("")}</details>` : ""}
@@ -2214,7 +2221,7 @@ function vStudentChildren(){
     return `<div class="card course-card"><div class="child-band hue-${hueFor(c.name)}"><div style="display:flex;gap:14px;align-items:center;min-width:0"><div class="child-avatar">${esc((c.name || "?").trim().charAt(0).toUpperCase())}</div><div><h3 class="child-name">${esc(c.name)}</h3><div class="child-sub">${esc(es.map(e => e.courseName).filter(Boolean).join(" · ") || "Child profile")}</div></div></div><button class="btn gold child-view-btn" data-act="child-view" data-id="${c.id}">View ${esc(c.name.split(" ")[0])}'s panel ›</button></div>
       <div class="card-body"><p class="teacher-line">${c.dob ? "Born " + fmtDate(c.dob) + " · " : ""}${es.length ? es.length + " course(s): " + es.map(e => esc(e.courseName||"")).join(", ") : "Not enrolled in any course yet"}${c.note ? "<br/>" + esc(c.note) : ""}</p>
       <div class="info-grid">
-        <div class="info-block notes"><div class="lbl">📝 Student notes / Last update · অগ্রগতি</div>
+        <div class="info-block notes">
           ${upd ? `<div class="note-text">${noteBodyHtml(upd.note)}</div><p class="meta" style="margin-top:4px">${esc(upd.courseName)} · ${esc(upd.note.by || "Teacher")} · ${fmtDT(upd.note.at)}</p>`
             : `<p class="meta">No update yet — the teacher will add progress after class.</p>`}
           ${es.map(e => guardianNotesHtml(e)).join("")}
