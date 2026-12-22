@@ -177,6 +177,7 @@
       .child-name{color:#fff;font-size:29px;font-weight:800;margin:0;line-height:1.15;letter-spacing:-.01em}
       .child-sub{font-size:13.5px;color:rgba(255,255,255,.9);font-weight:600;margin-top:3px}
       .child-view-btn{font-size:16px;padding:13px 20px;border-radius:13px}
+      .note-date{font-size:14px;margin-bottom:8px}
       .note-section-lbl{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--note-ink);margin-bottom:4px}
       .guardian-note{background:var(--sched-bg);border:1px solid var(--sched-line);border-radius:11px;padding:10px 12px;margin-top:9px;font-size:14px}
       .guardian-note .g-lbl{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--sched-ink);margin-bottom:4px}
@@ -1260,7 +1261,8 @@ function dateOf(v){
 const notesNewestFirst = e => (e.progressNotes || []).slice()
   .sort((a,b) => (dateOf(b.at) || 0) - (dateOf(a.at) || 0));
 function noteBodyHtml(n){
-  return `${n.text ? `<div class="note-section-lbl">✅ Today's progress · আজকের পড়া</div>${esc(n.text)}` : ""}${n.photo ? `<a class="note-photo" href="${esc(n.photo)}" target="_blank" rel="noopener"><img src="${esc(n.photo)}" alt="Lesson page photo" loading="lazy" /></a>` : ""}${n.next ? `<div class="note-next"><b>➡️ Next lesson · পরের পড়া</b><br/>${esc(n.next)}</div>` : ""}`;
+  const nd = n.date || (n.at ? String(n.at).slice(0,10) : "");
+  return `${nd ? `<div class="note-date">📅 Class date · ক্লাসের তারিখ: <b>${fmtDate(nd)}</b></div>` : ""}${n.text ? `<div class="note-section-lbl">✅ Today's progress · আজকের পড়া</div>${esc(n.text)}` : ""}${n.photo ? `<a class="note-photo" href="${esc(n.photo)}" target="_blank" rel="noopener"><img src="${esc(n.photo)}" alt="Lesson page photo" loading="lazy" /></a>` : ""}${n.next ? `<div class="note-next"><b>➡️ Next lesson · পরের পড়া</b><br/>${esc(n.next)}</div>` : ""}`;
 }
 function guardianNotesHtml(e){
   const gs = (e.guardianNotes || []).slice().reverse();
@@ -3486,6 +3488,7 @@ async function handleAct(act, id, ds){
     if (act === "note-add") {
       const e0 = state.enrollments.find(x => x.id === id); if (!e0) return;
       const d = await formSheet("Progress note — " + e0.studentName, "The student (and parent) can read this in their panel.", [
+        F.date("date","Class date · ক্লাসের তারিখ", todayStr()),
         F.area("text","Today's progress · আজকের পড়া","","e.g. Alhamdulillah, finished this page well…"),
         `<label class="f"><span>Photo of the page taught (optional) · পড়ানো পেজের ছবি</span><input type="file" name="photo" accept="image/*" /></label>`,
         F.area("next","Next lesson · পরের পড়া","","e.g. Next: read page 12 and memorise Surah Al-Asr…")
@@ -3497,7 +3500,7 @@ async function handleAct(act, id, ds){
         catch(e){ toast("That photo could not be read. Please try another photo.", true); return; }
         if (photo.length > 450000) { toast("That photo is too large even after shrinking. Please crop it and try again.", true); return; }
       }
-      await C("enrollments").doc(id).update({ progressNotes: FieldValue.arrayUnion({ text: d.text.trim(), next: d.next.trim(), photo: photo, by: state.profile.name, at: new Date().toISOString() }) });
+      await C("enrollments").doc(id).update({ progressNotes: FieldValue.arrayUnion({ date: d.date || todayStr(), text: d.text.trim(), next: d.next.trim(), photo: photo, by: state.profile.name, at: new Date().toISOString() }) });
       toast("Progress note saved.");
     }
     if (act === "guardian-note-add") {
