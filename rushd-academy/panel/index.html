@@ -731,16 +731,19 @@ const fmtDate = iso => { if(!iso) return "—"; const d = new Date(iso.length<=1
 const fmtDT = ts => { if(!ts) return "—"; const d = ts.toDate ? ts.toDate() : new Date(ts); return isNaN(d) ? "—" : d.toLocaleString(undefined,{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}); };
 const money = (amt, cur) => (cur === "BDT" ? "৳" : "$") + Number(amt||0).toLocaleString();
 
-/* Shareable progress-note link: ?child=<studentId>&view=progress
-   (&enrollment=<id>&note=<saved-at> optional). The link carries NO
-   password or token — it only remembers where to land after the normal
-   login (and any password-reset detour in this tab); access is still
-   checked against the signed-in account's role and linked children. */
+/* Shareable progress link: the simple ?view=progress takes a guardian
+   to the panel; after her normal login she lands on My Children, where
+   all her children (e.g. both siblings) and their latest progress notes
+   already show together. The older ?child=<studentId>&view=progress
+   form still works for a single child. The link carries NO password or
+   token — it only remembers where to land after login (and any
+   password-reset detour in this tab); access is still checked against
+   the signed-in account's role and linked children. */
 let pendingProgressLink = null;
 try {
   const q = new URLSearchParams(location.search);
-  if (q.get("view") === "progress" && q.get("child")) {
-    pendingProgressLink = { child: q.get("child"), enrollment: q.get("enrollment") || "", note: q.get("note") || "" };
+  if (q.get("view") === "progress") {
+    pendingProgressLink = { child: q.get("child") || "", enrollment: q.get("enrollment") || "", note: q.get("note") || "" };
     sessionStorage.setItem("rushdProgressLink", JSON.stringify(pendingProgressLink));
   } else {
     const saved = sessionStorage.getItem("rushdProgressLink");
@@ -1449,11 +1452,19 @@ function render(){
 }
 
 /* ---- guardian progress link: copy + landing ---- */
-function guardianProgressLink(e, noteAt){
+/* One simple link for the guardian — siblings under one guardian need
+   no separate links: she logs in and My Children shows them all. */
+const guardianProgressLink = () => "https://academy.rushdnetwork.com/panel/?view=progress";
+function childProgressLink(e, noteAt){
   const latest = noteAt || ((notesNewestFirst(e)[0] || {}).at || "");
   return "https://academy.rushdnetwork.com/panel/?child=" + encodeURIComponent(e.studentId)
     + "&view=progress&enrollment=" + encodeURIComponent(e.id)
     + (latest ? "&note=" + encodeURIComponent(latest) : "");
+}
+function siblingNames(e){
+  const stu = state.users.find(u => u.id === e.studentId);
+  if (!stu || !stu.guardianUid) return [];
+  return state.users.filter(u => u.guardianUid === stu.guardianUid).map(u => u.name).filter(Boolean);
 }
 const guardianLinkBtnHtml = e => (isAdmin() || isTeacher()) && e.studentId
   ? `<button class="btn sm ghost" data-act="copy-guardian-link" data-id="${e.id}">🔗 Copy guardian link</button>` : "";
@@ -1469,18 +1480,27 @@ async function copyText(text){
   }
 }
 function showGuardianLinkSheet(e, noteAt){
-  const link = guardianProgressLink(e, noteAt);
+  const link = guardianProgressLink();
+  const sibs = siblingNames(e);
+  const who = sibs.length > 1
+    ? `One link is enough for ${esc(sibs.join(" and "))} — after login, My Children shows both children's progress together.`
+    : `After login she lands on My Children / My Classes and sees the latest progress there.`;
   openSheet(`<h3>Progress note saved ✓</h3>
-    <p class="sub">Send this link to the guardian. She logs in with her own ID and password, then lands straight on ${esc(e.studentName || "the student")}'s progress note.</p>
+    <p class="sub">Send this one link to the guardian. She opens it, logs in with her own ID and password, and sees today's progress in the panel. ${who}</p>
     <input class="guardian-link-input" id="guardianLinkInput" readonly value="${esc(link)}" />
     <div class="row end" style="margin-top:12px">
       <button class="btn ghost" id="guardianLinkDone">Done</button>
       <button class="btn gold" id="guardianLinkCopy">🔗 Copy guardian link</button>
-    </div>`);
+    </div>
+    <p class="meta" style="margin-top:10px">Only if you ever need a link for ${esc(e.studentName || "this student")} alone: <button class="btn sm ghost" id="guardianLinkCopyChild">Copy ${esc((e.studentName || "student").split(" ")[0])}-only link</button></p>`);
   $("#guardianLinkDone").onclick = closeSheet;
   $("#guardianLinkCopy").onclick = async () => {
     if (await copyText(link)) toast("Guardian link copied — paste it to the guardian.");
     else { $("#guardianLinkInput").select(); toast("Copy the link from the box above.", true); }
+  };
+  $("#guardianLinkCopyChild").onclick = async () => {
+    if (await copyText(childProgressLink(e, noteAt))) toast("Student-only link copied.");
+    else toast("Could not copy — please try again.", true);
   };
 }
 let progressLinkStartedAt = 0, progressLinkTimer = null;
@@ -1491,6 +1511,33 @@ function applyProgressLink(){
     progressLinkTimer = setTimeout(() => { if (pendingProgressLink) render(); }, 9500);
   }
   const link = pendingProgressLink, child = link.child;
+  /* Simple guardian link (?view=progress, no child): land on the normal
+     My Children page, where every child and latest note already shows. */
+  if (!child) {
+    if (isStudent()) {
+      if (isParent() || state.children.length) {
+        if (state.tab !== "s-children") { state.tab = "s-children"; render(); return; }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        toast(state.children.length > 1 ? "Here is today's progress for your children." : "Here is the latest progress.");
+        clearPendingProgressLink();
+        if (progressLinkTimer) clearTimeout(progressLinkTimer);
+        progressLinkStartedAt = 0;
+      } else if (Date.now() - progressLinkStartedAt > 6000) {
+        /* No children on this account (adult student) — own classes. */
+        if (state.tab !== "s-home") { state.tab = "s-home"; render(); return; }
+        clearPendingProgressLink();
+        if (progressLinkTimer) clearTimeout(progressLinkTimer);
+        progressLinkStartedAt = 0;
+      }
+      /* else: children may still be loading — wait for the next render */
+    } else {
+      toast("This is the guardian link — after login it opens the guardian's My Children page.");
+      clearPendingProgressLink();
+      if (progressLinkTimer) clearTimeout(progressLinkTimer);
+      progressLinkStartedAt = 0;
+    }
+    return;
+  }
   let access = false, targetTab = "", enrollment = null;
   const pickEnrollment = list => list.find(e => e.id === link.enrollment && e.studentId === child)
     || list.filter(e => e.studentId === child && (e.progressNotes || []).length)
