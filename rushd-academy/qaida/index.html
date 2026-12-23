@@ -1581,6 +1581,44 @@ input[type=color].swatchpick{width:44px;height:44px;border-radius:50%;border:3px
   .load-letters span,.load-ring::before,.load-mascot,.load-wave i,.load-fly .flyer,
   .load-stars span,.hero-spark{animation:none!important}
 }
+
+/* ===== hanging-lantern navigation: a little lantern swings to the
+   chapter / menu item you hover, tap or tab to and lights it with a
+   warm glow. Pointer-events:none — it never blocks a tap, and it
+   parks in a corner so Arabic letters and labels stay clear. ===== */
+.lantern-host{position:relative}
+.hang-lantern{position:absolute;left:0;top:0;width:46px;height:88px;z-index:30;
+  pointer-events:none;opacity:0;will-change:transform;
+  transition:transform .68s cubic-bezier(.22,1.35,.32,1),opacity .3s ease;
+  filter:drop-shadow(0 10px 14px rgba(120,70,0,.35))}
+.hang-lantern.show{opacity:1}
+.hang-lantern.no-trans{transition:none}
+.lantern-swing{position:relative;width:46px;height:88px;transform-origin:50% 0;
+  animation:lanternSway 3.4s ease-in-out infinite alternate}
+.lantern-swing.small{transform:scale(.8);transform-origin:50% 0}
+.hang-lantern.swinging .lantern-swing{animation:lanternSwing .9s cubic-bezier(.3,1.4,.4,1)}
+@keyframes lanternSway{from{rotate:-2.6deg}to{rotate:2.6deg}}
+@keyframes lanternSwing{0%{rotate:15deg}38%{rotate:-10deg}68%{rotate:5deg}100%{rotate:0deg}}
+.lantern-chain{width:3px;height:30px;margin:0 auto;border-radius:2px;
+  background:repeating-linear-gradient(180deg,#8A6D2F 0 4px,transparent 4px 7px)}
+.lantern-halo{position:absolute;left:50%;top:56px;width:104px;height:104px;
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,205,80,.55) 0%,rgba(255,180,50,.28) 42%,transparent 70%);
+  animation:lanternGlow 1.9s ease-in-out infinite alternate}
+@keyframes lanternGlow{from{opacity:.65;scale:.92}to{opacity:1;scale:1.08}}
+.lantern-body{display:block;margin:-2px auto 0}
+.corecard,.morecard,.gamecard,.letterchip,.carrier-chip,.pickbtn{
+  transition:transform .15s,box-shadow .35s,outline-color .35s}
+.lantern-lit{outline:3px solid rgba(255,194,31,.95);outline-offset:2px;
+  box-shadow:0 0 0 6px rgba(255,214,90,.35),0 18px 40px rgba(217,147,13,.38),
+  inset 0 0 46px rgba(255,196,64,.30)!important}
+.bottomnav button.lantern-lit,.brandbar button.lantern-lit,.cat-tab.lantern-lit,
+.toolbtn.lantern-lit,.stylebtn.lantern-lit,.actbtn.lantern-lit,.hbtn.lantern-lit,
+.letter-nav button.lantern-lit,.flinks a.lantern-lit{border-radius:999px}
+@media (prefers-reduced-motion:reduce){
+  .hang-lantern{transition:none}
+  .lantern-swing,.hang-lantern.swinging .lantern-swing,.lantern-halo{animation:none!important}
+}
 </style>
 </head>
 <body data-view="home">
@@ -4706,6 +4744,182 @@ document.addEventListener("keydown",function(e){
   else if(e.key==="f"||e.key==="F"){teachFullscreen()}
   else if(e.key==="t"||e.key==="T"){closeTeach()}
 });
+
+/* ================= hanging-lantern navigation =================
+   One little lantern per menu: chapter cards (home), game cards and
+   letter chips (chapter page), the bottom bar, the top bar, carrier
+   tabs/chips, writing-board tools and letter picker. It swings to the
+   item you hover, tap or tab to and lights it warm gold; leaving the
+   menu parks it back on the current/selected item. Decorative only:
+   aria-hidden, pointer-events:none, reduced-motion = instant, still. */
+var LANTERN_ITEM_SEL=".corecard,.morecard,.gamecard,.letterchip,"+
+  ".bottomnav button,.brandbar .langtoggle button,.brandbar .soundpill,"+
+  ".brandbar .teachpill,.cat-tab,.carrier-chip,.letterpick .pickbtn,"+
+  ".harakatrow .hbtn,.tool-row .stylebtn,.tool-row .actbtn,"+
+  ".stage-tools .toolbtn,.letter-nav button,.flinks a";
+var LANTERN_HOST_SEL=".coregrid,.moregrid,.gamegrid,.lettergrid,.bottomnav,"+
+  ".brandbar,.cat-tabs,.carrier-grid,.letterpick,.harakatrow,.tool-row,"+
+  ".stage-tools,.letter-nav,.flinks";
+var lanternSeq=0;
+function lanternSVG(){
+  lanternSeq++;
+  var g="lantGlass"+lanternSeq;
+  return '<svg class="lantern-body" width="46" height="58" viewBox="0 0 46 58" aria-hidden="true">'+
+  '<defs><radialGradient id="'+g+'" cx=".5" cy=".42" r=".75">'+
+  '<stop offset="0" stop-color="#FFF3C4"/><stop offset=".55" stop-color="#FFC21F"/>'+
+  '<stop offset="1" stop-color="#F08A00"/></radialGradient></defs>'+
+  '<circle cx="23" cy="4" r="3.2" fill="none" stroke="#8A6D2F" stroke-width="2.4"/>'+
+  '<path d="M10 16 L16 8 H30 L36 16 Z" fill="#4C1D95"/>'+
+  '<rect x="8" y="15" width="30" height="4.5" rx="2.2" fill="#FFC21F"/>'+
+  '<path d="M12 20 H34 L36.5 44 Q23 50 9.5 44 Z" fill="url(#'+g+')" stroke="#B45309" stroke-width="2"/>'+
+  '<path d="M17.5 20 L16 46 M28.5 20 L30 46" stroke="rgba(146,64,14,.55)" stroke-width="1.8" fill="none"/>'+
+  '<path d="M27.5 27.5a6.4 6.4 0 1 0 3.6 10.6 7.6 7.6 0 1 1-3.6-10.6z" fill="#7C2D12"/>'+
+  '<path d="M31 24.5l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" fill="#7C2D12"/>'+
+  '<rect x="10" y="47" width="26" height="4.5" rx="2.2" fill="#4C1D95"/>'+
+  '<circle cx="23" cy="55" r="2.6" fill="#FFC21F"/></svg>';
+}
+function lanternHostFor(item){
+  var host=item.closest(LANTERN_HOST_SEL);
+  if(!host&&item.parentElement&&item.parentElement!==app&&
+     item.parentElement!==document.body)host=item.parentElement;
+  return host;
+}
+function ensureLantern(host){
+  if(host._lantern)return host._lantern;
+  if(getComputedStyle(host).position==="static")host.classList.add("lantern-host");
+  var el=document.createElement("div");
+  el.className="hang-lantern";el.setAttribute("aria-hidden","true");
+  el.innerHTML='<div class="lantern-swing"><div class="lantern-halo"></div>'+
+    '<div class="lantern-chain"></div>'+lanternSVG()+"</div>";
+  host.appendChild(el);
+  host._lantern=el;
+  return el;
+}
+function lanternDefaultItem(host){
+  var items=host.querySelectorAll(LANTERN_ITEM_SEL);
+  for(var i=0;i<items.length;i++){
+    if(items[i].classList.contains("current")||
+       items[i].classList.contains("on"))return items[i];
+  }
+  return items[0]||null;
+}
+function moveLantern(item,instant){
+  if(!item||!document.contains(item))return;
+  var host=lanternHostFor(item);
+  if(!host)return;
+  var el=ensureLantern(host);
+  var hr=host.getBoundingClientRect(),ir=item.getBoundingClientRect();
+  if(!ir.width)return;
+  var relL=ir.left-hr.left,relT=ir.top-hr.top;
+  var x,y,small=false;
+  if(item.closest(".brandbar")){
+    /* hangs below the top bar, over the page edge, then fades away */
+    x=relL+ir.width/2-23;y=relT+ir.height-2;small=true;
+  }else if(item.closest(".bottomnav")||item.classList.contains("cat-tab")||
+           item.classList.contains("toolbtn")||item.classList.contains("stylebtn")||
+           item.classList.contains("actbtn")||item.classList.contains("hbtn")||
+           item.closest(".letter-nav")||item.closest(".flinks")){
+    /* floats above the pill, chain reaching up */
+    x=relL+ir.width/2-23;y=relT-84;small=true;
+  }else{
+    /* cards & chips: hangs in the top-right corner, clear of the
+       Arabic letter and the label */
+    x=relL+ir.width-40;y=relT-(item.classList.contains("gamecard")?54:32);
+    small=item.classList.contains("letterchip")||
+          item.classList.contains("carrier-chip")||
+          item.classList.contains("pickbtn");
+  }
+  x=Math.max(-14,Math.min(x,hr.width-32));
+  var changed=host._lanternItem!==item;
+  host._lanternItem=item;
+  host.querySelectorAll(".lantern-lit").forEach(function(n){
+    if(n!==item)n.classList.remove("lantern-lit")});
+  item.classList.add("lantern-lit");
+  el.querySelector(".lantern-swing").classList.toggle("small",small);
+  if(instant||prefersReduced())el.classList.add("no-trans");
+  el.style.transform="translate3d("+x+"px,"+y+"px,0)";
+  el.classList.add("show");
+  if(instant||prefersReduced()){
+    requestAnimationFrame(function(){el.classList.remove("no-trans")});
+  }else if(changed){
+    el.classList.remove("swinging");
+    void el.offsetWidth;
+    el.classList.add("swinging");
+    setTimeout(function(){el.classList.remove("swinging")},950);
+  }
+  if(item.closest(".brandbar")||item.closest(".bottomnav")){
+    /* bars float over page content, so their lantern visits on
+       hover/tap/focus and then fades instead of covering text */
+    clearTimeout(host._lanternHide);
+    host._lanternHide=setTimeout(function(){
+      el.classList.remove("show");
+      item.classList.remove("lantern-lit");
+      host._lanternItem=null;
+    },2200);
+  }
+}
+function parkLantern(host){
+  if(host.classList.contains("brandbar")||
+     host.classList.contains("bottomnav"))return;
+  var item=lanternDefaultItem(host);
+  if(item)moveLantern(item,true);
+}
+function setupLanterns(root){
+  (root||document).querySelectorAll(LANTERN_HOST_SEL).forEach(function(host){
+    if(host._lantern)return;
+    ensureLantern(host);
+    if(host.offsetParent===null&&getComputedStyle(host).position!=="fixed")return;
+    /* main menus show their lantern parked on the current item;
+       small tool rows keep theirs hidden until first hover/tap */
+    if(host.matches(".coregrid,.moregrid,.gamegrid,.lettergrid,"+
+                    ".carrier-grid,.letterpick"))parkLantern(host);
+  });
+  /* the lone Writing Board card sits outside the game grid */
+  (root||document).querySelectorAll(".gamecard").forEach(function(card){
+    var host=lanternHostFor(card);
+    if(host&&!host._lantern){ensureLantern(host);parkLantern(host)}
+  });
+}
+function repositionLanterns(){
+  document.querySelectorAll(".hang-lantern").forEach(function(el){
+    var host=el.parentElement;
+    if(host&&host._lanternItem)moveLantern(host._lanternItem,true);
+  });
+}
+document.addEventListener("pointerover",function(e){
+  var item=e.target.closest?e.target.closest(LANTERN_ITEM_SEL):null;
+  if(item)moveLantern(item,false);
+});
+document.addEventListener("pointerdown",function(e){
+  var item=e.target.closest?e.target.closest(LANTERN_ITEM_SEL):null;
+  if(item)moveLantern(item,false);
+});
+document.addEventListener("focusin",function(e){
+  var item=e.target.closest?e.target.closest(LANTERN_ITEM_SEL):null;
+  if(item)moveLantern(item,false);
+});
+document.addEventListener("pointerout",function(e){
+  if(e.pointerType&&e.pointerType!=="mouse"&&e.pointerType!=="pen")return;
+  var item=e.target.closest?e.target.closest(LANTERN_ITEM_SEL):null;
+  if(!item)return;
+  var host=lanternHostFor(item);
+  if(host&&(!e.relatedTarget||!host.contains(e.relatedTarget)))parkLantern(host);
+});
+window.addEventListener("resize",function(){
+  requestAnimationFrame(repositionLanterns)});
+if(document.fonts&&document.fonts.ready)
+  document.fonts.ready.then(function(){repositionLanterns()});
+var lanternObsQueued=false;
+new MutationObserver(function(){
+  if(lanternObsQueued)return;
+  lanternObsQueued=true;
+  requestAnimationFrame(function(){
+    lanternObsQueued=false;
+    setupLanterns(app);
+    setupLanterns(document.body);
+  });
+}).observe(document.body,{childList:true,subtree:true,
+  attributes:true,attributeFilter:["hidden"]});
 
 /* ================= start ================= */
 loadProgress();
