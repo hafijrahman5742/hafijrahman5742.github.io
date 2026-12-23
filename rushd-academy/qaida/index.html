@@ -1110,6 +1110,33 @@ footer .flinks{margin:.9rem 0 .3rem}
 .giftbox .prize,.stretchword,.seqcard:not(.mystery),.bigtile .bigletters,.hcard .ar,
 .stage h3.prompt .ar{color:var(--ink)!important}
 .huge-letter{animation:none}
+/* book style: the letter carrying a Shaddah is pink */
+.sh{color:#D9006C}
+/* home chapter cards: glyph sits in a full-width banner (never wraps or
+   spills onto the title), chapter number is a pill beside a big title */
+.morecard{padding:.85rem}
+.morecard .moretop{display:block}
+.moretile{width:100%;height:98px;border-radius:18px;overflow:hidden;white-space:nowrap;
+  line-height:1.55;font-size:3.1rem;padding:.15rem .35rem}
+.moretile.long{font-size:2.35rem}
+.moretile.xlong{font-size:1.95rem}
+.moretile.huge>span{transform:translateY(16%) scale(2.4)}
+.morecard h3{margin:.75rem 0 .15rem;font-size:1.28rem;line-height:1.25}
+.morecard .moresub{font-size:.98rem;line-height:1.4}
+.morenum{display:inline-block;vertical-align:2px;background:var(--pastel,#FDE6F1);
+  color:var(--tilecol,#7C2D12);border-radius:999px;padding:.05rem .55rem;
+  font-size:.85rem;font-weight:800;margin-right:.45rem}
+.corecard h3{font-size:1.28rem}
+.corecard .coresub{font-size:.98rem}
+@media(max-width:560px){
+  .morecard{padding:.75rem}
+  .moretile{height:88px;font-size:2.9rem}
+  .moretile.long{font-size:2.15rem}
+  .moretile.xlong{font-size:1.8rem}
+  .morecard h3,.corecard h3{font-size:1.22rem}
+  .morecard .moresub,.corecard .coresub{font-size:.94rem}
+}
+@media(min-width:820px){.moretile{height:104px}}
 /* phones: no constant bobbing/floating (attention + Meet blur) */
 @media(max-width:640px){
   .float-tile,.hero-circle,.balloon,.numbubble,.mini-cloud,.carrier-box .bob,
@@ -1816,14 +1843,19 @@ CHAPTERS.push(
     ["مُعَلِّمٌ","mu'allimun — teacher","শিক্ষক"],["جَنَّةٌ","jannatun — Paradise","জান্নাত"]])},
   games:stdGames("match")},
  {id:22,icon:"مُحَمَّدٌ",col:"#7C2D12",title:"Two Shaddahs",bn:"দুই শাদ্দাহর শব্দ",
-  desc:"এক শব্দে দুইটা শাদ্দাহ: মুহাম্মাদুন, মুদ্দাছ্ছিরুন, মুযযাম্মিলুন। দুইটাই জোর দিয়ে পড়ো।",
+  desc:"বইয়ের ৫৯ নম্বর পেজ (Chapter Five, Lesson Four — Two Letters with Shaddahs) এর ১২টি শব্দ প্রথমে, বইয়ের ক্রমেই: ইউবাত্তিকুন্না, লুজ্জিয়্যিন, মুদ্দাছ্ছিরুন… গোলাপি হরফগুলোতেই শাদ্দাহ — দুইটাই জোর দিয়ে পড়ো।",
   items:function(){return wordItems([
-    ["مُحَمَّدٌ","Muhammadun","মুহাম্মাদ (সা.)"],["مُدَّثِّرٌ","muddaththirun — wrapped one","চাদরে আবৃত"],
-    ["مُزَّمِّلٌ","muzzammilun — wrapped one","কম্বলে আবৃত"],["يَذَّكَّرُ","yadhdhakkaru — he remembers","সে উপদেশ নেয়"],
-    ["يَشَّقَّقُ","yashshaqqaqu — it splits","তা ফেটে যায়"],["تَزَّكَّى","tazzakka — he purifies","সে পবিত্র হয়"],
-    ["ٱلْمُصَّدِّقِينَ","al-mussaddiqin — the charitable","দানশীলগণ"],["إِنَّ ٱللَّهَ","inna Allaha — indeed Allah","নিশ্চয় আল্লাহ"],
-    ["إِنَّ ٱلَّذِينَ","inna alladhina — indeed those","নিশ্চয় যারা"],["إِنَّ رَبَّكَ","inna rabbaka — indeed your Lord","নিশ্চয় তোমার রব"],
-    ["أَنَّ ٱللَّهَ","anna Allaha — that Allah","যে আল্লাহ"],["إِنَّ مُحَمَّدًا","inna Muhammadan","নিশ্চয় মুহাম্মাদকে"]])},
+    ["يُبَتِّكُنَّ","yubattikunna — they will surely cut","অবশ্যই কেটে ফেলবে"],["لُجِّيٍّ","lujjiyyin — deep (sea)","গভীর (সমুদ্র)"],
+    ["مُدَّثِّرٌ","muddaththirun — wrapped one","চাদরে আবৃত"],["سَيَذَّكَّرُ","sayadhdhakkaru — he will take heed","সে শীঘ্রই উপদেশ নেবে"],
+    ["ذُرِّيَّةٌ","dhurriyyatun — offspring","সন্তানসন্ততি"],["مُزَّمِّلٌ","muzzammilun — wrapped one","কম্বলে আবৃত"],
+    ["يَمَسَّنَّ","yamassanna — it will surely touch","অবশ্যই স্পর্শ করবে"],["يَشَّقَّقُ","yashshaqqaqu — it splits","তা ফেটে যায়"],
+    ["يَصَّعَّدُ","yassa''adu — he climbs with difficulty","কষ্টে উপরে ওঠে"],["يَطَّوَّفَ","yattawwafa — he goes around","সে তাওয়াফ করে"],
+    ["لَأُضِلَّنَّهُمْ","la-udillannahum — I will surely mislead them","আমি অবশ্যই তাদের পথভ্রষ্ট করব"],["أَتَّمِهِنَّ","atammihinna","আতাম্মিহিন্না"],
+    ["مُحَمَّدٌ","Muhammadun","মুহাম্মাদ (সা.)"],["يَذَّكَّرُ","yadhdhakkaru — he remembers","সে উপদেশ নেয়"],
+    ["تَزَّكَّى","tazzakka — he purifies","সে পবিত্র হয়"],["ٱلْمُصَّدِّقِينَ","al-mussaddiqin — the charitable","দানশীলগণ"],
+    ["إِنَّ ٱللَّهَ","inna Allaha — indeed Allah","নিশ্চয় আল্লাহ"],["إِنَّ ٱلَّذِينَ","inna alladhina — indeed those","নিশ্চয় যারা"],
+    ["إِنَّ رَبَّكَ","inna rabbaka — indeed your Lord","নিশ্চয় তোমার রব"],["أَنَّ ٱللَّهَ","anna Allaha — that Allah","যে আল্লাহ"],
+    ["إِنَّ مُحَمَّدًا","inna Muhammadan","নিশ্চয় মুহাম্মাদকে"]]).map(function(it){it.hl=1;return it})},
   games:stdGames("")},
  {id:32,icon:"قَالَ",col:"#0369A1",title:"Madd Words",bn:"মাদ্দের উদাহরণ শব্দ",
   desc:"বইয়ের উদাহরণ পেজ: লম্বা আওয়াজের শব্দ পড়ো — কালা, কানা, বাবুন, নূরুন…",
@@ -2056,7 +2088,7 @@ var CHAPTER_EN={
  19:{sub:"Hamzah Maddudah & Alif Maqsurah",desc:"آ is Hamzah with a long Alif. ى at the end of a word is read like Alif: Musa (مُوسَى)."},
  20:{sub:"Sukoon on every letter",desc:"Sukoon ( ْ ) stops the letter with no extra sound: ab, at, ath… read every letter."},
  21:{sub:"Sukoon example words",desc:"Book example page: masjidun, maktabun, yaktubu…"},
- 22:{sub:"Two Shaddahs in one word",desc:"Two Shaddahs together: Muhammadun, muddaththirun, muzzammilun. Press both strongly."},
+ 22:{sub:"Two Shaddahs in one word",desc:"Book page 59 (Chapter Five, Lesson Four — Two Letters with Shaddahs): its 12 words come first, in book order. The pink letters carry the Shaddahs — press both strongly."},
  23:{sub:"Reading two words",desc:"Read two words together: bismillah, alhamdu lillah, rabbi al-'alamin…"},
  24:{sub:"Reading three words",desc:"Read three words together: qul huwa Allah, ihdina as-sirata al-mustaqim…"},
  25:{sub:"Reading four words & text",desc:"The last reading lesson: whole verses from Al-Fatihah, Al-Ikhlas and Al-Kawthar."},
@@ -2100,6 +2132,17 @@ function gameDesc(g,d){return state.lang==="en"?(GAME_DESC_EN[g.id]||d.desc):d.d
 /* ================= helpers ================= */
 function $(s,r){return (r||document).querySelector(s)}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+/* wrap every letter that carries a Shaddah (base letter + its marks) in pink, like the book */
+function shHTML(s){
+  s=String(s);var out="",i=0;
+  while(i<s.length){
+    var cluster=s.charAt(i);i++;
+    while(i<s.length&&/[\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED]/.test(s.charAt(i))){cluster+=s.charAt(i);i++}
+    out+=cluster.indexOf("\u0651")>=0?'<span class="sh">'+esc(cluster)+"</span>":esc(cluster);
+  }
+  return out;
+}
+function itemHTML(it){return it.hl?shHTML(it.d):esc(it.d)}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function sample(a,n){return shuffle(a).slice(0,Math.min(n,a.length))}
@@ -2314,7 +2357,7 @@ var HOME_META={
  19:{en:"آ and ى",bn:"আ ও আলিফ মাকসূরাহ",ensub:"17 examples",bnsub:"১৭টি উদাহরণ",tile:"آ ى",pastel:"#F2E7FD",edge:"#A78BFA",tilecol:"#6D28D9"},
  20:{en:"Sukoon",bn:"সুকূন",ensub:"27 letters · أَبْ أَتْ",bnsub:"২৭টি হরফ · আব্ আত্",tile:"أَبْ",pastel:"#DCF4E6",edge:"#4ADE80",tilecol:"#166534"},
  21:{en:"Sukoon Words",bn:"সুকূনের শব্দ",ensub:"18 words",bnsub:"১৮টি শব্দ",tile:"مَسْجِدٌ",pastel:"#DFF5E3",edge:"#4ADE80",tilecol:"#14532D"},
- 22:{en:"Two Shaddahs",bn:"দুই শাদ্দাহ",ensub:"12 examples",bnsub:"১২টি উদাহরণ",tile:"مُحَمَّدٌ",pastel:"#FFE8D6",edge:"#FFA94D",tilecol:"#9A3412"},
+ 22:{en:"Two Shaddahs",bn:"দুই শাদ্দাহ",ensub:"21 examples",bnsub:"২১টি উদাহরণ",tile:"مُحَمَّدٌ",pastel:"#FFE8D6",edge:"#FFA94D",tilecol:"#9A3412"},
  23:{en:"Two Words",bn:"দুই শব্দ পড়া",ensub:"12 phrases",bnsub:"১২টি জোড়া শব্দ",tile:"بِسْمِ ٱللَّهِ",pastel:"#EFE8FF",edge:"#A78BFA",tilecol:"#581C87"},
  24:{en:"Three Words",bn:"তিন শব্দ পড়া",ensub:"10 phrases",bnsub:"১০টি বাক্যাংশ",tile:"قُلْ هُوَ ٱللَّهُ",pastel:"#E6E7FF",edge:"#818CF8",tilecol:"#3730A3"},
  25:{en:"Reading Text",bn:"পাঠ পড়া",ensub:"Fatihah · Ikhlas · Kawthar",bnsub:"ফাতিহা · ইখলাস · কাউসার",tile:"ٱلْفَاتِحَة",pastel:"#E2F6E8",edge:"#4ADE80",tilecol:"#14532D"},
@@ -2365,12 +2408,12 @@ function renderHome(){
   }
   function moreCard(c){
     var m=HOME_META[c.id];
-    var tile=m.tile||c.icon;var long=(tile.length>2?" long":"")+(c.id===15?" huge":"");
+    var tile=m.tile||c.icon;
+    var long=(tile.length>=9?" xlong":tile.length>4?" long":"")+(c.id===15?" huge":"");
     return '<button class="morecard'+(c.id===currentId?" current":"")+'" data-ch="'+c.id+'" '+
     'aria-label="Chapter '+chapterNum(c)+": "+esc(m.en)+'" style="--pastel:'+m.pastel+';--edge:'+m.edge+';--tilecol:'+(m.tilecol||m.pill)+'">'+
-     '<span class="moretop"><span class="moretile'+long+'" aria-hidden="true"><span>'+esc(tile)+'</span></span>'+
-    '<span class="morenum">#'+chapterNum(c)+"</span></span>"+
-    "<h3>"+esc(T(m.bn,m.en))+"</h3>"+
+     '<span class="moretop"><span class="moretile'+long+'" aria-hidden="true"><span>'+(c.id===22?shHTML(tile):esc(tile))+'</span></span></span>'+
+    '<h3><span class="morenum">#'+chapterNum(c)+"</span>"+esc(T(m.bn,m.en))+"</h3>"+
     '<span class="moresub">'+esc(T(m.bnsub,m.ensub))+"</span></button>";
   }
   var coreIds=[1,2,3,4,5,16],moreIds=CHAPTERS.map(function(c){return c.id});
@@ -2536,7 +2579,7 @@ function renderChapter(){
   var chips=items.map(function(it,i){
     return '<button class="letterchip" data-item="'+i+'" aria-label="'+esc(it.name)+'" title="'+esc(it.name)+
       '" style="background:color-mix(in srgb,'+it.col+' 13%,#fff);border-color:color-mix(in srgb,'+it.col+' 28%,#fff)">'+
-      '<span class="ar" style="color:color-mix(in srgb,'+it.col+' 70%,#1F2A56);font-size:'+(it.d.length>14?"1.05rem":it.d.length>8?"1.45rem":it.d.length>4?"1.9rem":"2.5rem")+'">'+esc(it.d)+"</span><small>"+esc(itemName(it))+"</small></button>";
+      '<span class="ar" style="color:color-mix(in srgb,'+it.col+' 70%,#1F2A56);font-size:'+(it.d.length>14?"1.05rem":it.d.length>8?"1.45rem":it.d.length>4?"1.9rem":"2.5rem")+'">'+itemHTML(it)+"</span><small>"+esc(itemName(it))+"</small></button>";
   }).join("");
   var gameCards=c.games.map(function(g){
     var d=gameDisplay(g);
@@ -2557,7 +2600,7 @@ function renderChapter(){
   '<div class="headcard chapterhead"><button class="backbtn" id="backHome">← '+T("সব অধ্যায়","All chapters")+"</button>"+
   '<h1 class="page-title">'+esc(c.title)+"</h1>"+
   '<p class="page-sub">Chapter '+chapterNum(c)+" / "+CHAPTERS.length+" · "+esc(chapterSub(c))+"</p></div>"+
-  '<div class="bigtile"><div class="bigletters" aria-hidden="true">'+esc(c.icon)+"</div>"+
+  '<div class="bigtile"><div class="bigletters" aria-hidden="true">'+(c.id===22?shHTML(c.icon):esc(c.icon))+"</div>"+
   '<div class="bigstars">★ '+state.chapterStars[c.id]+"</div></div>"+
   '<p class="chdesc">'+esc(chapterDesc(c))+"</p>"+
   harakatCards+
@@ -2899,7 +2942,7 @@ GAMES.cloud=function(stage,items,startIndex,opts){
     '<span class="mini-cloud drifter" style="width:84px;height:24px;left:4%;top:12%"></span>'+
     '<span class="mini-cloud drifter" style="width:64px;height:19px;right:14%;bottom:12%;animation-delay:1.1s"></span>'+
     '<div class="letter-scene c-'+car.id+' enter-'+car.id+'" id="scene">'+
-      '<button class="huge-letter '+lenCls+'" id="letterBtn" aria-label="'+esc(it.name+" — "+T("শুনতে চাপ দাও","tap to hear"))+'">'+esc(it.d)+"</button>"+
+      '<button class="huge-letter '+lenCls+'" id="letterBtn" aria-label="'+esc(it.name+" — "+T("শুনতে চাপ দাও","tap to hear"))+'">'+itemHTML(it)+"</button>"+
       '<div class="carrier-box">'+carrierSVG(car.id,it.col)+"</div></div>"+
     '<div class="cloudname"><div class="lname hideable">'+esc(itemName(it))+"</div>"+
     '<div class="lsub bn hideable">'+esc(it.sub)+"</div></div></div>"+
@@ -3035,7 +3078,7 @@ GAMES.recognize=function(stage,items){
     '<span style="font-size:.72em;color:var(--muted)">'+T("Which one is "+esc(target.name)+"?","Tap the correct one!")+"</span></h3>"+
     '<div class="center">'+hearBtn(target.say,T("শুনে বেছে নাও","Listen and choose"))+"</div>"+
     '<div class="options">'+opts.map(function(o,i){
-      return '<button class="opt" data-i="'+i+'" aria-label="'+esc(o.name)+'"><span class="ar">'+esc(o.d)+"</span></button>"}).join("")+"</div>"+
+      return '<button class="opt" data-i="'+i+'" aria-label="'+esc(o.name)+'"><span class="ar">'+itemHTML(o)+"</span></button>"}).join("")+"</div>"+
     '<div class="feedback" role="status" aria-live="polite"></div><div id="nextSlot"></div>';
     var done=false;
     stage.querySelectorAll(".opt").forEach(function(btn){
@@ -3419,7 +3462,7 @@ function teachDraw(){
   var lenCls=it.d.length<=2?"len-s":(it.d.length===3?"len-m":(it.d.length<=8?"len-l":(it.d.length<=14?"len-l2":"len-xl")));
   var letter=$("#teachLetter");
   letter.className="teach-letter "+lenCls;
-  letter.textContent=it.d;
+  letter.innerHTML=itemHTML(it);
   $("#teachProgress").textContent=(teach.idx+1)+" / "+teach.items.length;
   $("#teachNameMain").textContent=itemName(it);
   $("#teachNameSub").textContent=it.sub;
