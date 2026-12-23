@@ -483,23 +483,36 @@ nav.tabsbar button.lantern-lit{box-shadow:0 0 0 1px rgba(255,190,70,.65),0 4px 1
 
       nav.tabsbar{position:relative;padding-top:36px}
     
-/* ===== Glass login: WHITE transparent glass (2026-12-23 correction) ===== */
+/* ===== Glass login: CLEAR transparent glass, like real glass (2026-12-23 correction 2) ===== */
+/* Card is truly see-through: backdrop scenery shows through it, only glass edge/highlight/reflection on top. */
 #authView{position:relative;isolation:isolate;overflow:hidden;color:#1c2420;
-  --g-accent:#c9a227;--g-accent2:#e8cf7a;--g-ink:#1c2420;--g-muted:rgba(28,36,32,.68);
-  --g-card:rgba(255,255,255,.55);--g-input:rgba(255,255,255,.72);--g-line:rgba(255,255,255,.85);
-  background:radial-gradient(760px 460px at 50% -12%,rgba(245,197,66,.20),transparent 62%),
-    linear-gradient(165deg,#ffffff 0%,#f7f5ee 55%,#f1efe7 100%)}
-#authView[data-gtheme="gold"]{--g-accent:#b8860b;--g-accent2:#f5c542;
-  --g-card:rgba(255,251,238,.58);--g-input:rgba(255,253,246,.78);
-  background:radial-gradient(760px 460px at 50% -12%,rgba(245,197,66,.34),transparent 62%),
-    linear-gradient(165deg,#fffdf4 0%,#faf3dd 55%,#f5ecd2 100%)}
-#authView[data-gtheme="dark"]{--g-accent:#c9a227;--g-accent2:#e8cf7a;
-  --g-card:rgba(255,255,255,.62);--g-input:rgba(255,255,255,.80);
-  background:radial-gradient(760px 460px at 50% -12%,rgba(245,197,66,.16),transparent 62%),
-    linear-gradient(165deg,#f4f4f2 0%,#e9eae7 55%,#dedfdb 100%)}
-#authView::before{content:"";position:absolute;inset:-40%;z-index:-2;pointer-events:none;opacity:.07;
-  background-image:repeating-linear-gradient(45deg,transparent 0 34px,rgba(120,110,80,.8) 34px 35px,transparent 35px 70px),
-    repeating-linear-gradient(-45deg,transparent 0 34px,rgba(120,110,80,.8) 34px 35px,transparent 35px 70px);
+  --g-accent:#b8860b;--g-accent2:#f5c542;--g-ink:#17211b;--g-muted:rgba(23,33,27,.72);
+  --g-card:rgba(255,255,255,.16);--g-input:rgba(255,255,255,.22);--g-line:rgba(255,255,255,.65);
+  background:
+    radial-gradient(340px 340px at 12% 22%,rgba(245,197,66,.55),transparent 65%),
+    radial-gradient(420px 420px at 88% 78%,rgba(94,140,110,.50),transparent 65%),
+    radial-gradient(280px 280px at 82% 12%,rgba(214,178,106,.45),transparent 65%),
+    radial-gradient(760px 460px at 50% -12%,rgba(255,233,168,.65),transparent 62%),
+    linear-gradient(165deg,#f6ecd2 0%,#e7e3c8 38%,#cfdcc4 72%,#b9cdb2 100%)}
+#authView[data-gtheme="gold"]{--g-accent:#a57608;--g-accent2:#f5c542;
+  --g-card:rgba(255,252,240,.15);--g-input:rgba(255,253,246,.20);
+  background:
+    radial-gradient(360px 360px at 10% 20%,rgba(245,197,66,.65),transparent 65%),
+    radial-gradient(440px 440px at 90% 80%,rgba(201,162,39,.45),transparent 65%),
+    radial-gradient(280px 280px at 84% 10%,rgba(255,214,120,.55),transparent 65%),
+    radial-gradient(760px 460px at 50% -12%,rgba(255,233,168,.75),transparent 62%),
+    linear-gradient(165deg,#faf0d2 0%,#f3e2b4 42%,#e8d29a 74%,#dcc084 100%)}
+#authView[data-gtheme="dark"]{--g-accent:#c9a227;--g-accent2:#e8cf7a;--g-ink:#f4f1e4;--g-muted:rgba(244,241,228,.78);
+  --g-card:rgba(255,255,255,.10);--g-input:rgba(255,255,255,.14);--g-line:rgba(255,255,255,.45);
+  background:
+    radial-gradient(340px 340px at 12% 22%,rgba(245,197,66,.38),transparent 65%),
+    radial-gradient(420px 420px at 88% 78%,rgba(46,94,72,.65),transparent 65%),
+    radial-gradient(280px 280px at 82% 12%,rgba(120,110,70,.45),transparent 65%),
+    radial-gradient(760px 460px at 50% -12%,rgba(245,197,66,.28),transparent 62%),
+    linear-gradient(165deg,#2c3a30 0%,#1f2d24 45%,#16211a 100%)}
+#authView::before{content:"";position:absolute;inset:-40%;z-index:-2;pointer-events:none;opacity:.16;
+  background-image:repeating-linear-gradient(45deg,transparent 0 34px,rgba(90,85,55,.9) 34px 35px,transparent 35px 70px),
+    repeating-linear-gradient(-45deg,transparent 0 34px,rgba(90,85,55,.9) 34px 35px,transparent 35px 70px);
   animation:glassDrift 46s linear infinite}
 @keyframes glassDrift{to{transform:translate(70px,70px)}}
 #authView::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
@@ -511,27 +524,34 @@ nav.tabsbar button.lantern-lit{box-shadow:0 0 0 1px rgba(255,190,70,.65),0 4px 1
 @keyframes glassTwinkle{from{opacity:.4}to{opacity:1}}
 /* theme buttons: very top, pill buttons */
 .gtheme-top{position:absolute;top:14px;left:0;right:0;display:flex;gap:8px;justify-content:center;z-index:6;padding:0 12px}
-.gtheme-btn{appearance:none;border:1px solid rgba(180,165,120,.55);background:rgba(255,255,255,.65);
+.gtheme-btn{appearance:none;border:1px solid rgba(255,255,255,.65);background:rgba(255,255,255,.22);
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#3a3524;
   font:600 13px/1 inherit;padding:9px 18px;border-radius:999px;cursor:pointer;min-height:36px;
   box-shadow:0 4px 14px rgba(90,80,50,.12);transition:all .25s}
 .gtheme-btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(90,80,50,.18)}
 .gtheme-btn.on{background:linear-gradient(120deg,#f5c542,#e8cf7a);border-color:#c9a227;color:#2a2208;
   box-shadow:0 6px 18px rgba(201,162,39,.35)}
+#authView[data-gtheme="dark"] .gtheme-btn{color:#f4f1e4;background:rgba(255,255,255,.12)}
+#authView[data-gtheme="dark"] a{color:#e8cf7a}
+#authView[data-gtheme="dark"] .err{background:rgba(220,60,45,.18);color:#ffd9d2}
 /* small hanging lantern */
 .login-lantern{width:30px;margin:34px auto -6px;transform-origin:50% 0;animation:lanternSway 3s ease-in-out infinite alternate;
   filter:drop-shadow(0 0 10px rgba(245,197,66,.75))}
 @keyframes lanternSway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
-#authView .brand-mark{background:rgba(255,255,255,.6);
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
-  border:1px solid rgba(255,255,255,.9);color:#1c2420;box-shadow:0 14px 34px rgba(90,80,50,.16),inset 0 1px 0 rgba(255,255,255,.9)}
+#authView .brand-mark{background:rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%);
+  border:1px solid rgba(255,255,255,.7);color:var(--g-ink);box-shadow:0 14px 34px rgba(60,55,30,.22),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -8px 16px rgba(255,255,255,.18)}
 #authView h1{color:var(--g-ink)}
 #authView .meta,#authView .foot{color:var(--g-muted)}
-#authView .auth-card{position:relative;background:var(--g-card);color:var(--g-ink);
-  -webkit-backdrop-filter:blur(22px) saturate(130%);backdrop-filter:blur(22px) saturate(130%);
+#authView .auth-card{position:relative;color:var(--g-ink);
+  background:linear-gradient(150deg,rgba(255,255,255,.30) 0%,var(--g-card) 38%,rgba(255,255,255,.06) 72%,rgba(255,255,255,.20) 100%);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
   border:1px solid var(--g-line);border-radius:24px;padding:26px 22px;
-  box-shadow:0 30px 70px -18px rgba(90,80,50,.28),inset 0 1px 0 rgba(255,255,255,.95);
+  box-shadow:0 30px 70px -18px rgba(60,55,30,.35),inset 0 1px 0 rgba(255,255,255,.95),inset 1px 0 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.35),inset 0 0 42px rgba(255,255,255,.14);
   animation:glassIn .55s cubic-bezier(.22,1,.36,1)}
+/* glass reflection streak across the card */
+#authView .auth-card::after{content:"";position:absolute;inset:0;border-radius:24px;pointer-events:none;
+  background:linear-gradient(115deg,transparent 18%,rgba(255,255,255,.34) 34%,rgba(255,255,255,.07) 46%,transparent 60%)}
 @keyframes glassIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
 @property --gangle{syntax:"<angle>";initial-value:0deg;inherits:false}
 #authView .auth-card::before{content:"";position:absolute;inset:-1.5px;border-radius:25px;padding:1.5px;pointer-events:none;
@@ -539,13 +559,15 @@ nav.tabsbar button.lantern-lit{box-shadow:0 0 0 1px rgba(255,190,70,.65),0 4px 1
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
   animation:glassBorderSpin 4.5s linear infinite}
 @keyframes glassBorderSpin{to{--gangle:360deg}}
-#authView .tabs{background:rgba(255,255,255,.55);border:1px solid rgba(200,190,160,.5);border-radius:13px;position:relative}
+#authView .tabs{background:rgba(255,255,255,.20);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.55);border-radius:13px;position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
 #authView .tabs button{color:var(--g-muted);transition:color .25s}
 #authView .tabs button.on{background:linear-gradient(120deg,#f5c542,#e8cf7a);color:#2a2208;box-shadow:0 6px 18px rgba(201,162,39,.3)}
 #authView label.f span,#authView .field>span{color:var(--g-ink)}
 #authView label.f small,#authView .field small{color:var(--g-muted)}
-#authView input,#authView select,#authView textarea{background:var(--g-input);color:var(--g-ink);
-  border:1px solid rgba(200,190,160,.55);border-radius:13px;transition:border-color .25s,box-shadow .25s,background .25s}
+#authView input,#authView select,#authView textarea{background:linear-gradient(150deg,rgba(255,255,255,.34),var(--g-input) 55%,rgba(255,255,255,.10));color:var(--g-ink);
+  -webkit-backdrop-filter:blur(8px) saturate(150%);backdrop-filter:blur(8px) saturate(150%);
+  border:1px solid rgba(255,255,255,.6);border-radius:13px;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -6px 12px rgba(255,255,255,.12);
+  transition:border-color .25s,box-shadow .25s,background .25s}
 #authView input::placeholder{color:var(--g-muted);opacity:.8}
 #authView input:focus,#authView select:focus,#authView textarea:focus{outline:none;border-color:var(--g-accent);
   box-shadow:0 0 0 3px rgba(201,162,39,.25),0 0 22px rgba(245,197,66,.35)}
