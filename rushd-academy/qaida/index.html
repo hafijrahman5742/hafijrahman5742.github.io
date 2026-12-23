@@ -6324,5 +6324,571 @@ function scan(){
 setInterval(scan,800);scan();
 })();
 </script>
+<style>
+/* ===== Proper Fun Games (2026-12-23) ===== */
+.fg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:.4rem 0 1rem}
+.fg-card{display:block;width:100%;text-align:left;border:2.5px solid var(--card-line,#e7e2d4);border-bottom:8px solid var(--fgc,#0F6B5B);border-radius:26px;padding:1.1rem;background:linear-gradient(160deg,#fff,var(--fgsoft,#eefaf5));box-shadow:0 12px 26px rgba(20,40,30,.10);cursor:pointer;transition:transform .15s;font:inherit}
+.fg-card:hover{transform:translateY(-3px)}
+.fg-card .fg-ico{font-size:2.6rem;line-height:1;display:block;margin-bottom:.45rem}
+.fg-card h3{margin:.1rem 0 .3rem;font-size:1.35rem;color:#14342b}
+.fg-card p{margin:0;color:#52635c;font-weight:600;line-height:1.45}
+.fg-card .fg-play{display:inline-block;margin-top:.7rem;background:var(--fgc,#0F6B5B);color:#fff;font-weight:800;padding:.5rem 1rem;border-radius:999px}
+.fg-shell{max-width:860px;margin:0 auto}
+.fg-top{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;margin:.6rem 0}
+.fg-hud{display:flex;flex-wrap:wrap;gap:.5rem}
+.fg-pill{background:#fff;border:2px solid #e7e2d4;border-radius:999px;padding:.45rem .9rem;font-weight:800;color:#14342b;box-shadow:0 4px 12px rgba(20,40,30,.08)}
+.fg-btn{background:#0F6B5B;color:#fff;border:0;border-radius:999px;padding:.65rem 1.2rem;font-weight:800;font-size:1rem;cursor:pointer;font:inherit}
+.fg-btn.alt{background:#fff;color:#0F6B5B;border:2px solid #0F6B5B}
+.fg-btn.gold{background:#D97706}
+.fg-stage{position:relative;background:linear-gradient(180deg,#dff3ff,#fff8e6 70%,#e9f7ee);border:2.5px solid #dfe8dc;border-radius:26px;min-height:430px;overflow:hidden;box-shadow:0 14px 30px rgba(20,40,30,.10);touch-action:none}
+.fg-msg{text-align:center;font-weight:800;font-size:1.15rem;min-height:1.6em;margin:.7rem 0;color:#14342b}
+.fg-msg.good{color:#0F6B5B}.fg-msg.bad{color:#C62F1D}
+.fg-setup{background:#fff;border:2.5px solid #e7e2d4;border-radius:26px;padding:1.3rem;box-shadow:0 12px 26px rgba(20,40,30,.08);text-align:center}
+.fg-setup .fg-ico{font-size:3.4rem}
+.fg-setup select{font:inherit;font-weight:700;padding:.65rem .8rem;border-radius:14px;border:2px solid #cfd8cf;max-width:100%;margin:.4rem 0 1rem;background:#fffdf8}
+.fg-how{color:#52635c;font-weight:600;line-height:1.55;max-width:560px;margin:.5rem auto 1rem}
+.fg-balloon{position:absolute;bottom:-130px;width:86px;height:104px;border:0;cursor:pointer;font:inherit;color:#fff;font-size:2.1rem;font-weight:800;border-radius:50% 50% 50% 50%/55% 55% 45% 45%;box-shadow:inset -10px -12px 0 rgba(0,0,0,.14),0 10px 18px rgba(20,40,30,.18);animation:fgFloat linear forwards;padding:0 4px}
+.fg-balloon:after{content:"";position:absolute;left:50%;bottom:-26px;width:2px;height:26px;background:rgba(20,52,43,.45)}
+.fg-balloon.pop{transform:scale(1.5);opacity:0;transition:all .25s}
+.fg-balloon.shake{animation:fgFloat linear forwards,fgShake .35s}
+@keyframes fgFloat{to{transform:translateY(-640px)}}
+@keyframes fgShake{25%{margin-left:-7px}75%{margin-left:7px}}
+.fg-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.9rem;padding:1.2rem}
+.fg-choice{background:#fff;border:3px solid #dfe8dc;border-bottom:7px solid #0F6B5B;border-radius:22px;min-height:118px;font-size:2.6rem;font-weight:800;cursor:pointer;color:#14342b;font:inherit;padding:.6rem}
+.fg-choice.right{background:#d9f5e7;border-color:#0F6B5B}
+.fg-choice.wrong{background:#ffe3de;border-color:#C62F1D}
+.fg-choice small{display:block;font-size:.95rem;color:#52635c;margin-top:.3rem}
+.fg-mem{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;padding:1.1rem}
+@media(max-width:520px){.fg-mem{grid-template-columns:repeat(3,1fr)}}
+.fg-mcard{height:104px;border:0;background:transparent;cursor:pointer;perspective:600px;font:inherit;padding:0}
+.fg-mcard .in{position:relative;display:block;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.fg-mcard.open .in,.fg-mcard.done .in{transform:rotateY(180deg)}
+.fg-mcard .face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:.4rem;text-align:center;font-weight:800}
+.fg-mcard .back{background:linear-gradient(150deg,#0F6B5B,#12836d);color:#ffe9a8;font-size:2rem;border-bottom:6px solid #084c3e}
+.fg-mcard .front{background:#fff;color:#14342b;transform:rotateY(180deg);border:3px solid #dfe8dc;font-size:2.2rem}
+.fg-mcard .front.name{font-size:1.15rem;color:#4338CA}
+.fg-mcard.done .front{background:#d9f5e7;border-color:#0F6B5B}
+.fg-fall{position:absolute;top:-70px;width:64px;height:64px;border-radius:50%;background:#fff;border:3px solid #0F6B5B;display:flex;align-items:center;justify-content:center;font-size:1.9rem;font-weight:800;color:#14342b;box-shadow:0 8px 16px rgba(20,40,30,.16);pointer-events:none}
+.fg-basket{position:absolute;bottom:8px;width:96px;margin-left:-48px;text-align:center;font-size:3.4rem;line-height:1;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(20,40,30,.25))}
+.fg-target{text-align:center;padding:1rem 1rem 0;font-weight:800;font-size:1.2rem;color:#14342b}
+.fg-target .big{font-size:3rem;vertical-align:middle;color:#0F6B5B}
+.fg-track{margin:1.1rem 1.1rem 0;background:linear-gradient(90deg,#334155,#475569);border-radius:18px;padding:.8rem .6rem;position:relative;overflow:hidden}
+.fg-track:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:4px dashed #f8fafc;opacity:.8}
+.fg-car{position:relative;font-size:2.7rem;transition:left .45s ease;line-height:1.15}
+.fg-finish{position:absolute;right:.5rem;top:.45rem;font-size:1.7rem}
+.fg-holes{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;padding:1.2rem;max-width:560px;margin:0 auto}
+.fg-hole{position:relative;height:118px;border:0;border-radius:50%;background:radial-gradient(ellipse at center,#7c4a21 0 55%,#a06a35 72%,#c98f4e 100%);cursor:pointer;font:inherit;overflow:hidden;box-shadow:inset 0 -12px 18px rgba(0,0,0,.3)}
+.fg-mole{position:absolute;left:50%;bottom:-110px;transform:translateX(-50%);width:82px;height:96px;background:#fff;border:3px solid #D97706;border-radius:24px 24px 14px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:2rem;font-weight:800;color:#14342b;transition:bottom .22s;line-height:1.05}
+.fg-mole small{font-size:1.25rem}
+.fg-hole.up .fg-mole{bottom:6px}
+.fg-end{text-align:center;padding:2rem 1.2rem}
+.fg-end .stars{font-size:3rem;color:#D97706;letter-spacing:.2em}
+.fg-actions{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;margin-top:1rem}
+@media(max-width:520px){.fg-stage{min-height:400px}.fg-balloon{width:74px;height:92px;font-size:1.8rem}.fg-choice{font-size:2.1rem;min-height:100px}}
+</style>
+<script>
+/* ================= PROPER FUN GAMES =================
+   Real playable games (score, timer, lives, win screen) using the
+   same 33-chapter items + recorded male-voice audio. Chapter cards
+   below stay as teaching/practice tools. */
+(function(){
+var FG=[
+ {id:"balloon",ico:"🎈",c:"#BE185D",soft:"#FDE6F1",bn:"বেলুন ফাটাও",en:"Balloon Pop",
+  howBn:"আওয়াজ শোনো, তারপর সঠিক হরফের বেলুনটা ফাটাও! বেলুন উড়ে যাওয়ার আগেই। ১০ রাউন্ড, ৩টা জীবন।",
+  howEn:"Listen to the sound, then pop the balloon with the right letter before it floats away! 10 rounds, 3 lives."},
+ {id:"memory",ico:"🃏",c:"#4338CA",soft:"#E6E7FF",bn:"মিল খোঁজো (মেমোরি)",en:"Memory Match",
+  howBn:"কার্ড উল্টে হরফের সাথে তার নাম মেলাও। ৬ জোড়া মেলাতে পারলেই জিত! কম চাল, কম সময় = বেশি তারা।",
+  howEn:"Flip the cards and match each letter with its name. Match all 6 pairs to win! Fewer moves and less time = more stars."},
+ {id:"catch",ico:"🧺",c:"#0F6B5B",soft:"#DFF5EC",bn:"হরফ ধরো",en:"Catch the Letter",
+  howBn:"ঝুড়িটা আঙুল/মাউস দিয়ে নাড়াও। শুধু লক্ষ্য হরফটা ধরো — ভুল হরফ ধরলে বা লক্ষ্য মিস হলে জীবন কমবে!",
+  howEn:"Move the basket with your finger or mouse. Catch only the target letter — wrong catches and misses cost a life!"},
+ {id:"race",ico:"🏎️",c:"#C2410C",soft:"#FFE9D6",bn:"রেস কুইজ",en:"Race Quiz",
+  howBn:"৬০ সেকেন্ডে যত পারো সঠিক উত্তর দাও — প্রতিটা সঠিক উত্তরে গাড়ি এগিয়ে যাবে ফিনিশ লাইনের দিকে!",
+  howEn:"Answer as many as you can in 60 seconds — every correct answer drives your car toward the finish line!"},
+ {id:"whack",ico:"🔨",c:"#D97706",soft:"#FFF0D2",bn:"হরফে বাড়ি দাও",en:"Whack-a-Harf",
+  howBn:"গর্ত থেকে হরফ উঠলেই লক্ষ্য হরফটায় বাড়ি দাও! ৪৫ সেকেন্ড, ভুলটায় বাড়ি দিলে পয়েন্ট কমবে।",
+  howEn:"Letters pop out of the holes — whack only the target letter! 45 seconds; wrong whacks lose points."},
+ {id:"listen",ico:"👂",c:"#0369A1",soft:"#E0F2FE",bn:"শুনে বেছে নাও",en:"Listen & Choose",
+  howBn:"কাছাকাছি আওয়াজের হরফ (সা/স্বা/ছা, কা/ক্বা…) — মন দিয়ে শুনে সঠিকটা বেছে নাও। মাখরাজ শেখার সেরা খেলা!",
+  howEn:"Similar-sounding letters (sa/ṣa/tha, ka/qa…) — listen carefully and pick the right one. The best makhraj game!"}
+];
+var fgTimers=[],fgAlive=0;
+function fgLater(fn,ms){var t=setTimeout(fn,ms);fgTimers.push(t);state.timers.push(t);return t}
+function fgEvery(fn,ms){var t=setInterval(fn,ms);fgTimers.push(t);state.timers.push(t);return t}
+function fgClear(){fgAlive++;fgTimers.forEach(function(t){clearTimeout(t);clearInterval(t)});fgTimers=[];stopAudio()}
+function fgPool(chId){
+  var c=byChapterId(chId),items=[];
+  try{items=c.items()}catch(e){items=[]}
+  var seen={},out=[];
+  items.forEach(function(it){
+    if(!it||!it.d||it.d.length>12||seen[it.d])return;
+    seen[it.d]=1;out.push(it);
+  });
+  if(out.length<8){
+    LETTERS.slice(0,28).forEach(function(l,i){
+      var it=letterItem(l,i);if(!seen[it.d]){seen[it.d]=1;out.push(it)}
+    });
+  }
+  return out;
+}
+function fgChapterOptions(sel){
+  return CHAPTERS.map(function(c){
+    var m=HOME_META[c.id];
+    return '<option value="'+c.id+'"'+(c.id===sel?" selected":"")+">"+
+      esc(T("অধ্যায় ","Chapter ")+chapterNum(c)+" · "+T(m.bn,m.en))+"</option>";
+  }).join("");
+}
+function fgShell(g,inner){
+  return '<div class="fg-shell"><div class="fg-top">'+
+   '<button class="fg-btn alt" id="fgBack">← '+T("সব গেম","All games")+"</button>"+
+   '<span class="fg-pill">'+g.ico+" "+esc(T(g.bn,g.en))+"</span></div>"+inner+"</div>"+
+   bottomNavHTML(null,true,null);
+}
+function fgWireShell(){
+  wireHubNav();wireBottomNav(renderHome,null);
+  var b=$("#fgBack");if(b)b.addEventListener("click",function(){fgClear();renderGames()});
+}
+function fgEnd(g,score,stars,detailBn,detailEn,chId){
+  fgClear();
+  var key="fg-"+g.id+"-"+(chId||0)+"-"+new Date().toISOString().slice(0,10);
+  var got=awardOnce(key,stars,null);
+  if(stars>=2)confetti();
+  beep(true);
+  app.innerHTML=fgShell(g,'<div class="fg-stage"><div class="fg-end">'+
+    '<div style="font-size:3.4rem">🏆</div><h2>'+T("খেলা শেষ!","Game over!")+"</h2>"+
+    '<div class="stars">'+"★★★".slice(0,stars)+"☆☆☆".slice(0,3-stars)+"</div>"+
+    '<p class="fg-how"><strong>'+T("স্কোর: ","Score: ")+score+"</strong><br>"+
+    esc(T(detailBn,detailEn))+
+    (got?"<br>★ +"+stars+" "+T("তারা যোগ হয়েছে!","stars added!"):"")+"</p>"+
+    '<div class="fg-actions"><button class="fg-btn gold" id="fgAgain">↻ '+
+    T("আবার খেলো","Play again")+'</button><button class="fg-btn" id="fgAll">🎮 '+
+    T("অন্য গেম","Other games")+"</button></div></div></div>");
+  fgWireShell();
+  $("#fgAgain").addEventListener("click",function(){fgSetup(g.id)});
+  $("#fgAll").addEventListener("click",function(){renderGames()});
+  window.scrollTo({top:0});
+}
+function fgSetup(id){
+  fgClear();
+  var g=FG.filter(function(x){return x.id===id})[0];
+  hubPageSetup("games");
+  var isListen=id==="listen";
+  app.innerHTML=fgShell(g,'<div class="fg-setup"><div class="fg-ico">'+g.ico+"</div>"+
+    "<h2>"+esc(T(g.bn,g.en))+"</h2>"+
+    '<p class="fg-how">'+esc(T(g.howBn,g.howEn))+"</p>"+
+    (isListen
+      ? '<label><strong>'+T("কোন হারাকাত দিয়ে?","Which harakah?")+'</strong><br><select id="fgLevel">'+
+        '<option value="0">'+T("ফাতহা (সা, স্বা, ছা)","Fathah (sa, ṣa, tha)")+'</option>'+
+        '<option value="1">'+T("কাসরা (সি, স্বি, ছি)","Kasrah (si, ṣi, thi)")+'</option>'+
+        '<option value="2">'+T("দাম্মা (সু, স্বু, ছু)","Dammah (su, ṣu, thu)")+"</option></select></label>"
+      : '<label><strong>'+T("কোন অধ্যায়ের হরফ/শব্দ?","Which chapter?")+'</strong><br><select id="fgChapter">'+
+        fgChapterOptions(1)+"</select></label>")+
+    '<br><button class="fg-btn gold" id="fgStart" style="font-size:1.2rem;padding:.85rem 2.2rem">▶ '+
+    T("খেলা শুরু করো","Start playing")+"</button></div>");
+  fgWireShell();
+  $("#fgStart").addEventListener("click",function(){
+    if(isListen)fgListen(g,+$("#fgLevel").value);
+    else fgStart(g,+$("#fgChapter").value);
+  });
+  window.scrollTo({top:0});
+}
+function fgStart(g,chId){
+  var pool=fgPool(chId);
+  if(g.id==="balloon")fgBalloon(g,pool,chId);
+  else if(g.id==="memory")fgMemory(g,pool,chId);
+  else if(g.id==="catch")fgCatch(g,pool,chId);
+  else if(g.id==="race")fgRace(g,pool,chId);
+  else if(g.id==="whack")fgWhack(g,pool,chId);
+}
+function fgHud(score,extra){
+  return '<div class="fg-hud"><span class="fg-pill">⭐ '+score+"</span>"+(extra||"")+"</div>";
+}
+/* ---------- 1. Balloon Pop ---------- */
+function fgBalloon(g,pool,chId){
+  var round=0,score=0,lives=3,total=10,alive=++fgAlive;
+  var cols=["#E11D48","#2563EB","#059669","#D97706","#7C3AED","#0891B2"];
+  function next(){
+    if(alive!==fgAlive)return;
+    if(round>=total||lives<=0){
+      fgEnd(g,score,score>=80?3:score>=50?2:1,
+        round+" রাউন্ড খেলেছো, জীবন বাকি "+Math.max(0,lives)+"টা।",
+        "You played "+round+" rounds with "+Math.max(0,lives)+" lives left.",chId);return;
+    }
+    round++;
+    var opts=sample(pool,5),target=pick(opts);
+    var lanes=shuffle([4,22,40,58,76]);
+    app.innerHTML=fgShell(g,
+      '<div class="fg-top">'+fgHud(score,
+        '<span class="fg-pill">'+T("রাউন্ড ","Round ")+round+"/"+total+"</span>"+
+        '<span class="fg-pill">'+"❤️".repeat(Math.max(0,lives))+"</span>")+
+      '<button class="fg-btn" id="fgHear">🔊 '+T("আবার শোনো","Hear again")+"</button></div>"+
+      '<div class="fg-msg" id="fgMsg">👂 '+T("শোনো — সঠিক বেলুনটা ফাটাও!","Listen — pop the right balloon!")+"</div>"+
+      '<div class="fg-stage" id="fgStage">'+
+      opts.map(function(it,i){
+        return '<button class="fg-balloon" data-i="'+i+'" style="left:'+lanes[i]+
+          "%;background:"+cols[i%cols.length]+";animation-duration:"+(6.5-round*0.25)+"s;animation-delay:"+(i*0.35)+'s">'+
+          esc(it.d)+"</button>";
+      }).join("")+"</div>");
+    fgWireShell();
+    var done=false;
+    $("#fgHear").addEventListener("click",function(){speak(target.say||target.d)});
+    fgLater(function(){if(alive===fgAlive&&!done)speak(target.say||target.d)},450);
+    var limit=(6.5-round*0.25+1.6)*1000;
+    fgLater(function(){
+      if(alive!==fgAlive||done)return;done=true;lives--;beep(false);
+      var m=$("#fgMsg");if(m){m.className="fg-msg bad";m.textContent=T("উড়ে গেলো! সঠিক ছিল ","It flew away! It was ")+target.d}
+      fgLater(next,1100);
+    },limit);
+    app.querySelectorAll(".fg-balloon").forEach(function(b){
+      b.addEventListener("click",function(){
+        if(done)return;
+        var it=opts[+b.getAttribute("data-i")];
+        if(it.d===target.d){
+          done=true;b.classList.add("pop");score+=10;beep(true);confetti();
+          var m=$("#fgMsg");if(m){m.className="fg-msg good";m.textContent=pick(PRAISE)+" "+target.d}
+          fgLater(function(){speak(target.say||target.d)},250);
+          fgLater(next,1150);
+        }else{
+          lives--;score=Math.max(0,score-3);beep(false);
+          b.classList.add("shake");b.disabled=true;b.style.opacity=".45";
+          var m2=$("#fgMsg");if(m2){m2.className="fg-msg bad";m2.textContent=T("ওটা না! আবার শোনো 👂","Not that one! Listen again 👂")}
+          if(lives<=0){done=true;fgLater(next,900)}
+        }
+      });
+    });
+  }
+  next();
+}
+/* ---------- 2. Memory Match ---------- */
+function fgMemory(g,pool,chId){
+  var pairs=sample(pool,6),cards=[],moves=0,matched=0,secs=0,open=[],lock=false,alive=++fgAlive;
+  pairs.forEach(function(it,i){
+    cards.push({pid:i,kind:"ar",txt:it.d,say:it.say||it.d});
+    cards.push({pid:i,kind:"name",txt:state.lang==="en"?it.name:it.bn,say:it.say||it.d});
+  });
+  cards=shuffle(cards);
+  app.innerHTML=fgShell(g,
+    '<div class="fg-top">'+fgHud(0,'<span class="fg-pill" id="fgMoves">'+T("চাল: ","Moves: ")+"0</span>"+
+      '<span class="fg-pill" id="fgTime">⏱ 0s</span>')+"</div>"+
+    '<div class="fg-msg" id="fgMsg">'+T("কার্ড উল্টে জোড়া মেলাও!","Flip cards and find the pairs!")+"</div>"+
+    '<div class="fg-stage"><div class="fg-mem">'+
+    cards.map(function(cd,i){
+      return '<button class="fg-mcard" data-i="'+i+'" aria-label="card"><span class="in">'+
+        '<span class="face back">★</span><span class="face front'+(cd.kind==="name"?" name":"")+'">'+
+        esc(cd.txt)+"</span></span></button>";
+    }).join("")+"</div></div>");
+  fgWireShell();
+  fgEvery(function(){if(alive!==fgAlive)return;secs++;
+    var t=$("#fgTime");if(t)t.textContent="⏱ "+secs+"s"},1000);
+  app.querySelectorAll(".fg-mcard").forEach(function(b){
+    b.addEventListener("click",function(){
+      if(lock||b.classList.contains("open")||b.classList.contains("done"))return;
+      var cd=cards[+b.getAttribute("data-i")];
+      b.classList.add("open");speak(cd.say);
+      open.push({b:b,cd:cd});
+      if(open.length<2)return;
+      moves++;var mv=$("#fgMoves");if(mv)mv.textContent=T("চাল: ","Moves: ")+moves;
+      var a=open[0],c2=open[1];open=[];
+      if(a.cd.pid===c2.cd.pid){
+        matched++;beep(true);
+        a.b.classList.add("done");c2.b.classList.add("done");
+        var m=$("#fgMsg");if(m){m.className="fg-msg good";
+          m.textContent=pick(PRAISE)+" "+matched+"/6"}
+        if(matched>=6){
+          var score=Math.max(10,120-moves*4-Math.floor(secs/2));
+          fgLater(function(){fgEnd(g,score,score>=80?3:score>=55?2:1,
+            moves+" চালে, "+secs+" সেকেন্ডে সব জোড়া মিলিয়েছো!",
+            "All pairs in "+moves+" moves and "+secs+" seconds!",chId)},800);
+        }
+      }else{
+        lock=true;beep(false);
+        fgLater(function(){a.b.classList.remove("open");c2.b.classList.remove("open");lock=false},850);
+      }
+    });
+  });
+}
+/* ---------- 3. Catch the Letter ---------- */
+function fgCatch(g,pool,chId){
+  var score=0,lives=3,secs=60,alive=++fgAlive,target=pick(pool),caught=0;
+  app.innerHTML=fgShell(g,
+    '<div class="fg-top">'+fgHud(0,'<span class="fg-pill" id="fgTime">⏱ 60s</span>'+
+      '<span class="fg-pill" id="fgLives">❤️❤️❤️</span>')+
+      '<button class="fg-btn" id="fgHear">🔊 '+T("শোনো","Hear it")+"</button></div>"+
+    '<div class="fg-stage" id="fgStage"><div class="fg-target">'+
+      T("শুধু এটা ধরো: ","Catch only this: ")+'<span class="big" id="fgTarget">'+esc(target.d)+"</span></div>"+
+      '<div class="fg-basket" id="fgBasket" style="left:50%">🧺</div></div>'+
+    '<div class="fg-msg" id="fgMsg">'+T("ঝুড়ি নাড়াও আঙুল/মাউস দিয়ে!","Move the basket with finger or mouse!")+"</div>");
+  fgWireShell();
+  var stage=$("#fgStage"),basket=$("#fgBasket"),bx=0.5,items=[],last=Date.now(),spawnAt=0;
+  function setBasket(clientX){
+    var r=stage.getBoundingClientRect();
+    bx=Math.min(0.94,Math.max(0.06,(clientX-r.left)/r.width));
+    basket.style.left=(bx*100)+"%";
+  }
+  stage.addEventListener("pointermove",function(e){setBasket(e.clientX)});
+  stage.addEventListener("pointerdown",function(e){setBasket(e.clientX)});
+  document.onkeydown=function(e){
+    if(alive!==fgAlive){document.onkeydown=null;return}
+    if(e.key==="ArrowLeft"){bx=Math.max(0.06,bx-0.06);basket.style.left=(bx*100)+"%"}
+    if(e.key==="ArrowRight"){bx=Math.min(0.94,bx+0.06);basket.style.left=(bx*100)+"%"}
+  };
+  $("#fgHear").addEventListener("click",function(){speak(target.say||target.d)});
+  fgLater(function(){speak(target.say||target.d)},400);
+  function hud(){
+    var h=app.querySelector(".fg-hud .fg-pill");if(h)h.textContent="⭐ "+score;
+    var t=$("#fgTime");if(t)t.textContent="⏱ "+secs+"s";
+    var l=$("#fgLives");if(l)l.textContent="❤️".repeat(Math.max(0,lives))||"💔";
+  }
+  function msg(txt,good){var m=$("#fgMsg");if(m){m.className="fg-msg "+(good?"good":"bad");m.textContent=txt}}
+  fgEvery(function(){
+    if(alive!==fgAlive)return;secs--;hud();
+    if(secs<=0||lives<=0)finish();
+  },1000);
+  function finish(){
+    if(alive!==fgAlive)return;alive=++fgAlive;document.onkeydown=null;
+    fgEnd(g,score,score>=90?3:score>=50?2:1,
+      caught+"টা সঠিক হরফ ধরেছো!",
+      "You caught "+caught+" correct letters!",chId);
+  }
+  function frame(){
+    if(alive!==fgAlive||!stage.isConnected)return;
+    var now=Date.now(),dt=Math.min(50,now-last);last=now;
+    if(now>spawnAt){
+      spawnAt=now+Math.max(520,950-(60-secs)*7);
+      var isTarget=Math.random()<0.45;
+      var it=isTarget?target:pick(pool.filter(function(x){return x.d!==target.d}));
+      var el=document.createElement("div");el.className="fg-fall";el.textContent=it.d;
+      var x=6+Math.random()*82;el.style.left=x+"%";
+      stage.appendChild(el);
+      items.push({el:el,it:it,x:x/100,y:-70,v:0.13+Math.random()*0.09+(60-secs)*0.0016});
+    }
+    var H=stage.clientHeight;
+    items=items.filter(function(o){
+      o.y+=o.v*dt;o.el.style.top=o.y+"px";
+      if(o.y>H-118&&o.y<H-40&&Math.abs(o.x-bx)<0.11){
+        o.el.remove();
+        if(o.it.d===target.d){
+          score+=10;caught++;beep(true);msg(pick(PRAISE)+" +10",true);
+          if(caught%4===0){target=pick(pool);
+            var tg=$("#fgTarget");if(tg)tg.textContent=target.d;
+            speak(target.say||target.d);
+            msg(T("নতুন লক্ষ্য: ","New target: ")+target.d,true);}
+        }else{
+          lives--;score=Math.max(0,score-5);beep(false);
+          msg(T("ভুল হরফ! শুধু ","Wrong letter! Only ")+target.d,false);
+          if(lives<=0){hud();finish()}
+        }
+        hud();return false;
+      }
+      if(o.y>H-30){
+        o.el.remove();
+        if(o.it.d===target.d){lives--;beep(false);
+          msg(T("মিস হয়ে গেলো! ","Missed it! ")+target.d,false);hud();
+          if(lives<=0)finish();}
+        return false;
+      }
+      return true;
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+/* ---------- 4. Race Quiz ---------- */
+function fgRace(g,pool,chId){
+  var score=0,correct=0,secs=60,streak=0,alive=++fgAlive;
+  function question(){
+    if(alive!==fgAlive)return;
+    var opts=sample(pool,4),target=pick(opts);
+    app.innerHTML=fgShell(g,
+      '<div class="fg-top">'+fgHud(score,'<span class="fg-pill" id="fgTime">⏱ '+secs+"s</span>"+
+        '<span class="fg-pill">🔥 '+streak+"</span>")+
+        '<button class="fg-btn" id="fgHear">🔊 '+T("আবার শোনো","Hear again")+"</button></div>"+
+      '<div class="fg-stage"><div class="fg-track"><span class="fg-finish">🏁</span>'+
+        '<div class="fg-car" style="left:'+Math.min(86,correct*6)+'%">🏎️</div></div>'+
+      '<div class="fg-msg" id="fgMsg">👂 '+T("শুনে সঠিকটা বেছে নাও!","Listen and pick the right one!")+"</div>"+
+      '<div class="fg-choices">'+opts.map(function(it,i){
+        return '<button class="fg-choice" data-i="'+i+'">'+esc(it.d)+"</button>";
+      }).join("")+"</div></div>");
+    fgWireShell();
+    var done=false;
+    $("#fgHear").addEventListener("click",function(){speak(target.say||target.d)});
+    fgLater(function(){if(alive===fgAlive&&!done)speak(target.say||target.d)},350);
+    app.querySelectorAll(".fg-choice").forEach(function(b){
+      b.addEventListener("click",function(){
+        if(done)return;done=true;
+        var it=opts[+b.getAttribute("data-i")];
+        if(it.d===target.d){
+          correct++;streak++;score+=10+(streak>=3?5:0);beep(true);
+          b.classList.add("right");
+        }else{
+          streak=0;score=Math.max(0,score-3);beep(false);b.classList.add("wrong");
+          app.querySelectorAll(".fg-choice").forEach(function(x){
+            if(opts[+x.getAttribute("data-i")].d===target.d)x.classList.add("right")});
+        }
+        fgLater(question,750);
+      });
+    });
+  }
+  fgEvery(function(){
+    if(alive!==fgAlive)return;secs--;
+    var t=$("#fgTime");if(t)t.textContent="⏱ "+secs+"s";
+    if(secs<=0){alive=++fgAlive;
+      fgEnd(g,score,correct>=14?3:correct>=9?2:1,
+        correct+"টা সঠিক উত্তর ৬০ সেকেন্ডে!",
+        correct+" correct answers in 60 seconds!",chId);}
+  },1000);
+  question();
+}
+/* ---------- 5. Whack-a-Harf ---------- */
+function fgWhack(g,pool,chId){
+  var score=0,hits=0,secs=45,alive=++fgAlive,target=pick(pool),upHole=-1,upItem=null;
+  app.innerHTML=fgShell(g,
+    '<div class="fg-top">'+fgHud(0,'<span class="fg-pill" id="fgTime">⏱ 45s</span>')+
+      '<button class="fg-btn" id="fgHear">🔊 '+T("শোনো","Hear it")+"</button></div>"+
+    '<div class="fg-stage"><div class="fg-target">'+T("শুধু এটায় বাড়ি দাও: ","Whack only this: ")+
+      '<span class="big" id="fgTarget">'+esc(target.d)+"</span></div>"+
+      '<div class="fg-holes">'+
+      [0,1,2,3,4,5,6,7,8].map(function(i){
+        return '<button class="fg-hole" data-i="'+i+'" aria-label="hole"><span class="fg-mole"><small>🐹</small><span></span></span></button>';
+      }).join("")+"</div></div>"+
+    '<div class="fg-msg" id="fgMsg">'+T("হরফ উঠলেই বাড়ি দাও!","Whack it when it pops up!")+"</div>");
+  fgWireShell();
+  $("#fgHear").addEventListener("click",function(){speak(target.say||target.d)});
+  fgLater(function(){speak(target.say||target.d)},400);
+  function hud(){
+    var h=app.querySelector(".fg-hud .fg-pill");if(h)h.textContent="⭐ "+score;
+    var t=$("#fgTime");if(t)t.textContent="⏱ "+secs+"s";
+  }
+  function msg(txt,good){var m=$("#fgMsg");if(m){m.className="fg-msg "+(good?"good":"bad");m.textContent=txt}}
+  var holes=app.querySelectorAll(".fg-hole");
+  holes.forEach(function(h){
+    h.addEventListener("click",function(){
+      var i=+h.getAttribute("data-i");
+      if(i!==upHole||!upItem)return;
+      if(upItem.d===target.d){
+        score+=10;hits++;beep(true);msg(pick(PRAISE)+" +10",true);
+        if(hits%5===0){target=pick(pool);
+          var tg=$("#fgTarget");if(tg)tg.textContent=target.d;
+          speak(target.say||target.d);msg(T("নতুন লক্ষ্য: ","New target: ")+target.d,true);}
+      }else{
+        score=Math.max(0,score-5);beep(false);
+        msg(T("ভুলটা! শুধু ","Wrong one! Only ")+target.d,false);
+      }
+      h.classList.remove("up");upHole=-1;upItem=null;hud();
+    });
+  });
+  function pop(){
+    if(alive!==fgAlive)return;
+    holes.forEach(function(h){h.classList.remove("up")});
+    upHole=Math.floor(Math.random()*9);
+    upItem=Math.random()<0.5?target:pick(pool.filter(function(x){return x.d!==target.d}));
+    var mole=holes[upHole].querySelector(".fg-mole span:last-child");
+    if(mole)mole.textContent=upItem.d;
+    holes[upHole].classList.add("up");
+    fgLater(function(){
+      if(alive!==fgAlive)return;
+      holes[upHole].classList.remove("up");upHole=-1;upItem=null;
+      fgLater(pop,180);
+    },Math.max(650,1150-(45-secs)*11));
+  }
+  fgEvery(function(){
+    if(alive!==fgAlive)return;secs--;hud();
+    if(secs<=0){alive=++fgAlive;
+      fgEnd(g,score,score>=100?3:score>=60?2:1,
+        hits+"বার সঠিক হরফে বাড়ি দিয়েছো!",
+        "You whacked the right letter "+hits+" times!",chId);}
+  },1000);
+  pop();
+}
+/* ---------- 6. Listen & Choose (minimal pairs) ---------- */
+function fgListen(g,level){
+  var marks=["َ","ِ","ُ"];
+  var groups=[["س","ص","ث"],["ز","ذ","ظ"],["ت","ط"],["د","ض"],["ك","ق"],["ه","ح"],["ء","ع"],["ش","س"],["خ","ح"],["غ","ع"]];
+  var names={"س":["সীন","Seen"],"ص":["সোয়াদ","Saad"],"ث":["ছা","Tha"],"ز":["যা","Zay"],
+    "ذ":["যাল","Dhal"],"ظ":["যোয়া","Zhaa"],"ت":["তা","Ta"],"ط":["তোয়া","Taa"],
+    "د":["দাল","Dal"],"ض":["দোয়াদ","Daad"],"ك":["কাফ","Kaf"],"ق":["ক্বাফ","Qaf"],
+    "ه":["হা","Haa (soft)"],"ح":["হা (গলা থেকে)","Haa (throat)"],"ء":["হামযা","Hamzah"],
+    "ع":["আইন","Ayn"],"ش":["শীন","Sheen"],"خ":["খা","Kha"],"غ":["গাইন","Ghayn"]};
+  var round=0,score=0,total=10,alive=++fgAlive;
+  function next(){
+    if(alive!==fgAlive)return;
+    if(round>=total){
+      fgEnd(g,score,score>=90?3:score>=60?2:1,
+        "১০টার মধ্যে "+(score/10)+"টা সঠিক শুনেছো!",
+        "You heard "+(score/10)+" out of 10 correctly!",100+level);return;
+    }
+    round++;
+    var grp=pick(groups),targetC=pick(grp);
+    var opts=shuffle(grp.map(function(c){return{d:c+marks[level],c:c}}));
+    app.innerHTML=fgShell(g,
+      '<div class="fg-top">'+fgHud(score,'<span class="fg-pill">'+T("রাউন্ড ","Round ")+round+"/"+total+"</span>")+
+      '<button class="fg-btn" id="fgHear">🔊 '+T("আবার শোনো","Hear again")+"</button></div>"+
+      '<div class="fg-stage"><div class="fg-target">👂 '+
+      T("কোন আওয়াজটা শুনলে?","Which sound did you hear?")+"</div>"+
+      '<div class="fg-msg" id="fgMsg">'+T("মন দিয়ে শোনো…","Listen carefully…")+"</div>"+
+      '<div class="fg-choices">'+opts.map(function(o,i){
+        return '<button class="fg-choice" data-i="'+i+'">'+esc(o.d)+
+          "<small>"+esc(T(names[o.c][0],names[o.c][1]))+"</small></button>";
+      }).join("")+"</div></div>");
+    fgWireShell();
+    var done=false,say=targetC+marks[level];
+    $("#fgHear").addEventListener("click",function(){speak(say)});
+    fgLater(function(){if(alive===fgAlive&&!done)speak(say)},400);
+    app.querySelectorAll(".fg-choice").forEach(function(b){
+      b.addEventListener("click",function(){
+        if(done)return;done=true;
+        var o=opts[+b.getAttribute("data-i")];
+        var m=$("#fgMsg");
+        if(o.c===targetC){
+          score+=10;beep(true);b.classList.add("right");
+          if(m){m.className="fg-msg good";m.textContent=pick(PRAISE)+" "+say+" — "+T(names[targetC][0],names[targetC][1])}
+        }else{
+          beep(false);b.classList.add("wrong");
+          app.querySelectorAll(".fg-choice").forEach(function(x){
+            if(opts[+x.getAttribute("data-i")].c===targetC)x.classList.add("right")});
+          if(m){m.className="fg-msg bad";
+            m.textContent=T("সঠিক ছিল ","It was ")+say+" — "+T(names[targetC][0],names[targetC][1])}
+          fgLater(function(){speak(say)},500);
+        }
+        fgLater(next,1500);
+      });
+    });
+  }
+  next();
+}
+/* ---------- Games page: proper games first, chapter tools below ---------- */
+var fgOrigRenderGames=renderGames;
+renderGames=function(){
+  fgClear();
+  hubPageSetup("games");
+  var currentId=currentChapterId();
+  var coreIds=[1,2,3,4,5,16];
+  app.innerHTML=
+  hubHead("games","🎮 গেমস","🎮 Games",
+    "আসল খেলা — স্কোর, টাইমার আর তারা নিয়ে খেলতে খেলতে শেখো",
+    "Real games — learn by playing, with scores, timers and stars")+
+  '<div class="sechead"><h2>🏆 '+T("মজার গেমস","Fun Games")+'</h2><span class="secnote">'+
+  T("৬টা গেম · সব ফ্রি","6 games · all free")+"</span></div>"+
+  '<div class="fg-grid">'+FG.map(function(g){
+    return '<button class="fg-card" data-fg="'+g.id+'" style="--fgc:'+g.c+";--fgsoft:"+g.soft+'">'+
+      '<span class="fg-ico">'+g.ico+"</span><h3>"+esc(T(g.bn,g.en))+"</h3><p>"+
+      esc(T(g.howBn,g.howEn))+'</p><span class="fg-play">▶ '+T("খেলো","Play")+"</span></button>";
+  }).join("")+"</div>"+
+  '<div class="sechead"><h2>📚 '+T("অধ্যায় অনুশীলন","Chapter Practice")+'</h2><span class="secnote">'+
+  T("পড়ানোর টুলস · মাদানী কায়দার ৩৩ অধ্যায়","Teaching tools · all 33 Madani Qaida chapters")+"</span></div>"+
+  '<div class="coregrid">'+coreIds.map(function(id){return coreCardHTML(byChapterId(id),currentId)}).join("")+"</div>"+
+  '<div class="sechead"><h2>'+T("বইয়ের সব অধ্যায় (১–৩৩)","All Book Chapters (1–33)")+'</h2><span class="secnote">'+
+  T("বইয়ের ধারায়","Book order")+"</span></div>"+
+  '<div class="moregrid">'+CHAPTERS.map(function(c){return moreCardHTML(c,currentId)}).join("")+"</div>"+
+  bottomNavHTML(null,true,null);
+  wireHubNav();wireChapterCards();wireBottomNav(renderHome,null);
+  app.querySelectorAll("[data-fg]").forEach(function(b){
+    b.addEventListener("click",function(){fgSetup(b.getAttribute("data-fg"))});
+  });
+  window.scrollTo({top:0});
+};
+})();
+</script>
+
 </body>
 </html>
