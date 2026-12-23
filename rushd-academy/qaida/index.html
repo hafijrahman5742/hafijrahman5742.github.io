@@ -6061,26 +6061,7 @@ function downloadWorksheet(chapterId){
     "@media print{.row{break-inside:avoid}}</style></head><body>"+
     "<h1>"+T("অধ্যায় ","Chapter ")+chapterNum(c)+" · "+esc(T(m.bn,m.en))+"</h1>"+
     '<div class="sub">Rushd Academy · '+T("নাম: ____________  তারিখ: ____________","Name: ____________  Date: ____________")+"</div>"+
-    rows+"<style>
-body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
-.bottomnav{padding-bottom:env(safe-area-inset-bottom)}
-#splash{transition:opacity .25s ease}
-.academy-cta{margin:28px auto;max-width:980px;padding:18px 22px;background:linear-gradient(135deg,rgba(16,185,129,.16),rgba(245,197,66,.18));border:1px solid rgba(16,185,129,.45);border-radius:18px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
-.academy-cta a{background:#0f6b5b;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:12px;white-space:nowrap}
-</style>
-<section class="academy-cta"><div><strong>Need a live teacher? First 3 classes are completely free!</strong><div>1-on-1 Qur'an &amp; Arabic classes for kids (5+) &amp; adults · WhatsApp +880 1818-787900</div></div><a href="https://wa.me/8801818787900?text=Assalamu%20Alaikum%2C%20I%20visited%20the%20Rushd%20Arabic%20Learning%20Hub%20and%20would%20like%20to%20book%20the%203%20free%20trial%20classes." target="_blank" rel="noopener">Book on WhatsApp</a></section>
-<script>
-(function(){var cache={};
-function loadB64(url,type){if(cache[url])return cache[url];cache[url]=fetch(url).then(function(r){return r.text()}).then(function(t){var b=atob(t.trim()),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return URL.createObjectURL(new Blob([u],{type:type}))});return cache[url]}
-function scan(){
- document.querySelectorAll('[data-b64-audio]').forEach(function(el){var u=el.getAttribute('data-b64-audio');el.removeAttribute('data-b64-audio');loadB64(u,'audio/mpeg').then(function(src){el.src=src})});
- document.querySelectorAll('[data-b64-pdf]').forEach(function(el){var u=el.getAttribute('data-b64-pdf');el.removeAttribute('data-b64-pdf');loadB64(u,'application/pdf').then(function(src){el.src=src})});
- document.querySelectorAll('[data-b64-pdf-link]').forEach(function(el){var u=el.getAttribute('data-b64-pdf-link');el.removeAttribute('data-b64-pdf-link');loadB64(u,'application/pdf').then(function(src){el.href=src})});
-}
-setInterval(scan,800);scan();
-})();
-</script>
-</body></html>";
+    rows+"</body></html>";
   var blob=new Blob([html],{type:"text/html"});
   var a=document.createElement("a");
   a.href=URL.createObjectURL(blob);
