@@ -302,6 +302,16 @@
       .stat.info b{color:var(--navy)}
       .stat.teal b{color:var(--green)}
       .stat small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.45}
+      /* Stat cards that lead somewhere are real buttons: the whole card
+         is the tap target, with a chevron so it reads as tappable. */
+      button.stat{position:relative;width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease}
+      button.stat:hover{border-color:var(--green);box-shadow:0 8px 22px rgba(11,93,67,.14);transform:translateY(-1px)}
+      button.stat:active{transform:translateY(0) scale(.985)}
+      button.stat:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+      .stat .stat-arrow{position:absolute;top:10px;right:13px;margin:0;font-size:22px;line-height:1;font-weight:800;letter-spacing:0;text-transform:none;color:var(--muted);transition:color .15s ease,transform .15s ease}
+      button.stat:hover .stat-arrow,button.stat:focus-visible .stat-arrow{color:var(--green);transform:translateX(2px)}
+      .filter-note{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;border:1px solid var(--green-line);background:var(--green-soft);border-radius:13px;padding:11px 14px;margin-bottom:12px;font-size:14px}
+      @media (prefers-reduced-motion:reduce){button.stat,.stat .stat-arrow{transition:none}button.stat:hover,button.stat:active{transform:none}}
       .highlight-card{border-color:var(--green-line);box-shadow:0 1px 2px rgba(23,33,27,.05),0 12px 32px rgba(11,93,67,.10)}
       .session-flex{display:flex;gap:14px;align-items:flex-start}
       .date-badge{flex:none;width:58px;text-align:center;border-radius:13px;padding:9px 2px;color:#fff}
@@ -863,6 +873,7 @@ const state = {
   payments: [], sessions: [], attendance: [], announcements: [],
   children: [], childEnr: {}, childPay: {}, childAtt: {}, childSes: {}, childAdm: {},
   childSubs: {}, accountPay: [], viewAs: null, paymentSettings: {}, payCheckMonth: "", payFilterMonth: "", payFilterStatus: "", payPath: "",
+  admFilter: "", batchFilter: "", payDueOnly: false, attFilter: "",
   seeded: false,
   dataReady: false, snapCount: 0
 };
@@ -1431,7 +1442,12 @@ function buildTabs(){
     if (isAdmin() && id === "payments") { const pv = state.payments.filter(x => payStatus(x) === "pending-verification").length; if (pv) badge = `<span class="n">${pv}</span>`; }
     return `<button data-tab="${id}" class="${state.tab===id?"on":""}">${label}${badge}</button>`;
   }).join("");
-  $$("#tabsbar [data-tab]").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; render(); });
+  $$("#tabsbar [data-tab]").forEach(b => b.onclick = () => {
+    /* A plain tab tap always shows the full list — stat-card filters
+       only apply when the card itself is tapped. */
+    state.admFilter = ""; state.batchFilter = ""; state.payDueOnly = false; state.attFilter = "";
+    state.tab = b.dataset.tab; render();
+  });
 }
 
 /* ---------------- render dispatch ---------------- */
@@ -2049,12 +2065,12 @@ function vAdminOverview(){
   return `<h2>Assalamu alaikum, ${esc(state.profile.name.split(" ")[0])}</h2>
   <p class="lede">Everything at Rushd Academy, updating live.</p>
   <div class="stats">
-    <div class="stat"><b>${activeBatches.length}</b><span>Active batches</span></div>
-    <div class="stat"><b>${students().length}</b><span>Total students</span></div>
-    <div class="stat"><b>${seats}</b><span>Available seats</span></div>
-    <div class="stat"><b>${pendingAdm.length}</b><span>Pending admissions</span></div>
-    <div class="stat"><b>${duePay.length}</b><span>Unpaid / due payments</span></div>
-    <div class="stat"><b>${teachers().length}</b><span>Teachers</span></div>
+    <button type="button" class="stat" data-goto="batches" data-filter="active" aria-label="View active batches: ${activeBatches.length}"><span class="stat-arrow" aria-hidden="true">›</span><b>${activeBatches.length}</b><span>Active batches</span></button>
+    <button type="button" class="stat" data-goto="students" aria-label="View total students: ${students().length}"><span class="stat-arrow" aria-hidden="true">›</span><b>${students().length}</b><span>Total students</span></button>
+    <button type="button" class="stat" data-goto="batches" data-filter="seats" aria-label="View batches with available seats: ${seats} seats"><span class="stat-arrow" aria-hidden="true">›</span><b>${seats}</b><span>Available seats</span></button>
+    <button type="button" class="stat" data-goto="admissions" data-filter="new" aria-label="View pending admissions: ${pendingAdm.length}"><span class="stat-arrow" aria-hidden="true">›</span><b>${pendingAdm.length}</b><span>Pending admissions</span></button>
+    <button type="button" class="stat" data-goto="payments" data-filter="due" aria-label="View unpaid and due payments: ${duePay.length}"><span class="stat-arrow" aria-hidden="true">›</span><b>${duePay.length}</b><span>Unpaid / due payments</span></button>
+    <button type="button" class="stat" data-goto="teachers" aria-label="View teachers: ${teachers().length}"><span class="stat-arrow" aria-hidden="true">›</span><b>${teachers().length}</b><span>Teachers</span></button>
   </div>
   <p class="secttl">Next sessions</p>
   ${upcoming.length ? upcoming.map(sessionCard).join("") : emptyBox("No upcoming sessions", "Create a session from the Sessions tab once a batch or one-to-one student is set up.")}
@@ -2088,11 +2104,13 @@ function admissionCard(a){
     </div></div>`;
 }
 function vAdmissions(){
-  const list = state.admissions;
-  return `<h2>Admissions inbox</h2>
+  const pendingOnly = state.admFilter === "new";
+  const list = pendingOnly ? state.admissions.filter(a => a.status === "new") : state.admissions;
+  return `<h2>${pendingOnly ? "Pending admissions" : "Admissions inbox"}</h2>
   <p class="lede">Three kinds of requests arrive here: <b>Free trial request</b>, <b>Enrollment request</b> (the student selected “Request Enrollment”), and <b>Manual</b> entries you add yourself. “Mark contacted” only records that you have spoken to them — it does not approve or enrol anyone; use “Approve 3 free trial classes” for the trial only, or “Convert to enrollment” for the full course.</p>
+  ${pendingOnly ? `<div class="filter-note"><span>Showing <b>${list.length} pending admission${list.length === 1 ? "" : "s"}</b> waiting for a first reply.</span><button class="btn sm ghost" data-clear-filter="adm">Show all admissions</button></div>` : ""}
   <div class="row" style="margin-bottom:12px"><button class="btn" data-act="adm-add">+ Add admission manually</button></div>
-  ${list.length ? list.map(admissionCard).join("") : emptyBox("No admissions yet", "When a student books free trial classes or applies, it will appear here.")}`;
+  ${list.length ? list.map(admissionCard).join("") : pendingOnly ? emptyBox("No pending admissions", "Every admission has been contacted or handled. New free-trial and enrollment requests will appear here.") : emptyBox("No admissions yet", "When a student books free trial classes or applies, it will appear here.")}`;
 }
 
 function userCard(u, extra){
@@ -2222,9 +2240,19 @@ function batchCard(b, manage){
   </div>`;
 }
 function vBatches(){
-  return `<h2>Batches</h2><p class="lede">Group classes. A full batch cannot take new enrollments — extra students join its waiting list instead.</p>
+  const isActive = b => b.status === "Active" || b.status === "Open";
+  const list = state.batchFilter === "active" ? state.batches.filter(isActive)
+    : state.batchFilter === "seats" ? state.batches.filter(b => isActive(b) && batchSeats(b) > 0)
+    : state.batches;
+  const filterNote = state.batchFilter === "active"
+    ? `<div class="filter-note"><span>Showing <b>${list.length} active batch${list.length === 1 ? "" : "es"}</b> (Open or Active).</span><button class="btn sm ghost" data-clear-filter="batch">Show all batches</button></div>`
+    : state.batchFilter === "seats"
+    ? `<div class="filter-note"><span>Showing batches with <b>seats still available</b> (${list.reduce((n,b) => n + batchSeats(b), 0)} seats in ${list.length} batch${list.length === 1 ? "" : "es"}).</span><button class="btn sm ghost" data-clear-filter="batch">Show all batches</button></div>`
+    : "";
+  return `<h2>${state.batchFilter === "active" ? "Active batches" : state.batchFilter === "seats" ? "Batches with available seats" : "Batches"}</h2><p class="lede">Group classes. A full batch cannot take new enrollments — extra students join its waiting list instead.</p>
+  ${filterNote}
   <div class="row" style="margin-bottom:12px"><button class="btn" data-act="batch-add">+ Create batch</button></div>
-  ${state.batches.length ? state.batches.map(b => batchCard(b, true)).join("") : emptyBox("No batches yet", "Create the first batch — pick a live course and a teacher.")}`;
+  ${list.length ? list.map(b => batchCard(b, true)).join("") : state.batchFilter === "seats" ? emptyBox("No seats available", "No open or active batch has a free seat right now. Create a batch, or raise a batch's capacity.") : state.batchFilter === "active" ? emptyBox("No active batches", "No batch is Open or Active yet. Create one, or change a batch's status to Open.") : emptyBox("No batches yet", "Create the first batch — pick a live course and a teacher.")}`;
 }
 
 function vSessionsAdmin(){
@@ -2277,6 +2305,7 @@ function vPaymentsAdmin(){
     ? Object.keys(collected).map(c => money(collected[c], c)).join(" + ") : money(0, "USD");
   const owing = students().filter(u => unpaidPastMonths(u.id, state.enrollments, list).length);
   const shown = list.filter(p =>
+    (!state.payDueOnly || ["due","pending","pending-verification"].includes(payStatus(p))) &&
     (!state.payFilterMonth || payMonth(p) === state.payFilterMonth) &&
     (!state.payFilterStatus || payStatus(p) === state.payFilterStatus));
   /* Details first, decision second: every submitted payment shows the
@@ -2302,7 +2331,8 @@ function vPaymentsAdmin(){
         ${payStatus(p) === "paid" ? `<button class="btn sm ghost" data-act="pay-receipt" data-id="${p.id}">Receipt</button>` : ""}
         <button class="btn sm danger" data-act="pay-del" data-id="${p.id}">Delete</button></div></div>
     <div class="side">${payPillHtml(payStatus(p))}</div></div>`).join("");
-  return `<div class="pay-page"><h2>Payments</h2>
+  return `<div class="pay-page"><h2>${state.payDueOnly ? "Unpaid / due payments" : "Payments"}</h2>
+  ${state.payDueOnly ? `<div class="filter-note"><span>Showing <b>${shown.length} unpaid / due payment${shown.length === 1 ? "" : "s"}</b> — not paid, pending, or waiting for verification.</span><button class="btn sm ghost" data-clear-filter="pay">Show all payments</button></div>` : ""}
   <div class="pay-strip">
     <span class="pay-seg"><span class="k">Collected · ${esc(monthLabel(cur, true))}</span><b>${esc(collectedText)}</b></span>
     <span class="pay-seg"><span class="k">Pending Verification</span>${pending.length ? `<span class="pay-pill pending">${pending.length}</span>` : `<b>0</b>`}</span>
@@ -2313,7 +2343,7 @@ function vPaymentsAdmin(){
   <button class="btn ghost" data-act="pay-settings">Payment methods &amp; signature</button></div>
   <p class="pay-admin-line">Students see: ${methodsSet.length ? esc(methodsSet.join(" · ")) : "mobile banking numbers by default — add bank details above."} · Founder signature: saved, appears on every receipt.</p>
   ${pendingHtml}
-  <p class="secttl">All payments</p>
+  <p class="secttl">${state.payDueOnly ? "Unpaid / due list" : "All payments"}</p>
   <div class="filter-row">
     <label class="f"><span>Month</span><input type="month" id="payFilterMonth" value="${esc(state.payFilterMonth)}"/></label>
     <label class="f"><span>Status</span><select id="payFilterStatus">
@@ -2322,7 +2352,7 @@ function vPaymentsAdmin(){
     </select></label>
   </div>
   ${shown.length ? `<div class="card pay-hist">${rows}</div>`
-    : emptyBox(list.length ? "No payments match that filter" : "No payments recorded yet", list.length ? "Clear the month or status filter to see everything." : "Record the first payment when a student pays or a fee falls due.")}</div>`;
+    : emptyBox(state.payDueOnly ? "Nothing unpaid or due" : list.length ? "No payments match that filter" : "No payments recorded yet", state.payDueOnly ? "Every recorded payment is settled. Tap “Show all payments” above to see the full history." : list.length ? "Clear the month or status filter to see everything." : "Record the first payment when a student pays or a fee falls due.")}</div>`;
 }
 function vUsers(){
   const pending = state.users.filter(u => u.status === "pending" && !u.childProfile);
@@ -2648,13 +2678,14 @@ function vStudentAttendance(){
     const c = x.courseName || "Class";
     (byCourse[c] = byCourse[c] || []).push(x);
   });
+  const attList = state.attFilter ? list.filter(x => x.status === state.attFilter) : list;
   return head + `
   <div class="stats">
-    <div class="stat info"><b>${a.total}</b><span>Total classes</span></div>
-    <div class="stat good"><b>${a.present}</b><span>Present</span></div>
-    <div class="stat warn"><b>${a.late}</b><span>Late</span></div>
-    <div class="stat bad"><b>${a.absent}</b><span>Absent</span></div>
-    <div class="stat teal"><b>${a.pct}%</b><span>Attendance</span><div class="att-bar"><i style="width:${a.pct}%"></i></div></div>
+    <button type="button" class="stat info" data-goto="s-attend" data-filter="all" aria-label="Show all ${a.total} classes"><span class="stat-arrow" aria-hidden="true">›</span><b>${a.total}</b><span>Total classes</span></button>
+    <button type="button" class="stat good" data-goto="s-attend" data-filter="present" aria-label="Show ${a.present} present classes"><span class="stat-arrow" aria-hidden="true">›</span><b>${a.present}</b><span>Present</span></button>
+    <button type="button" class="stat warn" data-goto="s-attend" data-filter="late" aria-label="Show ${a.late} late classes"><span class="stat-arrow" aria-hidden="true">›</span><b>${a.late}</b><span>Late</span></button>
+    <button type="button" class="stat bad" data-goto="s-attend" data-filter="absent" aria-label="Show ${a.absent} absent classes"><span class="stat-arrow" aria-hidden="true">›</span><b>${a.absent}</b><span>Absent</span></button>
+    <button type="button" class="stat teal" data-goto="s-attend" data-filter="all" aria-label="Attendance ${a.pct} percent — show all classes"><span class="stat-arrow" aria-hidden="true">›</span><b>${a.pct}%</b><span>Attendance</span><div class="att-bar"><i style="width:${a.pct}%"></i></div></button>
   </div>
   <p class="secttl">Month by month</p>
   ${Object.keys(byMonth).sort().reverse().map(m => { const s = attendanceStats(byMonth[m]);
@@ -2662,9 +2693,10 @@ function vStudentAttendance(){
     <p class="meta">${s.total} class${s.total === 1 ? "" : "es"}, ${s.attended} present${s.late ? " (" + s.late + " late)" : ""}${s.absent ? ", " + s.absent + " absent" : ""}</p></div>`; }).join("")}
   <p class="secttl">By course</p>
   ${Object.keys(byCourse).map(c => `<div class="card"><h3>${esc(c)}</h3>${attendanceLineHtml(byCourse[c])}</div>`).join("")}
-  <p class="secttl">Every class</p>
-  ${list.map(x => `<div class="card"><div class="row between"><h3>${esc(x.sessionTitle||x.courseName||"Class")}</h3>${statusTag(x.status)}</div>
-    <p class="meta">${x.sessionStartsAt ? fmtDate(x.sessionStartsAt) : ""} · ${esc(x.courseName||"")}</p></div>`).join("")}`;
+  <p class="secttl" id="attendanceList">${state.attFilter ? esc(state.attFilter.charAt(0).toUpperCase() + state.attFilter.slice(1)) + " classes (" + attList.length + ")" : "Every class"}</p>
+  ${state.attFilter ? `<div class="filter-note"><span>Showing only <b>${esc(state.attFilter)}</b> classes.</span><button class="btn sm ghost" data-clear-filter="att">Show all classes</button></div>` : ""}
+  ${attList.length ? attList.map(x => `<div class="card"><div class="row between"><h3>${esc(x.sessionTitle||x.courseName||"Class")}</h3>${statusTag(x.status)}</div>
+    <p class="meta">${x.sessionStartsAt ? fmtDate(x.sessionStartsAt) : ""} · ${esc(x.courseName||"")}</p></div>`).join("") : emptyBox("No " + state.attFilter + " classes", "There are no classes marked " + state.attFilter + " yet.")}`;
 }
 function vStudentPayments(){
   const sid = activeStudentId();
@@ -2893,6 +2925,32 @@ const studentOpts = () => students().map(s => [s.id, s.guardianUid ? s.name + " 
 const daysOpts = ["Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday","Friday"];
 
 function bindView(root){
+  /* Stat cards navigate to the list behind the number, filtered. */
+  $$("[data-goto]", root).forEach(el => el.addEventListener("click", () => {
+    const tab = el.dataset.goto, filter = el.dataset.filter || "";
+    state.admFilter = ""; state.batchFilter = ""; state.payDueOnly = false; state.attFilter = "";
+    if (tab === "admissions" && filter === "new") state.admFilter = "new";
+    if (tab === "batches" && (filter === "active" || filter === "seats")) state.batchFilter = filter;
+    if (tab === "payments" && filter === "due") {
+      state.payDueOnly = true; state.payFilterMonth = ""; state.payFilterStatus = "";
+    }
+    if (tab === "s-attend" && ["present","late","absent"].includes(filter)) state.attFilter = filter;
+    state.tab = tab;
+    render();
+    requestAnimationFrame(() => {
+      const target = tab === "s-attend" ? $("#attendanceList") : null;
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      else window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }));
+  $$("[data-clear-filter]", root).forEach(el => el.addEventListener("click", () => {
+    const which = el.dataset.clearFilter;
+    if (which === "adm") state.admFilter = "";
+    if (which === "batch") state.batchFilter = "";
+    if (which === "pay") state.payDueOnly = false;
+    if (which === "att") state.attFilter = "";
+    render();
+  }));
   $$("[data-act]", root).forEach(el => el.addEventListener("click", () => handleAct(el.dataset.act, el.dataset.id, el.dataset)));
   $$("[data-viewas]", root).forEach(el => el.addEventListener("click", () => { state.viewAs = el.dataset.viewas; render(); }));
   $$("[data-copy]", root).forEach(el => el.addEventListener("click", async () => {
