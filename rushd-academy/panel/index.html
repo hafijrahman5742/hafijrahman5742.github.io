@@ -584,6 +584,10 @@ nav.tabsbar button.lantern-lit{box-shadow:0 0 0 1px rgba(255,190,70,.65),0 4px 1
 @keyframes glassFormIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
 #authView .auth-card.shake{animation:glassShake .45s ease}
 @keyframes glassShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+
+.brand-mark.logo-tile,.top .mark.logo-tile{background:#0b0d10;padding:0;overflow:hidden;border:1px solid rgba(255,255,255,.5);box-shadow:0 10px 26px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.35)}
+.brand-logo{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+#authView .brand-mark.logo-tile{width:84px;height:84px;border-radius:22px}
 @media (prefers-reduced-motion:reduce){
   #authView::before,#authView::after,#authView .auth-card,#authView .auth-card::before,
   #authView #liBtn::after,#authView #suBtn::after,#authView form,#authView .auth-card.shake,.login-lantern{animation:none!important}
@@ -594,7 +598,7 @@ nav.tabsbar button.lantern-lit{box-shadow:0 0 0 1px rgba(255,190,70,.65),0 4px 1
   <body>
     <!-- ======================= SPLASH ======================= -->
     <div id="splash" class="splash">
-      <div class="brand-mark">R</div>
+      <div class="brand-mark logo-tile"><img class="brand-logo" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit" src="data:image/webp;base64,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" alt="Rushd Academy logo" /></div>
       <div class="spinner" id="splashSpin"></div>
       <p class="meta" id="splashMsg">Connecting to Rushd Academy…</p>
       <div class="conn-banner hidden" id="connError">
@@ -606,12 +610,12 @@ nav.tabsbar button.lantern-lit{box-shadow:0 0 0 1px rgba(255,190,70,.65),0 4px 1
 
     <!-- ======================= AUTH ======================= -->
     <div id="authView" class="splash hidden">
-      <div class="gtheme-top" role="group" aria-label="Login theme"><button type="button" class="gtheme-btn" data-gt="white">সাদা</button><button type="button" class="gtheme-btn" data-gt="gold">সোনালি</button><button type="button" class="gtheme-btn" data-gt="dark">গাঢ়</button></div>
+      <div class="gtheme-top" role="group" aria-label="Login theme"><button type="button" class="gtheme-btn" data-gt="white">White</button><button type="button" class="gtheme-btn" data-gt="gold">Gold</button><button type="button" class="gtheme-btn" data-gt="dark">Dark</button></div>
       <div class="login-lantern" aria-hidden="true"><svg viewBox="0 0 30 52" width="30" height="52"><line x1="15" y1="0" x2="15" y2="10" stroke="#b8860b" stroke-width="1.6"/><path d="M9 10h12l-2 5H11z" fill="#c9a227"/><path d="M8 15h14l2.5 16a9.5 9.5 0 0 1-19 0z" fill="rgba(255,233,168,.9)" stroke="#c9a227" stroke-width="1.4"/><ellipse cx="15" cy="24" rx="3.4" ry="5" fill="#f5c542"/><path d="M11 40h8l-1.5 4h-5z" fill="#c9a227"/><circle cx="15" cy="47" r="2" fill="#c9a227"/></svg></div>
-      <div class="brand-mark">R</div>
+      <div class="brand-mark logo-tile"><img class="brand-logo" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit" src="data:image/webp;base64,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" alt="Rushd Academy logo" /></div>
       <div style="text-align:center">
         <h1 style="font-size:26px">Rushd Academy Panel</h1>
-        <p class="meta bn" style="margin-top:2px">ছাত্র, শিক্ষক ও অ্যাডমিন — সবার জন্য এক ঠিকানা</p>
+        <p class="meta" style="margin-top:2px">Online Qur'an &amp; Arabic Classes — for students, teachers and admin</p>
       </div>
       <div class="auth-card">
         <div class="tabs" role="tablist">
@@ -657,7 +661,7 @@ nav.tabsbar button.lantern-lit{box-shadow:0 0 0 1px rgba(255,190,70,.65),0 4px 1
 
     <!-- ======================= PENDING ======================= -->
     <div id="pendingView" class="splash hidden">
-      <div class="brand-mark">R</div>
+      <div class="brand-mark logo-tile"><img class="brand-logo" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit" src="data:image/webp;base64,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" alt="Rushd Academy logo" /></div>
       <div class="auth-card" style="text-align:center">
         <h1 style="font-size:22px" id="pendingTitle">Account under review</h1>
         <p class="auth-sub" id="pendingMsg">Assalamu alaikum! Your account has been created and is waiting for approval by the academy admin. Once approved, you can log in and see your classes here.</p>
@@ -683,7 +687,7 @@ nav.tabsbar button.lantern-lit{box-shadow:0 0 0 1px rgba(255,190,70,.65),0 4px 1
     <div id="appView" class="hidden">
       <header class="top">
         <div class="top-in">
-          <div class="mark">R</div>
+          <div class="mark logo-tile"><img class="brand-logo" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit" src="data:image/webp;base64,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" alt="Rushd Academy logo" /></div>
           <div class="who"><b id="whoName">—</b><span id="whoSub">—</span></div>
           <button class="btn ghost sm" id="signOutBtn">Sign out</button>
         </div>
@@ -1449,12 +1453,12 @@ const notesNewestFirst = e => (e.progressNotes || []).slice()
   .sort((a,b) => (dateOf(b.at) || 0) - (dateOf(a.at) || 0));
 function noteBodyHtml(n){
   const nd = n.date || (n.at ? String(n.at).slice(0,10) : "");
-  return `<div class="note-head"><span class="nh-title">📝 Student notes · অগ্রগতি</span>${nd ? `<span class="nh-date">📅 ${fmtDate(nd)}</span>` : ""}</div>${n.text ? `<div class="note-section-lbl">Today's progress · আজকের পড়া</div><div class="note-body-txt">${esc(n.text)}</div>` : ""}${n.photo ? `<a class="note-photo" href="${esc(n.photo)}" target="_blank" rel="noopener"><img src="${esc(n.photo)}" alt="Lesson page photo" loading="lazy" /></a>` : ""}${n.next ? `<div class="note-next"><div class="nn-lbl">➡️ Next lesson · পরের পড়া</div><div class="nn-body">${esc(n.next)}</div></div>` : ""}`;
+  return `<div class="note-head"><span class="nh-title">📝 Student notes</span>${nd ? `<span class="nh-date">📅 ${fmtDate(nd)}</span>` : ""}</div>${n.text ? `<div class="note-section-lbl">Today's progress</div><div class="note-body-txt">${esc(n.text)}</div>` : ""}${n.photo ? `<a class="note-photo" href="${esc(n.photo)}" target="_blank" rel="noopener"><img src="${esc(n.photo)}" alt="Lesson page photo" loading="lazy" /></a>` : ""}${n.next ? `<div class="note-next"><div class="nn-lbl">➡️ Next lesson</div><div class="nn-body">${esc(n.next)}</div></div>` : ""}`;
 }
 function guardianNotesHtml(e){
   const gs = (e.guardianNotes || []).slice().reverse();
   if (!gs.length) return "";
-  return gs.map(g => `<div class="guardian-note"><div class="g-lbl">✍️ Guardian note · অভিভাবকের নোট</div>${g.text ? esc(g.text) : ""}${g.photo ? `<a class="note-photo" href="${esc(g.photo)}" target="_blank" rel="noopener"><img src="${esc(g.photo)}" alt="Guardian photo" loading="lazy" /></a>` : ""}<div class="meta" style="margin-top:4px">${esc(g.by || "Guardian")} · ${fmtDT(g.at)}</div></div>`).join("");
+  return gs.map(g => `<div class="guardian-note"><div class="g-lbl">✍️ Guardian note</div>${g.text ? esc(g.text) : ""}${g.photo ? `<a class="note-photo" href="${esc(g.photo)}" target="_blank" rel="noopener"><img src="${esc(g.photo)}" alt="Guardian photo" loading="lazy" /></a>` : ""}<div class="meta" style="margin-top:4px">${esc(g.by || "Guardian")} · ${fmtDT(g.at)}</div></div>`).join("");
 }
 function compressPhoto(file){
   return new Promise((resolve, reject) => {
@@ -1487,7 +1491,7 @@ function attendanceStats(list){
 function attendanceLineHtml(list, label){
   if (!list.length) return "";
   const a = attendanceStats(list);
-  return `<div class="att-wrap"><p class="att-line" style="margin:0">✅ ${esc(label || "Attendance · উপস্থিতি")}: <b>present ${a.attended} of ${a.total} class${a.total === 1 ? "" : "es"} (${a.pct}%)</b>${a.late ? " · " + a.late + " late" : ""}${a.absent ? " · " + a.absent + " absent" : ""}</p><div class="att-bar" role="img" aria-label="Attendance ${a.pct}%"><i style="width:${a.pct}%"></i></div></div>`;
+  return `<div class="att-wrap"><p class="att-line" style="margin:0">✅ ${esc(label || "Attendance")}: <b>present ${a.attended} of ${a.total} class${a.total === 1 ? "" : "es"} (${a.pct}%)</b>${a.late ? " · " + a.late + " late" : ""}${a.absent ? " · " + a.absent + " absent" : ""}</p><div class="att-bar" role="img" aria-label="Attendance ${a.pct}%"><i style="width:${a.pct}%"></i></div></div>`;
 }
 const hueFor = name => { let h = 0; String(name || "").split("").forEach(c => h = (h * 31 + c.charCodeAt(0)) % 997); return h % 5; };
 const bandHtml = (title, chip, sub) => `<div class="course-band hue-${hueFor(title)}"><div><h3>${esc(title)}</h3>${sub ? `<div class="subline">${esc(sub)}</div>` : ""}</div>${chip ? `<span class="band-chip">${esc(chip)}</span>` : ""}</div>`;
@@ -1569,13 +1573,13 @@ function courseMiddleHtml(e, sid, fallbackLink){
     <div class="info-block notes">
       ${latest ? `<div class="note-text">${noteBodyHtml(latest)}</div><p class="meta" style="margin-top:4px">${esc(latest.by || "Teacher")} · ${fmtDT(latest.at)}</p>`
         : `<p class="meta">No update yet — your teacher will add progress after class.</p>`}
-      ${notes.length > 1 ? `<details class="more-notes"><summary>📚 Previous progress notes · পূর্বের অগ্রগতি (${notes.length - 1})</summary>${notes.slice(1).map((n,i) => `<div class="note-item">${noteBodyHtml(n)}<div class="meta">${esc(n.by || "")}</div></div>`).join("")}</details>` : ""}
+      ${notes.length > 1 ? `<details class="more-notes"><summary>📚 Previous progress notes${notes.length - 1})</summary>${notes.slice(1).map((n,i) => `<div class="note-item">${noteBodyHtml(n)}<div class="meta">${esc(n.by || "")}</div></div>`).join("")}</details>` : ""}
       ${guardianNotesHtml(e)}
-      <div class="row" style="margin-top:10px"><button class="btn sm ghost" data-act="guardian-note-add" data-id="${e.id}">✍️ Add guardian note · অভিভাবকের নোট</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn sm ghost" data-act="guardian-note-add" data-id="${e.id}">✍️ Add guardian note</button></div>
     </div>
-    <div class="info-block schedule"><div class="lbl">🗓 Class schedule / Next class · পরের ক্লাস</div>
+    <div class="info-block schedule"><div class="lbl">🗓 Class schedule / Next class</div>
       ${nextBody}
-      ${link ? `<div class="row"><a class="btn gold" href="${esc(link)}" target="_blank" rel="noopener">▶ Join class · ক্লাসে যোগ দিন</a></div>` : ""}
+      ${link ? `<div class="row"><a class="btn gold" href="${esc(link)}" target="_blank" rel="noopener">▶ Join class</a></div>` : ""}
       ${nextClassButtonHtml(e, !!sess)}
     </div>
   </div>
@@ -1664,11 +1668,11 @@ function paymentMethods(){
   const st = state.paymentSettings || {};
   const bankExtra = [st.bankName, st.bankAccountName && "Account name: " + st.bankAccountName, st.bankBranch && "Branch: " + st.bankBranch].filter(Boolean).join(" · ");
   return [
-    { key:"bkash", label:"bKash", bn:"বিকাশ", number:st.bkash || DEFAULT_PAY_NUMBER, kind:"Personal", app:"bKash" },
-    { key:"nagad", label:"Nagad", bn:"নগদ", number:st.nagad || DEFAULT_PAY_NUMBER, kind:"Personal", app:"Nagad" },
-    { key:"rocket", label:"Rocket", bn:"রকেট", number:st.rocket || DEFAULT_PAY_NUMBER, kind:"Personal", app:"Rocket" },
-    { key:"upay", label:"Upay", bn:"উপায়", number:st.upay || DEFAULT_PAY_NUMBER, kind:"Personal", app:"Upay" },
-    { key:"bank", label:"Bank", bn:"ব্যাংক", number:st.bankAccountNumber || "", kind:bankExtra || "Bank transfer", app:"your bank", bank:true }
+    { key:"bkash", label:"bKash", number:st.bkash || DEFAULT_PAY_NUMBER, kind:"Personal", app:"bKash" },
+    { key:"nagad", label:"Nagad", number:st.nagad || DEFAULT_PAY_NUMBER, kind:"Personal", app:"Nagad" },
+    { key:"rocket", label:"Rocket", number:st.rocket || DEFAULT_PAY_NUMBER, kind:"Personal", app:"Rocket" },
+    { key:"upay", label:"Upay", number:st.upay || DEFAULT_PAY_NUMBER, kind:"Personal", app:"Upay" },
+    { key:"bank", label:"Bank", number:st.bankAccountNumber || "", kind:bankExtra || "Bank transfer", app:"your bank", bank:true }
   ];
 }
 const safePdf = v => typeof v === "string" && /^data:application\/pdf;base64,[A-Za-z0-9+/]+={0,2}$/.test(v.trim().replace(/\s+/g,"")) ? esc(v.trim().replace(/\s+/g,"")) : "";
@@ -1804,7 +1808,7 @@ function receiptHtml(p, courses){
   body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#26332c;margin:0;background:#eef2ee;padding:20px 12px}
   .sheet{max-width:720px;margin:0 auto;background:#fffdf8;border:1px solid #dce5dc;border-top:6px solid #155b3b;border-radius:14px;padding:38px 42px;box-shadow:0 10px 34px rgba(21,91,59,.10)}
   .head{text-align:center;padding-bottom:18px;border-bottom:1px solid #c6ad70}
-  .mark{width:52px;height:52px;border-radius:14px;background:#155b3b;color:#fdf6dd;font-family:Georgia,serif;font-size:26px;font-weight:700;line-height:52px;margin:0 auto 10px}
+  .mark{width:64px;height:64px;border-radius:14px;overflow:hidden;background:#0b0d10;color:#fdf6dd;font-family:Georgia,serif;font-size:26px;font-weight:700;line-height:52px;margin:0 auto 10px}
   h1{margin:0;font-family:Georgia,'Times New Roman',serif;font-size:30px;color:#155b3b;letter-spacing:.01em}
   .sub{color:#737b75;font-size:11px;letter-spacing:.22em;text-transform:uppercase;margin-top:6px;font-weight:700}
   .contact{color:#737b75;font-size:13px;margin-top:7px}
@@ -1833,7 +1837,7 @@ function receiptHtml(p, courses){
   @page{size:A4;margin:14mm}
   @media print{body{background:#fff;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet{border:0;border-top:6px solid #155b3b;box-shadow:none;margin:0;max-width:none;border-radius:0}}
 </style></head><body><div class="sheet">
-  <div class="head"><div class="mark">R</div><h1>Rushd Academy</h1>
+  <div class="head"><div class="mark logo-tile"><img class="brand-logo" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit" src="data:image/webp;base64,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" alt="Rushd Academy logo" /></div><h1>Rushd Academy</h1>
   <div class="sub">Online Quran &amp; Arabic Classes</div>
   <div class="contact">academy.rushdnetwork.com · WhatsApp ${esc(st.whatsapp || "+880 1818-787900")}</div></div>
   <div class="title"><div><h2>Money Receipt</h2><div class="official">Official Payment Confirmation</div></div><div class="stamp">✓ PAID</div></div>
@@ -1851,7 +1855,7 @@ function receiptHtml(p, courses){
   <div class="amount-box"><div><div class="al">Total Amount Received</div><div class="aw">Balance due: ${esc(money(0, p.currency))} · ${esc(amountWords(p.amount))}${amountWords(p.amount) ? " " + esc(p.currency === "USD" ? "US Dollars" : "Bangladeshi Taka") + " Only" : ""}</div></div><div class="amount">${esc(money(p.amount, p.currency))} <small>${esc(p.currency || "")}</small></div></div>
   <div class="sign"><div>${sig ? `<img src="${sig}" alt="Founder's signature"/>` : ""}
     <div class="line"><div class="who">${esc(founder)}</div><div class="role">Founder &amp; Authorized Signatory, Rushd Academy</div></div></div></div>
-  <div class="foot"><b>Thank you for choosing Rushd Academy.</b><br/>Jazakumullahu khayran for your trust and support.<br/>জাযাকুমুল্লাহ খাইরান — রুশদ একাডেমির সাথে থাকার জন্য ধন্যবাদ।<br/>academy.rushdnetwork.com · WhatsApp ${esc(st.whatsapp || "+880 1818-787900")}<br/>Please keep this receipt for your records.</div>
+  <div class="foot"><b>Thank you for choosing Rushd Academy.</b><br/>Jazakumullahu khayran for your trust and support.<br/>academy.rushdnetwork.com · WhatsApp ${esc(st.whatsapp || "+880 1818-787900")}<br/>Please keep this receipt for your records.</div>
 </div></body></html>`;
 }
 function downloadReceipt(p){
@@ -2200,7 +2204,7 @@ function vAnnouncements(){
     if (a.scope === "batch") return enrollmentsFor(activeStudentId()).some(e => e.batchId === a.batchId && e.status === "active");
     return false;
   }).slice().sort((x,y) => (!!(y.pinned || y.important)) - (!!(x.pinned || x.important)));
-  return `<h2>Announcements</h2><p class="lede">Official updates from Rushd Academy. <span class="bn">একাডেমির সর্বশেষ ঘোষণা।</span></p>${form}
+  return `<h2>Announcements</h2><p class="lede">Official updates from Rushd Academy.</p>${form}
   ${mine.length ? `<p class="secttl">Latest Announcements</p>` + mine.map(announcementCard).join("")
     : `<div class="empty"><b>📢 No Announcements Yet</b>Announcements from the academy will appear here.</div>`}`;
 }
@@ -2267,7 +2271,7 @@ function pickCardHtml(inputId, value, title, sub, badges, disabled, hueName){
     <span class="pick-badges" data-pick-state></span></span></button>`;
 }
 function modePickHtml(inputId){
-  return `<p class="pick-label">Learning Format · <span class="bn">কীভাবে শিখতে চান?</span></p>
+  return `<p class="pick-label">Learning Format ·</p>
   <div class="mode-grid">
     ${pickCardHtml(inputId, "group", "👥 Group Batch", "Learn with a small group", [], false, "Group Batch")}
     ${pickCardHtml(inputId, "one-to-one", "👤 One-to-One", "Private teacher, full attention", [], false, "One-to-One Private")}
@@ -2317,14 +2321,14 @@ function enrollRequestCardsHtml(sid){
       enrollmentBlock(a.courseId, sid, a.mode || "group") !== "enrolled")
     .map(a => `<div class="card course-card">${bandHtml(a.courseName || (courseById(a.courseId)||{}).name || "Course", "Pending Approval", modeLabel(a.mode))}
       <div class="card-body"><div class="status-card waiting" style="margin:0"><h3>⏳ Enrollment Requested</h3>
-      <p class="meta bn" style="margin:0 0 4px">অনুমোদনের জন্য অ্যাডমিনের কাছে পাঠানো হয়েছে।</p>
+      <p class="meta" style="margin:0 0 4px">Sent to the admin for approval.</p>
       <div class="meta" style="color:var(--ink)">Your request has been sent to the admin for approval. The academy will confirm your place and contact you on WhatsApp.</div></div>
       </div></div>`).join("");
 }
 function trialRequestCardHtml(a, sid){
   return `<div class="card course-card">${bandHtml(a.courseName || (courseById(a.courseId)||{}).name || "Course", "Pending Approval", modeLabel(a.mode) + " · 3 Free Trial Classes")}
     <div class="card-body"><div class="status-card waiting" style="margin:0"><h3>⏳ Trial Request Submitted</h3>
-    <p class="meta bn" style="margin:0 0 4px">অনুমোদনের জন্য অ্যাডমিনের কাছে পাঠানো হয়েছে।</p>
+    <p class="meta" style="margin:0 0 4px">Sent to the admin for approval.</p>
     <div class="meta" style="color:var(--ink)">The academy will contact you on WhatsApp to arrange the classes. You may also join the full course now, without waiting.</div></div>
     <div style="margin-top:10px">${enrollButtonHtml(a, sid)}</div>
     </div></div>`;
@@ -2342,14 +2346,14 @@ function directEnrollHtml(heading, intro){
   const firstBlocks = blocksFor(firstFree);
   const firstMode = firstBlocks["group"] && !firstBlocks["one-to-one"] ? "one-to-one" : "group";
   return `<div class="card course-card">
-  <div class="course-band hue-2"><div><h3>🎓 ${esc(heading || "Enroll in Another Course")}</h3><div class="subline bn">নতুন কোর্সে ভর্তির অনুরোধ করুন</div></div><span class="band-chip">Full Course</span></div>
+  <div class="course-band hue-2"><div><h3>🎓 ${esc(heading || "Enroll in Another Course")}</h3><div class="subline">Request enrollment in a new course</div></div><span class="band-chip">Full Course</span></div>
   <div class="card-body">
   <p class="meta" style="margin:0">${esc(intro || "You may join the full course without completing the trial classes first. Your request will be sent to the academy admin for approval.")}</p>
   <form id="directEnrollForm">
     ${requestingForHtml(sid)}
     <input type="hidden" id="enCourse" value="${esc(firstFree.id)}"/>
     <input type="hidden" id="enMode" value="${firstMode}"/>
-    <p class="pick-label">Select a Course · <span class="bn">কোর্স বেছে নিন</span></p>
+    <p class="pick-label">Select a Course ·</p>
     <div class="pick-grid">${courses.map(c => {
       const b = blocksFor(c);
       const badges = ["group","one-to-one"].filter(m => b[m])
@@ -2359,7 +2363,7 @@ function directEnrollHtml(heading, intro){
     ${modePickHtml("enMode")}
     <div class="note-item hidden" id="enBlockMsg" style="margin:12px 0 0"></div>
     <button class="btn block cta-big" type="submit" id="enSubmit">Request Enrollment</button>
-    <p class="meta" style="margin:10px 0 0">Your request will be sent to the academy admin for approval, and the academy will contact you on WhatsApp to confirm your place. <span class="bn">অনুমোদনের জন্য অ্যাডমিনের কাছে পাঠানো হবে।</span></p>
+    <p class="meta" style="margin:10px 0 0">Your request will be sent to the academy admin for approval, and the academy will contact you on WhatsApp to confirm your place.</p>
   </form></div></div>`;
 }
 function vStudentHome(){
@@ -2401,7 +2405,7 @@ function vStudentHome(){
     ${courseMiddleHtml(e, sid, b ? (b.classLink || "") : "")}</div></div>`;
   }).join("");
   return `<h2>Assalamu alaikum, ${esc(state.profile.name.split(" ")[0])}</h2>
-  <p class="lede bn">আপনার ক্লাস, সময় আর অগ্রগতি — সব এক জায়গায়।</p>
+  <p class="lede">Your classes, class times and progress — all in one place.</p>
   <p class="secttl">${isSelfView ? "My courses" : esc(activeStudentName()) + "'s courses"}${es.length ? " · " + es.length + " program" + (es.length === 1 ? "" : "s") : ""}</p>
   ${es.length ? cards : emptyBox(isSelfView ? "You are not enrolled yet" : activeStudentName() + " is not enrolled yet", "Book the 3 free trial classes from the Free Trial tab — or enroll in the full course directly below.")}
   ${hasEnrollment && approvedTrials.length ? `<p class="secttl">Free trial classes</p>` + approvedTrials.map(a => trialCardHtml(a, sid, true)).join("") : ""}
@@ -2425,9 +2429,9 @@ function vStudentChildren(){
           ${upd ? `<div class="note-text">${noteBodyHtml(upd.note)}</div><p class="meta" style="margin-top:4px">${esc(upd.courseName)} · ${esc(upd.note.by || "Teacher")} · ${fmtDT(upd.note.at)}</p>`
             : `<p class="meta">No update yet — the teacher will add progress after class.</p>`}
           ${es.map(e => guardianNotesHtml(e)).join("")}
-          ${es.length ? `<div class="row" style="margin-top:10px"><button class="btn sm ghost" data-act="guardian-note-add" data-id="${es[0].id}">✍️ Add guardian note · অভিভাবকের নোট</button></div>` : ""}
+          ${es.length ? `<div class="row" style="margin-top:10px"><button class="btn sm ghost" data-act="guardian-note-add" data-id="${es[0].id}">✍️ Add guardian note</button></div>` : ""}
         </div>
-        <div class="info-block schedule"><div class="lbl">🗓 Class schedule / Next class · পরের ক্লাস</div>
+        <div class="info-block schedule"><div class="lbl">🗓 Class schedule / Next class</div>
           ${next ? `<p><b>${esc(next.session ? sessionWhenText(next.session, tz) : pointerText(next.e, tz))}</b></p><p class="meta">${esc(next.e.courseName || "")}${next.e.teacherName ? " · " + esc(next.e.teacherName) : ""}</p>
             ${next.session && next.session.classLink ? `<div class="row"><a class="btn sm gold" href="${esc(next.session.classLink)}" target="_blank" rel="noopener">Join class</a></div>` : ""}`
             : `<p class="meta">Next class not set yet.</p>`}
@@ -2535,7 +2539,7 @@ function vStudentPayments(){
     : cPending
       ? `<div class="pay-result pending"><div class="main">
          <b class="t">${esc(monthLabel(check))} — Pending Verification</b>
-         <div class="meta" style="color:var(--ink)">${money(cPending.amount, cPending.currency)}${payMethod(cPending) ? " · " + esc(payMethod(cPending)) : ""}${payTxn(cPending) ? " · Transaction ID " + esc(payTxn(cPending)) : ""} · <span class="bn">অ্যাডমিনের অনুমোদনের অপেক্ষায়</span> — your receipt will be available here after approval.</div></div></div>`
+         <div class="meta" style="color:var(--ink)">${money(cPending.amount, cPending.currency)}${payMethod(cPending) ? " · " + esc(payMethod(cPending)) : ""}${payTxn(cPending) ? " · Transaction ID " + esc(payTxn(cPending)) : ""} · — your receipt will be available here after approval.</div></div></div>`
       : rejectedHtml + `<div class="pay-result unpaid"><div class="main">
          <b class="t">${esc(monthLabel(check))} — Not Paid</b>
          <div class="meta">${fee ? "Amount due: <b>" + money(fee.amount, fee.currency) + "</b> (monthly fee)." : "The monthly fee is agreed with the academy — please contact us on WhatsApp if you are unsure of the amount."}${check < cur ? " This month is already past." : ""}</div></div>
@@ -2566,7 +2570,7 @@ function vStudentPayments(){
   <div class="pay-strip">
     <span class="pay-seg"><span class="k">This month · ${esc(monthLabel(cur, true))}</span>${thisPill}</span>
     <span class="pay-seg"><span class="k">Last payment</span><b>${lastPaid ? esc(monthLabel(payMonth(lastPaid))) : "—"}</b></span>
-    ${unpaid.length ? `<div class="due"><b class="bn">আপনার গত ${unpaid.length} মাসের টাকা বাকি আছে</b> — unpaid: <b>${unpaid.map(m => esc(monthLabel(m, true))).join(", ")}</b>. Please clear the oldest month first; if you have already paid, use “Already Paid? Request Receipt” below, or contact the academy on WhatsApp (${esc(whatsapp)}).</div>` : ""}
+    ${unpaid.length ? `<div class="due"><b>You have unpaid fees for the last ${unpaid.length} month${unpaid.length===1?"":"s"}</b> — unpaid: <b>${unpaid.map(m => esc(monthLabel(m, true))).join(", ")}</b>. Please clear the oldest month first; if you have already paid, use “Already Paid? Request Receipt” below, or contact the academy on WhatsApp (${esc(whatsapp)}).</div>` : ""}
   </div>
   <div class="pay-actions" id="payPaths">
     <button type="button" class="pay-action pay-action-a ${path === "pay-here" ? "on" : ""}" data-pay-path="pay-here" aria-expanded="${path === "pay-here"}">
@@ -2580,10 +2584,10 @@ function vStudentPayments(){
   </div>
   <div class="card pay-panel ${path ? "" : "hidden"}" id="payPathPanel">
     <div id="payPathHere" class="${path === "pay-here" ? "" : "hidden"}">
-      <p class="meta" style="margin:0">Select a payment method for <b>${esc(name)}</b>. <span class="bn">পেমেন্টের মাধ্যম বেছে নিন।</span></p>
+      <p class="meta" style="margin:0">Select a payment method for <b>${esc(name)}</b>.</p>
       <div class="method-grid">${paymentMethods().map(m => m.number
-        ? `<button type="button" class="method-btn m-${m.key}" data-act="pay-method" data-id="${m.key}"><b>${esc(m.label)} · <span class="bn">${esc(m.bn)}</span></b><span>${esc(m.number)} · ${esc(m.bank ? m.kind : "Personal")}</span></button>`
-        : `<button type="button" class="method-btn" disabled><b>Bank · <span class="bn">ব্যাংক</span></b><span>Not available yet — please use mobile banking</span></button>`).join("")}</div>
+        ? `<button type="button" class="method-btn m-${m.key}" data-act="pay-method" data-id="${m.key}"><b>${esc(m.label)} ·</b><span>${esc(m.number)} · ${esc(m.bank ? m.kind : "Personal")}</span></button>`
+        : `<button type="button" class="method-btn" disabled><b>Bank ·</b><span>Not available yet — please use mobile banking</span></button>`).join("")}</div>
       <p class="meta" style="margin:9px 0 0">After paying in the app, select “I Have Paid” and submit the Transaction ID or payment proof.</p>
     </div>
     <div id="payPathAlready" class="${path === "already-paid" ? "" : "hidden"}">${alreadyPaidFormHtml()}</div>
@@ -2610,18 +2614,18 @@ function vStudentTrial(){
   return `<div class="trial-hero"><div class="trial-hero-num" aria-hidden="true">3</div>
     <span class="trial-hero-tag">Free Trial Offer</span>
     <h2>3 Free Trial Classes</h2>
-    <p class="trial-hero-bn bn">প্রথম ৩টি ক্লাস সম্পূর্ণ ফ্রি</p>
+    <p class="trial-hero-bn">First 3 classes are completely free</p>
     <p class="hero-sub">Every course includes three completely free trial classes — in a Group Batch or One-to-One, whichever suits you best.</p>
     <div class="hero-chips"><span>✓ No Card Required</span><span>✓ No Payment</span><span>✓ No Obligation</span></div>
   </div>
   ${requestCards ? `<p class="secttl">Your Requests</p>` + requestCards : ""}
   ${courses.length ? `<div class="card highlight-card"><h3>🎁 Trial Class Request</h3>
-  <p class="meta" style="margin:4px 0 0">Please select a course and learning format below. <span class="bn">কোর্স ও শেখার ধরন বেছে নিন।</span></p>
+  <p class="meta" style="margin:4px 0 0">Please select a course and learning format below.</p>
   <form id="trialForm">
     ${requestingForHtml(sid)}
     <input type="hidden" id="trCourse" value="${esc(firstFree.id)}"/>
     <input type="hidden" id="trMode" value="group"/>
-    <p class="pick-label">Select a Course · <span class="bn">কোর্স বেছে নিন</span></p>
+    <p class="pick-label">Select a Course ·</p>
     <div class="pick-grid">${courses.map(c => {
       const b = trialBlock(c.id, sid);
       return pickCardHtml("trCourse", c.id, c.name, c.audience || "Kids & Adults",
@@ -2656,7 +2660,7 @@ function syncTrialForm(){
     : "Request Free Trial Classes";
   if (msg) {
     msg.textContent = block === "enrolled" ? "You are already enrolled in " + c.name + " — please see My Classes for your schedule. A trial request is not required."
-      : block === "requested" ? "Trial Request Submitted — Pending Approval. অনুমোদনের জন্য অ্যাডমিনের কাছে পাঠানো হয়েছে। Your trial request for " + c.name + " is already with the academy — we will contact you on WhatsApp. There is no need to request it again."
+      : block === "requested" ? "Trial Request Submitted — Pending Approval. Your trial request for " + c.name + " is already with the academy — we will contact you on WhatsApp. There is no need to request it again."
       : "";
     msg.classList.toggle("hidden", !block);
   }
@@ -2688,7 +2692,7 @@ function syncDirectEnrollForm(){
     : "Request Enrollment";
   if (msg) {
     msg.textContent = block === "enrolled" ? "You are already enrolled in " + c.name + ". Please select another course to add a new program."
-      : block === "requested" ? "Your request has been sent to the admin for approval. অনুমোদনের জন্য অ্যাডমিনের কাছে পাঠানো হয়েছে। The academy will confirm your place and contact you on WhatsApp."
+      : block === "requested" ? "Your request has been sent to the admin for approval. The academy will confirm your place and contact you on WhatsApp."
       : c && blocks[otherMode] ? (blocks[otherMode] === "enrolled"
           ? "You are already enrolled in " + c.name + " (" + modeLabel(otherMode) + "). " + modeLabel(mode) + " is available for this course."
           : "An enrollment request for " + c.name + " (" + modeLabel(otherMode) + ") is pending approval. " + modeLabel(mode) + " is available for this course.")
@@ -2864,21 +2868,21 @@ const enrollmentPayLabel = e => {
    (on the page) — both can be in the document at the same time. */
 function payCourseFieldHtml(ctx, prefix){
   return ctx.enrollments.length > 1
-    ? `<label class="f"><span>Course · কোর্স</span><select id="${prefix}Course">${ctx.enrollments.map(e => `<option value="${esc(e.id)}">${esc(enrollmentPayLabel(e))}</option>`).join("")}</select></label>`
+    ? `<label class="f"><span>Course</span><select id="${prefix}Course">${ctx.enrollments.map(e => `<option value="${esc(e.id)}">${esc(enrollmentPayLabel(e))}</option>`).join("")}</select></label>`
     : ctx.enrollments.length === 1
       ? `<input type="hidden" id="${prefix}Course" value="${esc(ctx.enrollments[0].id)}"/><div class="info-block schedule" style="margin-bottom:12px"><div class="lbl">🎓 Course</div><p><b>${esc(enrollmentPayLabel(ctx.enrollments[0]))}</b></p></div>`
       : `<input type="hidden" id="${prefix}Course" value=""/><p class="meta" style="margin:0 0 12px">Course will be confirmed by the academy from your enrollment.</p>`;
 }
 const payMonthFieldHtml = (ctx, prefix) =>
-  `<label class="f"><span>Which month is this payment for? · কোন মাসের পেমেন্ট?</span><input type="month" id="${prefix}Month" value="${esc(ctx.month)}" required/></label>`;
-const payTypeFieldHtml = prefix => `<label class="f"><span>Payment Type · পেমেন্টের ধরন</span><select id="${prefix}Type">
-    <option value="tuition">Monthly Tuition · মাসিক ফি</option>
-    <option value="tip">Extra Gift for Teacher · শিক্ষকের জন্য অতিরিক্ত উপহার</option>
-    <option value="tuition-tip">Monthly Tuition + Extra Gift · মাসিক ফি ও অতিরিক্ত উপহার</option>
-    <option value="other">Other · অন্যান্য</option></select></label>`;
+  `<label class="f"><span>Which month is this payment for?</span><input type="month" id="${prefix}Month" value="${esc(ctx.month)}" required/></label>`;
+const payTypeFieldHtml = prefix => `<label class="f"><span>Payment Type</span><select id="${prefix}Type">
+    <option value="tuition">Monthly Tuition</option>
+    <option value="tip">Extra Gift for Teacher</option>
+    <option value="tuition-tip">Monthly Tuition + Extra Gift</option>
+    <option value="other">Other</option></select></label>`;
 function payAmountFieldHtml(ctx, prefix){
   const fee = ctx.fee;
-  return `<label class="f"><span>Amount · টাকার পরিমাণ</span>
+  return `<label class="f"><span>Amount</span>
       <input type="number" id="${prefix}Amount" min="1" step="any" required value="${fee ? esc(fee.amount) : ""}"/>
       ${fee ? `<small>Monthly fee filled in — please change it if a different amount was sent.</small>` : ""}</label>
     <label class="f"><span>Currency</span><select id="${prefix}Currency">
@@ -2886,16 +2890,16 @@ function payAmountFieldHtml(ctx, prefix){
       <option value="USD" ${fee && fee.currency === "USD" ? "selected" : ""}>USD ($)</option></select></label>`;
 }
 const payProofFieldHtml = prefix => `<div class="proof-box">
-    <b>Payment Proof · পেমেন্টের প্রমাণ</b>
-    <p class="meta" style="margin:4px 0 12px">Please provide the Transaction ID, a photo/document of the payment, or both — <b>at least one is required</b>. <span class="bn">ট্রানজেকশন আইডি অথবা পেমেন্টের ছবি/ডকুমেন্ট — যেকোনো একটি অবশ্যই দিতে হবে।</span></p>
-    <label class="f"><span>Transaction ID · ট্রানজেকশন আইডি</span><input type="text" id="${prefix}Txn" placeholder="e.g. CJ7A2B3C4D" autocomplete="off"/></label>
-    <label class="f" style="margin:0"><span>Payment Proof (photo/document) · পেমেন্টের ছবি / ডকুমেন্ট</span>
+    <b>Payment Proof</b>
+    <p class="meta" style="margin:4px 0 12px">Please provide the Transaction ID, a photo/document of the payment, or both — <b>at least one is required</b>.</p>
+    <label class="f"><span>Transaction ID</span><input type="text" id="${prefix}Txn" placeholder="e.g. CJ7A2B3C4D" autocomplete="off"/></label>
+    <label class="f" style="margin:0"><span>Payment Proof (photo/document)</span>
       <input type="file" id="${prefix}Proof" accept="image/*,application/pdf"/>
       <small>A screenshot or photo is preferred; a small PDF (under 400 KB) is also accepted.</small></label>
   </div>
   <div class="field-err" id="${prefix}Err"></div>
-  <label class="f"><span>Note (optional) · নোট (ঐচ্ছিক)</span><input type="text" id="${prefix}Note" placeholder="e.g. Sent from a family member's number"/></label>
-  <button class="btn block" type="submit" id="${prefix}Submit" style="padding:13px">Submit for Verification · <span class="bn">যাচাইয়ের জন্য জমা দিন</span></button>`;
+  <label class="f"><span>Note (optional)</span><input type="text" id="${prefix}Note" placeholder="e.g. Sent from a family member's number"/></label>
+  <button class="btn block" type="submit" id="${prefix}Submit" style="padding:13px">Submit for Verification ·</button>`;
 /* Path B — the money was already sent, for example after talking to the
    admin on WhatsApp, so there is no number screen: the family gives the
    month and the transaction details, and the admin verifies and approves
@@ -2903,21 +2907,21 @@ const payProofFieldHtml = prefix => `<div class="proof-box">
 function alreadyPaidFormHtml(){
   const ctx = payFlowContext();
   return `<div class="already-box"><h3>🧾 Already Paid? Request Receipt</h3>
-    <p class="meta" style="margin:0 0 12px">Submit your transaction details for verification. <span class="bn">টাকা পাঠিয়ে থাকলে ট্রানজেকশনের তথ্য জমা দিন।</span> After the admin verifies the payment, your signed receipt will be available here.</p>
+    <p class="meta" style="margin:0 0 12px">Submit your transaction details for verification. After the admin verifies the payment, your signed receipt will be available here.</p>
     <form id="alreadyPayForm" data-prefix="ap" data-source="already-paid">
       <p class="meta" style="margin:0 0 12px">Student: <b>${esc(ctx.name)}</b>${state.children.length ? (ctx.sid === state.profile.id ? " (yourself)" : " (your child)") + " — tap a different name at the top of the page to request a receipt for someone else." : ""}</p>
       ${payMonthFieldHtml(ctx, "ap")}
       ${payTypeFieldHtml("ap")}
       ${payAmountFieldHtml(ctx, "ap")}
       ${payCourseFieldHtml(ctx, "ap")}
-      <label class="f"><span>Payment Method · পেমেন্টের মাধ্যম</span><select id="apMethodKey">
-        <option value="bkash">bKash · বিকাশ</option>
-        <option value="nagad">Nagad · নগদ</option>
-        <option value="rocket">Rocket · রকেট</option>
-        <option value="upay">Upay · উপায়</option>
-        <option value="bank">Bank Transfer · ব্যাংক</option>
-        <option value="cash">Cash · ক্যাশ</option>
-        <option value="other">Other · অন্যান্য</option></select></label>
+      <label class="f"><span>Payment Method</span><select id="apMethodKey">
+        <option value="bkash">bKash</option>
+        <option value="nagad">Nagad</option>
+        <option value="rocket">Rocket</option>
+        <option value="upay">Upay</option>
+        <option value="bank">Bank Transfer</option>
+        <option value="cash">Cash</option>
+        <option value="other">Other</option></select></label>
       ${payProofFieldHtml("ap")}
     </form></div>`;
 }
@@ -2931,14 +2935,14 @@ function openPayMethod(key){
   openSheet(`
     <div class="pay-hero m-${m.key}">
       <div style="font-weight:700;opacity:.92">Make a Payment · Payment Method</div>
-      <h3>${esc(m.label)} · <span class="bn">${esc(m.bn)}</span></h3>
+      <h3>${esc(m.label)} ·</h3>
       <div class="pay-number">${esc(m.number)}</div>
       <div class="row"><span class="band-chip">${esc(m.bank ? m.kind : "Personal")}</span>
       <button class="btn sm" type="button" data-copy="${esc(m.number)}">Copy Number</button></div>
     </div>
     <p class="sub" style="margin-bottom:6px">For <b>${esc(ctx.name)}</b> · ${esc(monthLabel(ctx.month))}${ctx.fee ? " · Amount Due <b>" + money(ctx.fee.amount, ctx.fee.currency) + "</b>" : " · Please send the fee agreed with the academy"}${ctx.enrollments.length === 1 ? "<br/>Course: <b>" + esc(enrollmentPayLabel(ctx.enrollments[0])) + "</b>" : ""}</p>
     <ol class="pay-steps">${steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
-    <button class="btn block" type="button" id="payPaidBtn" style="margin-top:16px;padding:13px">✅ I Have Paid · <span class="bn">আমি টাকা পাঠিয়েছি</span></button>
+    <button class="btn block" type="button" id="payPaidBtn" style="margin-top:16px;padding:13px">✅ I Have Paid ·</button>
     <div class="row end" style="margin-top:10px"><button class="btn ghost" type="button" id="payCancel">Cancel</button></div>`);
   bindCopyButtons(sheet);
   $("#payCancel").onclick = closeSheet;
@@ -2989,7 +2993,7 @@ async function submitStudentPayment(e){
   const file = el("Proof").files[0];
   const errBox = el("Err");
   if (!txn && !file) {
-    errBox.textContent = "ট্রানজেকশন আইডি অথবা পেমেন্টের ছবি/ডকুমেন্ট — যেকোনো একটি অবশ্যই দিতে হবে। Please provide the Transaction ID or upload the payment proof (photo/document) — at least one is required.";
+    errBox.textContent = "Please provide the Transaction ID or upload the payment proof (photo/document) — at least one is required.";
     errBox.classList.add("show");
     el("Txn").focus();
     return;
@@ -3027,7 +3031,7 @@ async function submitStudentPayment(e){
     state.payPath = "";
     openSheet(`<div class="status-card waiting" style="margin:0">
       <h3>⏳ Pending Verification</h3>
-      <p class="meta bn" style="margin:0 0 4px">অ্যাডমিনের অনুমোদনের অপেক্ষায়</p>
+      <p class="meta" style="margin:0 0 4px">Waiting for admin approval</p>
       <p style="margin:8px 0">${source === "already-paid"
         ? "Jazakumullah khayran! Your receipt request has been submitted. The admin will verify the transaction details and approve it"
         : "Jazakumullah khayran! Your payment has been submitted. The admin will verify the transaction and approve it"} — then this month will show <b>✅ Approved</b> and your signed receipt will be available in Payments.</p>
@@ -3041,7 +3045,7 @@ async function submitStudentPayment(e){
         ${txn ? `<div><span>Transaction ID</span><b>${esc(txn)}</b></div>` : ""}
         ${proofImage || proofDocument ? `<div><span>Payment Proof</span><b>Photo/document attached ✓</b></div>` : ""}
       </div></div>
-      <button class="btn block" type="button" id="payDone" style="margin-top:14px">Done · ঠিক আছে</button>`);
+      <button class="btn block" type="button" id="payDone" style="margin-top:14px">Done</button>`);
     $("#payDone").onclick = () => { closeSheet(); render(); };
   } catch(err){
     errBox.textContent = err && err.message && /image|MB|KB|PDF|document/.test(err.message) ? err.message : "The payment could not be submitted. Please check your internet connection and try again.";
@@ -3697,10 +3701,10 @@ async function handleAct(act, id, ds){
     if (act === "note-add") {
       const e0 = state.enrollments.find(x => x.id === id); if (!e0) return;
       const d = await formSheet("Progress note — " + e0.studentName, "The student (and parent) can read this in their panel.", [
-        F.date("date","Class date · ক্লাসের তারিখ", todayStr()),
-        F.area("text","Today's progress · আজকের পড়া","","e.g. Alhamdulillah, finished this page well…"),
-        `<label class="f"><span>Photo of the page taught (optional) · পড়ানো পেজের ছবি</span><input type="file" name="photo" accept="image/*" /></label>`,
-        F.area("next","Next lesson · পরের পড়া","","e.g. Next: read page 12 and memorise Surah Al-Asr…")
+        F.date("date","Class date", todayStr()),
+        F.area("text","Today's progress","","e.g. Alhamdulillah, finished this page well…"),
+        `<label class="f"><span>Photo of the page taught (optional)</span><input type="file" name="photo" accept="image/*" /></label>`,
+        F.area("next","Next lesson","","e.g. Next: read page 12 and memorise Surah Al-Asr…")
       ].join(""), "Save note");
       if (!d || (!d.text.trim() && !d.next.trim() && !d.photoFile)) return;
       let photo = "";
@@ -3715,8 +3719,8 @@ async function handleAct(act, id, ds){
     if (act === "guardian-note-add") {
       const e0 = famEnrollments().find(x => x.id === id) || state.enrollments.find(x => x.id === id); if (!e0) return;
       const d = await formSheet("Guardian note — " + e0.studentName, "The teacher will read this before the next class.", [
-        F.area("text","Your note · আপনার নোট","","e.g. Please also teach this page tomorrow…"),
-        `<label class="f"><span>Photo (optional) · ছবি</span><input type="file" name="photo" accept="image/*" /></label>`
+        F.area("text","Your note","","e.g. Please also teach this page tomorrow…"),
+        `<label class="f"><span>Photo (optional)</span><input type="file" name="photo" accept="image/*" /></label>`
       ].join(""), "Send note");
       if (!d || (!d.text.trim() && !d.photoFile)) return;
       let photo = "";
