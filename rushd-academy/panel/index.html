@@ -1957,7 +1957,7 @@ function vStudents(){
         <button class="btn sm ghost" data-act="enr-change" data-id="${e.id}">Change course / batch</button>
         <button class="btn sm ghost" data-act="enr-fee" data-id="${e.id}">Edit fee</button>
         <button class="btn sm ghost" data-act="next-class" data-id="${e.id}">${pointerDate(e) ? "Change next class date" : "Set next class date"}</button>
-        <button class="btn sm ghost" data-act="note-add" data-id="${e.id}">+ Progress note</button>
+        <button class="btn gold" style="width:100%;margin:10px 0;font-size:16px;padding:14px" data-act="note-add" data-id="${e.id}">+ Add today's progress</button>
         <button class="btn sm danger" data-act="enr-remove" data-id="${e.id}">Remove from course</button>
       </div>
     </div>`;
@@ -2237,7 +2237,7 @@ function enrollmentCardTeacher(e){
     ${e.schedule ? `<br/>Schedule: ${esc(e.schedule)}` : ""}${stu && stu.phone ? `<br/>WhatsApp: ${esc(stu.phone)}` : ""}</p>
     ${e.classLink ? `<div class="row" style="margin-top:8px"><a class="btn sm gold" href="${esc(e.classLink)}" target="_blank" rel="noopener">Join class</a></div>` : ""}
     <p class="meta" style="margin-top:6px">Next class: ${pointerDate(e) ? "<b>" + esc(pointerText(e, (stu && stu.timezone) || state.profile.timezone || "Asia/Dhaka")) + "</b>" + (e.nextClassSetByName ? " (set by " + esc(e.nextClassSetByName) + ")" : "") : "not set yet"}</p>
-    <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="note-add" data-id="${e.id}">+ Progress note</button>
+    <div class="row" style="margin-top:8px"><button class="btn gold" style="width:100%;margin:10px 0;font-size:16px;padding:14px" data-act="note-add" data-id="${e.id}">+ Add today's progress</button>
     <button class="btn sm ghost" data-act="next-class" data-id="${e.id}">${pointerDate(e) ? "Change next class date" : "Set next class date"}</button>
     <button class="btn sm ghost" data-act="session-add-oto" data-id="${e.id}">+ Session</button></div>
     ${(e.progressNotes||[]).slice().reverse().map(n => `<div class="note-item">${noteBodyHtml(n)}<div class="meta">${esc(n.by||"")} · ${fmtDT(n.at)}</div></div>`).join("")}
