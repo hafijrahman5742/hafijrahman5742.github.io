@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://academy.rushdnetwork.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://conference.rushdnetwork.com/</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://academy.rushdnetwork.com/courses/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://academy.rushdnetwork.com/about/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://academy.rushdnetwork.com/instructors/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://academy.rushdnetwork.com/admission/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://academy.rushdnetwork.com/contact/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://academy.rushdnetwork.com/privacy/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://academy.rushdnetwork.com/terms/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://academy.rushdnetwork.com/refund/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://academy.rushdnetwork.com/course/noorani-qaida/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://academy.rushdnetwork.com/course/quran-reading/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://academy.rushdnetwork.com/course/quran-hifz/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://academy.rushdnetwork.com/course/arabic-beginner/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://academy.rushdnetwork.com/course/basic-islam/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>
