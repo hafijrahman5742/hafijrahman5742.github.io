@@ -482,7 +482,93 @@ nav.tabsbar button.lantern-lit{box-shadow:0 0 0 1px rgba(255,190,70,.65),0 4px 1
 }
 
       nav.tabsbar{position:relative;padding-top:36px}
-    </style>
+    
+/* ===== Glass login (transparent glass, 3 themes) 2026-12-23 ===== */
+#authView{position:relative;isolation:isolate;overflow:hidden;color:#f4f7f2;
+  --g-accent:#f5c542;--g-accent2:#2dd4bf;--g-ink:#f4f7f2;--g-muted:rgba(244,247,242,.78);
+  --g-card:rgba(255,255,255,.09);--g-input:rgba(255,255,255,.10);--g-line:rgba(255,255,255,.28);
+  background:radial-gradient(900px 520px at 85% -10%,rgba(245,197,66,.34),transparent 60%),
+    radial-gradient(800px 560px at -10% 90%,rgba(45,212,191,.28),transparent 60%),
+    linear-gradient(160deg,#06231a 0%,#0b3d2c 45%,#071a2e 100%)}
+#authView[data-gtheme="midnight"]{--g-accent:#f5c542;--g-accent2:#8ab4ff;
+  background:radial-gradient(900px 520px at 85% -10%,rgba(245,197,66,.30),transparent 60%),
+    radial-gradient(800px 560px at -10% 90%,rgba(80,120,255,.32),transparent 60%),
+    linear-gradient(160deg,#050914 0%,#0d1b3e 50%,#1a1033 100%)}
+#authView[data-gtheme="cream"]{--g-accent:#0b5d43;--g-accent2:#c9a227;--g-ink:#17211b;--g-muted:rgba(23,33,27,.72);
+  --g-card:rgba(255,255,255,.55);--g-input:rgba(255,255,255,.65);--g-line:rgba(11,93,67,.28);
+  background:radial-gradient(900px 520px at 85% -10%,rgba(245,197,66,.45),transparent 60%),
+    radial-gradient(800px 560px at -10% 90%,rgba(45,212,191,.30),transparent 60%),
+    linear-gradient(160deg,#fdf8ea 0%,#eef6ee 55%,#e8f0fa 100%);color:#17211b}
+#authView::before{content:"";position:absolute;inset:-40%;z-index:-2;pointer-events:none;opacity:.16;
+  background-image:repeating-linear-gradient(45deg,transparent 0 34px,rgba(255,255,255,.55) 34px 35px,transparent 35px 70px),
+    repeating-linear-gradient(-45deg,transparent 0 34px,rgba(255,255,255,.55) 34px 35px,transparent 35px 70px);
+  animation:glassDrift 46s linear infinite}
+#authView[data-gtheme="cream"]::before{opacity:.10}
+@keyframes glassDrift{to{transform:translate(70px,70px)}}
+#authView::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(2px 2px at 12% 22%,rgba(255,233,168,.95),transparent 60%),
+    radial-gradient(2px 2px at 78% 16%,rgba(255,233,168,.9),transparent 60%),
+    radial-gradient(1.6px 1.6px at 88% 62%,rgba(255,255,255,.9),transparent 60%),
+    radial-gradient(1.6px 1.6px at 22% 78%,rgba(255,255,255,.85),transparent 60%),
+    radial-gradient(2.4px 2.4px at 58% 86%,rgba(255,233,168,.9),transparent 60%),
+    radial-gradient(1.4px 1.4px at 42% 10%,rgba(255,255,255,.8),transparent 60%);
+  animation:glassTwinkle 5s ease-in-out infinite alternate}
+@keyframes glassTwinkle{from{opacity:.45}to{opacity:1}}
+#authView .brand-mark{background:linear-gradient(150deg,rgba(255,255,255,.28),rgba(255,255,255,.06));
+  -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);
+  border:1px solid var(--g-line);color:var(--g-ink);box-shadow:0 14px 34px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.45)}
+#authView h1{color:var(--g-ink)}
+#authView .meta,#authView .foot{color:var(--g-muted)}
+#authView .auth-card{position:relative;background:var(--g-card);color:var(--g-ink);
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+  border:1px solid var(--g-line);border-radius:24px;padding:26px 22px;
+  box-shadow:0 30px 70px -18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35);
+  animation:glassIn .55s cubic-bezier(.22,1,.36,1)}
+@keyframes glassIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+@property --gangle{syntax:"<angle>";initial-value:0deg;inherits:false}
+#authView .auth-card::before{content:"";position:absolute;inset:-1.5px;border-radius:25px;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--gangle),transparent 0 62%,var(--g-accent) 78%,var(--g-accent2) 90%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:glassBorderSpin 4.5s linear infinite}
+@keyframes glassBorderSpin{to{--gangle:360deg}}
+#authView .tabs{background:rgba(127,127,127,.18);border:1px solid var(--g-line);border-radius:13px;position:relative}
+#authView .tabs button{color:var(--g-muted);transition:color .25s}
+#authView .tabs button.on{background:linear-gradient(120deg,var(--g-accent),var(--g-accent2));color:#10160f;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+#authView label.f span,#authView .field>span{color:var(--g-ink)}
+#authView label.f small,#authView .field small{color:var(--g-muted)}
+#authView input,#authView select,#authView textarea{background:var(--g-input);color:var(--g-ink);
+  border:1px solid var(--g-line);border-radius:13px;transition:border-color .25s,box-shadow .25s,background .25s}
+#authView input::placeholder{color:var(--g-muted);opacity:.75}
+#authView input:focus,#authView select:focus,#authView textarea:focus{outline:none;border-color:var(--g-accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--g-accent) 32%,transparent),0 0 22px color-mix(in srgb,var(--g-accent) 35%,transparent)}
+#authView select option{color:#17211b}
+#authView .pw-toggle{color:var(--g-muted)}#authView .pw-toggle:hover{color:var(--g-accent);background:rgba(127,127,127,.18)}
+#authView a{color:var(--g-accent);font-weight:600}
+#authView .err{background:rgba(220,60,45,.18);color:#ffd9d2;border:1px solid rgba(255,140,120,.45)}
+#authView[data-gtheme="cream"] .err{color:#8c2418}
+#authView #liBtn,#authView #suBtn{position:relative;overflow:hidden;border:0;color:#10160f;font-size:15.5px;padding:13px 16px;border-radius:14px;
+  background:linear-gradient(110deg,var(--g-accent),var(--g-accent2));box-shadow:0 12px 28px rgba(0,0,0,.32)}
+#authView #liBtn::after,#authView #suBtn::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-60%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-18deg);animation:glassShine 3.2s ease-in-out infinite}
+@keyframes glassShine{0%,55%{left:-60%}85%,100%{left:125%}}
+#authView form{animation:glassFormIn .38s cubic-bezier(.22,1,.36,1)}
+@keyframes glassFormIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+#authView .auth-card.shake{animation:glassShake .45s ease}
+@keyframes glassShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.gtheme-row{display:flex;gap:10px;justify-content:center;align-items:center}
+.gtheme-row span{font-size:12px;color:var(--g-muted);font-weight:600}
+.gtheme-dot{width:26px;height:26px;min-height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.55);cursor:pointer;padding:0;transition:transform .2s,box-shadow .2s}
+.gtheme-dot:hover{transform:scale(1.15)}
+.gtheme-dot.on{box-shadow:0 0 0 3px var(--g-accent),0 0 16px var(--g-accent);transform:scale(1.12)}
+.gtheme-dot[data-gt="emerald"]{background:linear-gradient(140deg,#0b5d43,#f5c542)}
+.gtheme-dot[data-gt="midnight"]{background:linear-gradient(140deg,#0d1b3e,#8ab4ff)}
+.gtheme-dot[data-gt="cream"]{background:linear-gradient(140deg,#fdf8ea,#c9a227)}
+@media (prefers-reduced-motion:reduce){
+  #authView::before,#authView::after,#authView .auth-card,#authView .auth-card::before,
+  #authView #liBtn::after,#authView #suBtn::after,#authView form,#authView .auth-card.shake{animation:none!important}
+}
+</style>
+
   </head>
   <body>
     <!-- ======================= SPLASH ======================= -->
@@ -543,6 +629,7 @@ nav.tabsbar button.lantern-lit{box-shadow:0 0 0 1px rgba(255,190,70,.65),0 4px 1
           <p class="meta" style="margin:12px 0 0">New accounts are reviewed by the academy admin before they become active.</p>
         </form>
       </div>
+      <div class="gtheme-row" role="group" aria-label="Login theme"><span>Theme</span><button type="button" class="gtheme-dot" data-gt="emerald" aria-label="Emerald Night theme" title="Emerald Night"></button><button type="button" class="gtheme-dot" data-gt="midnight" aria-label="Midnight Gold theme" title="Midnight Gold"></button><button type="button" class="gtheme-dot" data-gt="cream" aria-label="Cream Light theme" title="Cream Light"></button></div>
       <p class="foot">Rushd Academy — online Quran &amp; Arabic classes.<br/>First 3 trial classes are free, in group and one-to-one.</p>
     </div>
 
@@ -1041,7 +1128,7 @@ function initTzPickers(root){
 })();
 
 /* ---------------- auth UI ---------------- */
-const authErr = msg => { const e = $("#authErr"); e.textContent = msg || ""; e.classList.toggle("show", !!msg); };
+const authErr = msg => { const e = $("#authErr"); e.textContent = msg || ""; e.classList.toggle("show", !!msg); if(msg){ const c=document.querySelector("#authView .auth-card"); if(c){ c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); } } };
 function friendlyAuthError(e){
   const c = (e && e.code) || "";
   if (c.includes("user-not-found") || c.includes("wrong-password") || c.includes("invalid-credential")) return "Email or password is not correct. Please check and try again.";
@@ -3828,5 +3915,11 @@ function openAttendance(sessionId){
   },500);
 })();
 </script>
-  </body>
+  <script>
+(function(){var v=document.getElementById("authView");if(!v)return;var saved="emerald";try{saved=localStorage.getItem("rushdGlassTheme")||"emerald";}catch(e){}
+if(["emerald","midnight","cream"].indexOf(saved)<0)saved="emerald";v.dataset.gtheme=saved;
+function mark(){document.querySelectorAll(".gtheme-dot").forEach(function(d){d.classList.toggle("on",d.dataset.gt===v.dataset.gtheme);});}
+mark();document.querySelectorAll(".gtheme-dot").forEach(function(d){d.addEventListener("click",function(){v.dataset.gtheme=d.dataset.gt;try{localStorage.setItem("rushdGlassTheme",d.dataset.gt);}catch(e){}mark();});});})();
+</script>
+</body>
 </html>
