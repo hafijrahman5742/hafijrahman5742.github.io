@@ -2246,7 +2246,7 @@ details.levelmethod[open ] summary::after{content:"▴"}
   <div class="spacer"></div>
   <span class="starpill" aria-label="Stars earned">★ <span id="starbank">0</span></span>
   <div class="langtoggle" role="group" aria-label="Language / ভাষা">
-    <button id="langEn" aria-pressed="false">EN</button><button id="langBn" class="on" aria-pressed="true">বাংলা</button>
+    <button id="langEn" class="on" aria-pressed="true">EN</button><button id="langBn" aria-pressed="false">বাংলা</button>
   </div>
   <button class="soundpill on" id="soundBtn" aria-pressed="true" aria-label="Sound on or off">♪<span class="sr" id="soundLbl">শব্দ</span></button>
   <button class="teachpill" id="teachBtn" aria-label="Teacher mode — fullscreen letter stage for class (key T)">✎ <span id="teacherLbl">পড়াও</span></button>
@@ -2868,12 +2868,12 @@ var BOOK_ORDER=[1,17,18,19,2,3,27,4,28,5,29,33,20,21,6,30,7,31,8,22,10,9,32,11,1
 CHAPTERS.sort(function(a,b){return BOOK_ORDER.indexOf(a.id)-BOOK_ORDER.indexOf(b.id)});
 function chapterNum(c){return CHAPTERS.indexOf(c)+1}
 
-var state={chapter:null,game:null,gameIndex:0,lang:"bn",sound:true,teacher:false,totalStars:0,chapterStars:{},awarded:{},timers:[]};
+var state={chapter:null,game:null,gameIndex:0,lang:"en",sound:true,teacher:false,totalStars:0,chapterStars:{},awarded:{},timers:[]};
 /* stars/progress live only on this device (no account, no tracking) */
 function saveProgress(){
   try{localStorage.setItem("rushdQaidaProgress",JSON.stringify({
     totalStars:state.totalStars,chapterStars:state.chapterStars,
-    awarded:Object.keys(state.awarded),lang:state.lang,sound:state.sound}))}catch(e){}
+    awarded:Object.keys(state.awarded),lang:state.lang,langV:2,sound:state.sound}))}catch(e){}
 }
 function loadProgress(){
   try{var raw=localStorage.getItem("rushdQaidaProgress");if(!raw)return;
@@ -2882,7 +2882,7 @@ function loadProgress(){
     if(d.chapterStars)Object.keys(d.chapterStars).forEach(function(k){
       if(k in state.chapterStars&&typeof d.chapterStars[k]==="number")state.chapterStars[k]=d.chapterStars[k]});
     if(Array.isArray(d.awarded))d.awarded.forEach(function(k){state.awarded[k]=1});
-    if(d.lang==="en"||d.lang==="bn")state.lang=d.lang;
+    if(d.langV===2&&(d.lang==="en"||d.lang==="bn"))state.lang=d.lang;
     if(typeof d.sound==="boolean")state.sound=d.sound;
   }catch(e){}
 }
@@ -3043,7 +3043,7 @@ function playClip(file){
   var run=function(){
     if(!state.sound)return;
     try{
-      currentAudio=new Audio();fetch("assets/audio/"+file+".b64").then(function(r){return r.text()}).then(function(t){var b=atob(t.trim()),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);currentAudio.src=URL.createObjectURL(new Blob([u],{type:"audio/mpeg"}));currentAudio.play().catch(function(){})}).catch(function(){});if(false)currentAudio=new Audio("assets/audio/"+file);
+      currentAudio=new Audio();fetch("assets/audio/"+file+".b64?v=3").then(function(r){return r.text()}).then(function(t){var b=atob(t.trim()),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);currentAudio.src=URL.createObjectURL(new Blob([u],{type:"audio/mpeg"}));currentAudio.play().catch(function(){})}).catch(function(){});if(false)currentAudio=new Audio("assets/audio/"+file);
       currentAudio.preload="auto";
       var pr=currentAudio.play();
       if(pr&&pr.catch)pr.catch(function(){});
@@ -5969,10 +5969,9 @@ function wireStudio(){
     stopAudio();
     var file=AUDIO_MAP[cur().key];
     if(!file){speak(cur().key);if(done)setTimeout(done,1400);return}
-    var a=new Audio("assets/audio/"+file);
-    recState.mine=a;
+    var a=new Audio();recState.mine=a;
     if(done)a.addEventListener("ended",done);
-    var pr=a.play();if(pr&&pr.catch)pr.catch(function(){if(done)done()});
+    fetch("assets/audio/"+file+".b64?v=3").then(function(r){return r.text()}).then(function(t){var b=atob(t.trim()),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);a.src=URL.createObjectURL(new Blob([u],{type:"audio/mpeg"}));var pr=a.play();if(pr&&pr.catch)pr.catch(function(){if(done)done()})}).catch(function(){if(done)done()});
   }
   $("#studioModel").addEventListener("click",function(){playModel(null)});
   function playMine(done){
@@ -6228,7 +6227,7 @@ function renderHub(){
   '<section class="glasscard audiocard"><h2>♪ '+T("পুরো বর্ণমালা শোনো","Listen to the Full Alphabet")+"</h2>"+
   "<p>"+T("আসল মানুষের কণ্ঠে আলিফ থেকে ইয়া — শুনে শুনে সাথে বলো। নিচের হরফগুলোতে টিপ দিলে প্রতিটি হরফ আলাদা করে শোনা যাবে।",
     "Alif to Ya in a real human voice — listen and repeat along. Tap any letter below to hear it on its own.")+"</p>"+
-  '<audio controls preload="none" data-b64-audio="assets/audio/alphabet-full.mp3.b64" aria-label="'+
+  '<audio controls preload="none" data-b64-audio="assets/audio/alphabet-full.mp3.b64?v=3" aria-label="'+
     T("পুরো আরবি বর্ণমালার অডিও","Full Arabic alphabet audio")+'"></audio></section>'+
   '<div class="sechead"><h2>'+T("হরফে টিপ দাও, শোনো","Tap a Letter, Hear It")+'</h2><span class="secnote">'+
   T("২৯টি হরফ · শুদ্ধ উচ্চারণ","29 letters · clear pronunciation")+"</span></div>"+
