@@ -203,6 +203,9 @@
       .guardian-note{background:var(--sched-bg);border:1px solid var(--sched-line);border-radius:11px;padding:10px 12px;margin-top:9px;font-size:14px}
       .guardian-note .g-lbl{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--sched-ink);margin-bottom:4px}
       .note-item{background:var(--gold-soft);border-radius:9px;padding:9px 11px;font-size:13.5px;margin-top:8px}
+      [data-progress-enrollment]{scroll-margin-top:96px}
+      .progress-highlight{outline:3px solid #d97706!important;outline-offset:3px;box-shadow:0 0 0 6px rgba(217,119,6,.18),var(--shadow)!important}
+      .guardian-link-input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:13px;background:var(--card);color:var(--ink)}
       .note-item .meta{font-size:12px}
       .att-btns{display:flex;gap:6px;flex-wrap:wrap}
       .att-btns button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 11px;font-weight:600;cursor:pointer;font-size:13px;color:var(--muted)}
@@ -727,6 +730,27 @@ const todayStr = () => { const d = new Date(); return d.getFullYear()+"-"+String
 const fmtDate = iso => { if(!iso) return "—"; const d = new Date(iso.length<=10 ? iso+"T12:00:00" : iso); return isNaN(d) ? esc(iso) : d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"}); };
 const fmtDT = ts => { if(!ts) return "—"; const d = ts.toDate ? ts.toDate() : new Date(ts); return isNaN(d) ? "—" : d.toLocaleString(undefined,{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}); };
 const money = (amt, cur) => (cur === "BDT" ? "৳" : "$") + Number(amt||0).toLocaleString();
+
+/* Shareable progress-note link: ?child=<studentId>&view=progress
+   (&enrollment=<id>&note=<saved-at> optional). The link carries NO
+   password or token — it only remembers where to land after the normal
+   login (and any password-reset detour in this tab); access is still
+   checked against the signed-in account's role and linked children. */
+let pendingProgressLink = null;
+try {
+  const q = new URLSearchParams(location.search);
+  if (q.get("view") === "progress" && q.get("child")) {
+    pendingProgressLink = { child: q.get("child"), enrollment: q.get("enrollment") || "", note: q.get("note") || "" };
+    sessionStorage.setItem("rushdProgressLink", JSON.stringify(pendingProgressLink));
+  } else {
+    const saved = sessionStorage.getItem("rushdProgressLink");
+    if (saved) pendingProgressLink = JSON.parse(saved);
+  }
+} catch(e) { /* private mode etc. — URL params alone still work */ }
+function clearPendingProgressLink(){
+  pendingProgressLink = null;
+  try { sessionStorage.removeItem("rushdProgressLink"); } catch(e){}
+}
 
 function toast(msg, bad){
   const t = document.createElement("div");
@@ -1421,6 +1445,98 @@ function render(){
   const switcher = isStudent() && state.children.length && state.tab !== "s-children" ? switcherHtml() : "";
   m.innerHTML = switcher + (V[state.tab] || vAdminOverview)();
   bindView(m);
+  applyProgressLink();
+}
+
+/* ---- guardian progress link: copy + landing ---- */
+function guardianProgressLink(e, noteAt){
+  const latest = noteAt || ((notesNewestFirst(e)[0] || {}).at || "");
+  return "https://academy.rushdnetwork.com/panel/?child=" + encodeURIComponent(e.studentId)
+    + "&view=progress&enrollment=" + encodeURIComponent(e.id)
+    + (latest ? "&note=" + encodeURIComponent(latest) : "");
+}
+const guardianLinkBtnHtml = e => (isAdmin() || isTeacher()) && e.studentId
+  ? `<button class="btn sm ghost" data-act="copy-guardian-link" data-id="${e.id}">🔗 Copy guardian link</button>` : "";
+async function copyText(text){
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch(e){
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand("copy"); ta.remove(); return ok;
+    } catch(e2){ return false; }
+  }
+}
+function showGuardianLinkSheet(e, noteAt){
+  const link = guardianProgressLink(e, noteAt);
+  openSheet(`<h3>Progress note saved ✓</h3>
+    <p class="sub">Send this link to the guardian. She logs in with her own ID and password, then lands straight on ${esc(e.studentName || "the student")}'s progress note.</p>
+    <input class="guardian-link-input" id="guardianLinkInput" readonly value="${esc(link)}" />
+    <div class="row end" style="margin-top:12px">
+      <button class="btn ghost" id="guardianLinkDone">Done</button>
+      <button class="btn gold" id="guardianLinkCopy">🔗 Copy guardian link</button>
+    </div>`);
+  $("#guardianLinkDone").onclick = closeSheet;
+  $("#guardianLinkCopy").onclick = async () => {
+    if (await copyText(link)) toast("Guardian link copied — paste it to the guardian.");
+    else { $("#guardianLinkInput").select(); toast("Copy the link from the box above.", true); }
+  };
+}
+let progressLinkStartedAt = 0, progressLinkTimer = null;
+function applyProgressLink(){
+  if (!pendingProgressLink || !state.profile || state.profile.status !== "active" || !state.dataReady) return;
+  if (!progressLinkStartedAt) {
+    progressLinkStartedAt = Date.now();
+    progressLinkTimer = setTimeout(() => { if (pendingProgressLink) render(); }, 9500);
+  }
+  const link = pendingProgressLink, child = link.child;
+  let access = false, targetTab = "", enrollment = null;
+  const pickEnrollment = list => list.find(e => e.id === link.enrollment && e.studentId === child)
+    || list.filter(e => e.studentId === child && (e.progressNotes || []).length)
+        .sort((a,b) => (dateOf((notesNewestFirst(b)[0]||{}).at) || 0) - (dateOf((notesNewestFirst(a)[0]||{}).at) || 0))[0]
+    || list.find(e => e.studentId === child) || null;
+  if (isStudent()) {
+    access = child === state.profile.id || state.children.some(c => c.id === child);
+    if (access) { state.viewAs = child; targetTab = "s-home"; enrollment = pickEnrollment(famEnrollments()); }
+  } else if (isAdmin()) {
+    enrollment = pickEnrollment(state.enrollments);
+    access = !!enrollment || state.users.some(u => u.id === child);
+    targetTab = "students";
+  } else if (isTeacher()) {
+    enrollment = pickEnrollment(state.enrollments.filter(e => e.teacherId === state.profile.id));
+    access = !!enrollment;
+    targetTab = enrollment && enrollment.mode === "one-to-one" ? "t-oto" : "t-batches";
+  }
+  if (access && targetTab && state.tab !== targetTab) { state.tab = targetTab; render(); return; }
+  if (access) {
+    let el = null;
+    if (enrollment) el = document.querySelector('[data-progress-enrollment="' + CSS.escape(enrollment.id) + '"]');
+    if (el && link.note) {
+      const noteEl = el.querySelector('[data-note-at="' + CSS.escape(link.note) + '"]');
+      if (noteEl) {
+        const det = noteEl.closest("details"); if (det) det.open = true;
+        el = noteEl;
+      }
+    }
+    if (el) {
+      el.classList.add("progress-highlight");
+      setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+      toast("Here is the latest progress note.");
+      clearPendingProgressLink();
+      if (progressLinkTimer) clearTimeout(progressLinkTimer);
+      progressLinkStartedAt = 0;
+      return;
+    }
+  }
+  /* Child/enrollment data may still be loading; give snapshots a chance,
+     then stop quietly with no data shown to an account without access. */
+  if (Date.now() - progressLinkStartedAt > 9000) {
+    clearPendingProgressLink();
+    if (progressLinkTimer) clearTimeout(progressLinkTimer);
+    progressLinkStartedAt = 0;
+    toast(access ? "No progress note found for this link yet." : "This progress link is not available for this account.", !access);
+  }
 }
 const emptyBox = (title, sub) => `<div class="empty"><b>${esc(title)}</b>${esc(sub||"")}</div>`;
 const statusTag = s => {
@@ -1570,10 +1686,10 @@ function courseMiddleHtml(e, sid, fallbackLink){
         ? `<p><b>${esc(schedule)}</b></p><p class="meta">Regular class time — the exact next date is not set yet.</p>`
         : `<p class="meta">Next class time not set yet.</p>`;
   return `<div class="info-grid">
-    <div class="info-block notes">
-      ${latest ? `<div class="note-text">${noteBodyHtml(latest)}</div><p class="meta" style="margin-top:4px">${esc(latest.by || "Teacher")} · ${fmtDT(latest.at)}</p>`
+    <div class="info-block notes" data-progress-enrollment="${e.id}" data-progress-student="${esc(sid)}">
+      ${latest ? `<div class="note-text" data-note-at="${esc(latest.at || "")}">${noteBodyHtml(latest)}</div><p class="meta" style="margin-top:4px">${esc(latest.by || "Teacher")} · ${fmtDT(latest.at)}</p>`
         : `<p class="meta">No update yet — your teacher will add progress after class.</p>`}
-      ${notes.length > 1 ? `<details class="more-notes"><summary>📚 Previous progress notes${notes.length - 1})</summary>${notes.slice(1).map((n,i) => `<div class="note-item">${noteBodyHtml(n)}<div class="meta">${esc(n.by || "")}</div></div>`).join("")}</details>` : ""}
+      ${notes.length > 1 ? `<details class="more-notes"><summary>📚 Previous progress notes${notes.length - 1})</summary>${notes.slice(1).map((n,i) => `<div class="note-item" data-note-at="${esc(n.at || "")}">${noteBodyHtml(n)}<div class="meta">${esc(n.by || "")}</div></div>`).join("")}</details>` : ""}
       ${guardianNotesHtml(e)}
       <div class="row" style="margin-top:10px"><button class="btn sm ghost" data-act="guardian-note-add" data-id="${e.id}">✍️ Add guardian note</button></div>
     </div>
@@ -1946,18 +2062,19 @@ function vStudents(){
   const enrollmentDetail = e => {
     const notes = (e.progressNotes || []).slice().reverse();
     const batch = e.batchId ? batchById(e.batchId) : null;
-    return `<div style="margin-top:10px">
+    return `<div style="margin-top:10px" data-progress-enrollment="${e.id}" data-progress-student="${esc(e.studentId || "")}">
       <span class="tag green">${esc(e.courseName||"")} · ${e.mode==="one-to-one"?"1-to-1":"Group"} · ${esc(e.status||"")}</span>
       ${e.teacherId ? `<span class="meta">Teacher: ${esc(e.teacherName || userName(e.teacherId))}</span>` : ""}
       ${batch ? `<div class="meta" style="margin-top:4px">Batch: ${esc(batch.name)}</div>` : ""}
       ${e.schedule ? `<div class="info-block schedule" style="margin-top:8px"><div class="lbl">🗓 Class schedule</div><p><b>${esc(e.schedule)}</b></p></div>` : ""}
       <div class="meta" style="margin-top:6px">Monthly fee: ${Number(e.monthlyFee) > 0 ? "<b>" + money(e.monthlyFee, e.feeCurrency || "USD") + "</b>" : "not set"} · Next class: ${pointerDate(e) ? "<b>" + esc(pointerText(e, (userById(e.studentId) || {}).timezone || state.profile.timezone || "Asia/Dhaka")) + "</b>" + (e.nextClassSetByName ? " (set by " + esc(e.nextClassSetByName) + ")" : "") : "not set"}</div>
-      ${notes.length ? `<div class="info-block notes" style="margin-top:8px"><div class="lbl">📝 Student notes</div>` + notes.map(n => `<div class="note-item">${noteBodyHtml(n)}<div class="meta">${esc(n.by||"")} · ${fmtDT(n.at)}</div></div>`).join("") + guardianNotesHtml(e) + `</div>` : `<p class="meta" style="margin:5px 0 0">No progress notes yet.</p>${guardianNotesHtml(e)}`}
+      ${notes.length ? `<div class="info-block notes" style="margin-top:8px"><div class="lbl">📝 Student notes</div>` + notes.map(n => `<div class="note-item" data-note-at="${esc(n.at || "")}">${noteBodyHtml(n)}<div class="meta">${esc(n.by||"")} · ${fmtDT(n.at)}</div></div>`).join("") + guardianNotesHtml(e) + `</div>` : `<p class="meta" style="margin:5px 0 0">No progress notes yet.</p>${guardianNotesHtml(e)}`}
       <div class="row" style="margin-top:8px">
         <button class="btn sm ghost" data-act="enr-change" data-id="${e.id}">Change course / batch</button>
         <button class="btn sm ghost" data-act="enr-fee" data-id="${e.id}">Edit fee</button>
         <button class="btn sm ghost" data-act="next-class" data-id="${e.id}">${pointerDate(e) ? "Change next class date" : "Set next class date"}</button>
         <button class="btn gold" style="width:100%;margin:10px 0;font-size:16px;padding:14px" data-act="note-add" data-id="${e.id}">+ Add today's progress</button>
+        ${guardianLinkBtnHtml(e)}
         <button class="btn sm danger" data-act="enr-remove" data-id="${e.id}">Remove from course</button>
       </div>
     </div>`;
@@ -2231,7 +2348,7 @@ function vTeacherBatches(){
 }
 function enrollmentCardTeacher(e){
   const stu = userById(e.studentId);
-  return `<div class="card">
+  return `<div class="card" data-progress-enrollment="${e.id}" data-progress-student="${esc(e.studentId || "")}">
     <div class="row between"><h3>${esc(e.studentName)}</h3>${statusTag(e.status)}</div>
     <p class="meta">${esc(e.courseName||"")} · One-to-One${stu && stu.timezone ? " · Student timezone: " + esc(stu.timezone) : ""}
     ${e.schedule ? `<br/>Schedule: ${esc(e.schedule)}` : ""}${stu && stu.phone ? `<br/>WhatsApp: ${esc(stu.phone)}` : ""}</p>
@@ -2239,8 +2356,9 @@ function enrollmentCardTeacher(e){
     <p class="meta" style="margin-top:6px">Next class: ${pointerDate(e) ? "<b>" + esc(pointerText(e, (stu && stu.timezone) || state.profile.timezone || "Asia/Dhaka")) + "</b>" + (e.nextClassSetByName ? " (set by " + esc(e.nextClassSetByName) + ")" : "") : "not set yet"}</p>
     <div class="row" style="margin-top:8px"><button class="btn gold" style="width:100%;margin:10px 0;font-size:16px;padding:14px" data-act="note-add" data-id="${e.id}">+ Add today's progress</button>
     <button class="btn sm ghost" data-act="next-class" data-id="${e.id}">${pointerDate(e) ? "Change next class date" : "Set next class date"}</button>
+    ${guardianLinkBtnHtml(e)}
     <button class="btn sm ghost" data-act="session-add-oto" data-id="${e.id}">+ Session</button></div>
-    ${(e.progressNotes||[]).slice().reverse().map(n => `<div class="note-item">${noteBodyHtml(n)}<div class="meta">${esc(n.by||"")} · ${fmtDT(n.at)}</div></div>`).join("")}
+    ${(e.progressNotes||[]).slice().reverse().map(n => `<div class="note-item" data-note-at="${esc(n.at || "")}">${noteBodyHtml(n)}<div class="meta">${esc(n.by||"")} · ${fmtDT(n.at)}</div></div>`).join("")}
     ${guardianNotesHtml(e)}
   </div>`;
 }
@@ -3700,6 +3818,12 @@ async function handleAct(act, id, ds){
       toast("Child profile removed.");
     }
     /* ---------- progress notes ---------- */
+    if (act === "copy-guardian-link") {
+      const e0 = state.enrollments.find(x => x.id === id); if (!e0 || !e0.studentId) return;
+      const link = guardianProgressLink(e0);
+      if (await copyText(link)) toast("Guardian link copied — paste it to the guardian.");
+      else showGuardianLinkSheet(e0);
+    }
     if (act === "note-add") {
       const e0 = state.enrollments.find(x => x.id === id); if (!e0) return;
       const d = await formSheet("Progress note — " + e0.studentName, "The student (and parent) can read this in their panel.", [
@@ -3715,8 +3839,10 @@ async function handleAct(act, id, ds){
         catch(e){ toast("That photo could not be read. Please try another photo.", true); return; }
         if (photo.length > 450000) { toast("That photo is too large even after shrinking. Please crop it and try again.", true); return; }
       }
-      await C("enrollments").doc(id).update({ progressNotes: FieldValue.arrayUnion({ date: d.date || todayStr(), text: d.text.trim(), next: d.next.trim(), photo: photo, by: state.profile.name, at: new Date().toISOString() }) });
+      const noteAt = new Date().toISOString();
+      await C("enrollments").doc(id).update({ progressNotes: FieldValue.arrayUnion({ date: d.date || todayStr(), text: d.text.trim(), next: d.next.trim(), photo: photo, by: state.profile.name, at: noteAt }) });
       toast("Progress note saved.");
+      showGuardianLinkSheet(e0, noteAt);
     }
     if (act === "guardian-note-add") {
       const e0 = famEnrollments().find(x => x.id === id) || state.enrollments.find(x => x.id === id); if (!e0) return;
