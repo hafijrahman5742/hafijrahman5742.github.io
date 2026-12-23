@@ -6924,5 +6924,165 @@ footer{background:linear-gradient(150deg,#0A4A3F,#0F6B5B)!important;border-radiu
 @media(max-width:560px){.toptabs button{flex:1 1 30%;font-size:.86rem!important}.fg-stage{min-height:min(400px,58dvh)!important}.bottomnav button{padding:.42rem .8rem!important;font-size:.94rem!important}}
 </style>
 
+<!-- Rushd Teacher Panel: separate interface -->
+<style>
+#teacherPanel{position:fixed;inset:0;z-index:90;background:#FFFBF2;color:#1E293B;display:none;font-family:system-ui,sans-serif;overflow:hidden}
+#teacherPanel.open{display:flex}
+.tp-side{width:248px;flex:0 0 248px;background:linear-gradient(180deg,#083F35,#0F6B5B);color:#fff;padding:18px 14px;overflow-y:auto}
+.tp-brand{font-weight:900;font-size:20px;line-height:1.2}.tp-brand small{display:block;font-size:12px;opacity:.85;font-weight:600;margin-top:4px}
+.tp-back{margin:16px 0;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}
+.tp-nav{display:grid;gap:8px}.tp-nav button{text-align:left;background:transparent;color:#fff;border:0;border-radius:12px;padding:12px;font-weight:700;cursor:pointer;font-size:15px}
+.tp-nav button.on,.tp-nav button:hover{background:#fff;color:#0F6B5B}
+.tp-main{flex:1;overflow-y:auto;padding:24px;scroll-behavior:smooth}
+.tp-main h1{margin:0 0 6px;font-size:30px;color:#083F35}.tp-sub{color:#64748B;margin:0 0 20px}
+.tp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.tp-card{background:#fff;border:1px solid #E5E7EB;border-top:5px solid #0F6B5B;border-radius:16px;padding:18px;box-shadow:0 6px 20px rgba(15,107,91,.08)}
+.tp-card h3{margin:0 0 8px}.tp-card p{color:#64748B;line-height:1.5}
+.tp-btn{background:#0F6B5B;color:#fff;border:0;border-radius:12px;padding:11px 16px;font-weight:800;cursor:pointer;margin:4px 4px 4px 0}
+.tp-btn.gold{background:#D97706}.tp-btn.light{background:#ECFDF5;color:#0F6B5B;border:1px solid #A7F3D0}
+.tp-btn:disabled{opacity:.5;cursor:not-allowed}
+.tp-chapters{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:14px}
+.tp-ch{background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:14px;text-align:left;cursor:pointer;font-weight:700}
+.tp-ch.on{border-color:#0F6B5B;background:#ECFDF5;box-shadow:0 0 0 2px #0F6B5B inset}
+.tp-ch .ar{font-size:30px;display:block;text-align:center;margin:6px}
+.tp-input, .tp-select{padding:11px;border:1px solid #CBD5E1;border-radius:10px;margin:4px;font-size:15px;max-width:100%}
+#tpCanvasWrap{position:relative;background:#fff;border:2px solid #E5E7EB;border-radius:16px;overflow:hidden;touch-action:none}
+#tpGuide{position:absolute;inset:0;display:grid;place-items:center;font-size:180px;color:rgba(15,107,91,.13);pointer-events:none;font-family:serif}
+#tpCanvas{display:block;width:100%;height:460px;touch-action:none;cursor:crosshair}
+.tp-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.tp-swatch{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #CBD5E1;cursor:pointer}
+.tp-list{display:grid;gap:10px}.tp-row{background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:760px){#teacherPanel.open{flex-direction:column}.tp-side{width:auto;flex:none;padding:12px}.tp-nav{display:flex;overflow-x:auto}.tp-nav button{white-space:nowrap}.tp-main{padding:16px}#tpCanvas{height:380px}#tpGuide{font-size:130px}}
+</style>
+<div id="teacherPanel" role="dialog" aria-modal="true" aria-label="Teacher Panel"></div>
+<script>
+(function(){
+var panel=document.getElementById('teacherPanel'); if(!panel)return;
+var section='dashboard', book='madani', chapterId=1;
+var pages=[null], page=0, brush='qalam', color='#0F6B5B', size=16, drawing=false,last=null, undoStack=[];
+function lang(){try{return state.lang==='bn'?'bn':'en'}catch(e){return 'en'}}
+function T(bn,en){return lang()==='bn'?bn:en}
+function esc2(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function chapters(){try{return CHAPTERS}catch(e){return[]}}
+function meta(id){try{return HOME_META[id]||{}}catch(e){return{}}}
+function chTitle(c){var m=meta(c.id);return T(m.bn||c.title,m.en||c.title)}
+function navBtn(id,icon,bn,en){return '<button data-tp="'+id+'" class="'+(section===id?'on':'')+'">'+icon+' '+T(bn,en)+'</button>'}
+function render(){
+ var body='';
+ if(section==='dashboard'){
+  body='<h1>'+T('শিক্ষক ড্যাশবোর্ড','Teacher Dashboard')+'</h1><p class="tp-sub">'+T('মূল সাইট থেকে সম্পূর্ণ আলাদা শিক্ষক প্যানেল','A completely separate teacher panel from the main site')+'</p><div class="tp-grid">'
+  +card('📕',T('বই বেছে নিন','Choose a Book'),T('মাদানী কায়দা ও পরের বইগুলো','Madani Qaida and future books'),'books')
+  +card('🧰',T('অধ্যায় টুলস','Chapter Tools'),T('৩৩ অধ্যায়ের পড়ানোর টুলস — গেম নয়','Teaching tools for all 33 chapters — not games'),'tools')
+  +card('👨‍🏫',T('ক্লাসরুম স্টেজ','Classroom Stage'),T('Google Meet-এ বড় হরফে পড়ান','Teach huge letters on Google Meet'),'stage')
+  +card('✍️',T('লেখার স্টুডিও','Writing Studio'),T('একাধিক পেজ, ক্যালিগ্রাফি কলম','Multiple pages, calligraphy pen'),'writing')
+  +card('📚',T('শিক্ষাদান পদ্ধতি','Teaching Method'),T('রুটিন, মাখরাজ, মূল্যায়ন','Routine, makhraj, assessment'),'method')
+  +card('🎓',T('ছাত্র ও অগ্রগতি','Students & Progress'),T('এই ডিভাইসে ছাত্রের তালিকা','Student list on this device'),'students')
+  +'</div>';
+ }
+ if(section==='books'){
+  body='<h1>📕 '+T('বই বেছে নিন','Choose a Book')+'</h1><p class="tp-sub">'+T('শিক্ষক যে বই পড়াবেন সেটি বেছে নিন','Select the book you will teach')+'</p><div class="tp-grid">'
+  +'<div class="tp-card"><h3>Al-Qā‘idah Al-Madaniyyah</h3><p>'+T('৩৩ অধ্যায় · সম্পূর্ণ বই, অডিও, টুলস ও ওয়ার্কশিট','33 chapters · full book, audio, tools and worksheets')+'</p><button class="tp-btn" data-act="usebook">'+(book==='madani'?'✓ ':'')+T('এই বই ব্যবহার করুন','Use this book')+'</button> <button class="tp-btn light" data-act="bookpdf">'+T('বইয়ের PDF','Book PDF')+'</button></div>'
+  +soon('Noorani Qaida')+soon('Tajweed Basics')+soon('Juz Amma Hifz')+'</div>';
+ }
+ if(section==='tools'||section==='stage'){
+  var cs=chapters();
+  body='<h1>🧰 '+T('অধ্যায় টুলস','Chapter Tools')+'</h1><p class="tp-sub">'+T('অধ্যায় বেছে টুল চালান — এগুলো পড়ানোর টুলস, গেম নয়','Pick a chapter and run a tool — teaching tools, not games')+'</p>'
+  +'<div class="tp-card"><h3>'+T('বেছে নেওয়া অধ্যায়','Selected chapter')+': '+esc2(chTitle(cs.filter(function(c){return c.id===chapterId})[0]||cs[0]||{}))+'</h3>'
+  +'<button class="tp-btn gold" data-act="stage">👨‍🏫 '+T('ক্লাসরুম স্টেজ','Classroom Stage')+'</button>'
+  +'<button class="tp-btn" data-act="lesson">📖 '+T('পাঠ খুলুন','Open Lesson')+'</button>'
+  +'<button class="tp-btn light" data-act="worksheet">🖨 '+T('ওয়ার্কশিট','Worksheet')+'</button>'
+  +'<button class="tp-btn light" data-act="writeguide">✍️ '+T('লেখা শেখান','Teach Writing')+'</button></div>'
+  +'<div class="tp-chapters">'+cs.map(function(c,i){var m=meta(c.id);return '<button class="tp-ch '+(c.id===chapterId?'on':'')+'" data-ch="'+c.id+'">'+T('অধ্যায় ','Chapter ')+(i+1)+'<span class="ar">'+esc2(m.tile||c.icon||'')+'</span>'+esc2(chTitle(c))+'</button>'}).join('')+'</div>';
+ }
+ if(section==='writing'){
+  body='<h1>✍️ '+T('লেখার স্টুডিও','Writing Studio')+'</h1><p class="tp-sub">'+T('একাধিক পেজে ক্যালিগ্রাফি স্টাইলে লেখা শেখান','Teach writing in calligraphy style across multiple pages')+'</p>'
+  +'<div class="tp-tools"><label>'+T('গাইড হরফ/শব্দ','Guide letter/word')+' <input class="tp-input" id="tpGuideIn" value="ب" maxlength="12" style="width:90px;font-size:24px;text-align:center"></label>'
+  +['qalam|✒️ Calligraphy|✒️ ক্যালিগ্রাফি','pen|🖊 Pen|🖊 কলম','marker|🖍 Marker|🖍 মার্কার','chalk|🤍 Chalk|🤍 চক','eraser|🧽 Eraser|🧽 মুছনি'].map(function(x){var a=x.split('|');return '<button class="tp-btn '+(brush===a[0]?'gold':'light')+'" data-brush="'+a[0]+'">'+T(a[2],a[1])+'</button>'}).join('')
+  +['#0F6B5B','#1E293B','#D97706','#4338CA','#BE185D'].map(function(c){return '<button class="tp-swatch" data-color="'+c+'" style="background:'+c+'" aria-label="'+c+'"></button>'}).join('')
+  +'<label>'+T('মোটা','Size')+' <input type="range" id="tpSize" min="2" max="64" value="'+size+'"></label></div>'
+  +'<div id="tpCanvasWrap"><div id="tpGuide">ب</div><canvas id="tpCanvas" width="1100" height="620"></canvas></div>'
+  +'<div class="tp-tools"><button class="tp-btn light" data-act="prevpage">← '+T('আগের পেজ','Previous page')+'</button><strong>'+T('পেজ ','Page ')+(page+1)+' / '+pages.length+'</strong>'
+  +'<button class="tp-btn light" data-act="nextpage">'+T('পরের পেজ','Next page')+' →</button><button class="tp-btn" data-act="addpage">＋ '+T('নতুন পেজ','New page')+'</button>'
+  +'<button class="tp-btn light" data-act="undo">↩ Undo</button><button class="tp-btn light" data-act="clear">'+T('মুছুন','Clear')+'</button>'
+  +'<button class="tp-btn gold" data-act="download">⬇ PNG</button></div>';
+ }
+ if(section==='method'){
+  body='<h1>📚 '+T('শিক্ষাদান পদ্ধতি','Teaching Method')+'</h1><p class="tp-sub">'+T('৩০–৩৫ মিনিটের ক্লাস রুটিন: আগের পাঠ ঝালাই → নতুন পাঠ → শুনে বলা → লেখা → বাড়ির কাজ','30–35 min routine: revise → new lesson → listen & repeat → writing → homework')+'</p><div class="tp-grid">'
+  +card('🗣️',T('মাখরাজ','Makhraj'),T('স/স্ব/ছ, ক/ক্ব, হ/হ্ — কাছাকাছি আওয়াজ আলাদা করে শেখান','Teach close sounds separately: س/ص/ث, ك/ق, ه/ح'),'tools')
+  +card('📖',T('অধ্যায়ভিত্তিক পদ্ধতি','Per-chapter Method'),T('প্রতিটি অধ্যায় কীভাবে পড়াবেন','How to teach every chapter'),'fullmethod')
+  +card('✅',T('মূল্যায়ন','Assessment'),T('শুনে চেনা, পড়া, লেখা — তিনভাবে যাচাই','Check listening, reading and writing'),'students')+'</div>';
+ }
+ if(section==='students'){
+  var list=[];try{list=JSON.parse(localStorage.getItem('rushdTeacherStudents')||'[]')}catch(e){}
+  body='<h1>🎓 '+T('ছাত্র ও অগ্রগতি','Students & Progress')+'</h1><p class="tp-sub">'+T('এই ডিভাইসে সংরক্ষিত — লগইন চালু হলে ক্লাউডে যাবে','Saved on this device — cloud sync comes with login')+'</p>'
+  +'<div class="tp-card"><input class="tp-input" id="tpStuName" placeholder="'+T('ছাত্রের নাম','Student name')+'"><input class="tp-input" id="tpStuCh" placeholder="'+T('বর্তমান অধ্যায়','Current chapter')+'" style="width:150px"><input class="tp-input" id="tpStuWeak" placeholder="'+T('দুর্বল হরফ','Weak letters')+'" style="width:150px"><button class="tp-btn" data-act="addstudent">＋ '+T('ছাত্র যোগ করুন','Add student')+'</button></div>'
+  +'<div class="tp-list" style="margin-top:14px">'+(list.length?list.map(function(s,i){return '<div class="tp-row"><span><strong>'+esc2(s.name)+'</strong> · '+T('অধ্যায়','Chapter')+' '+esc2(s.ch||'-')+' · '+T('দুর্বল','Weak')+': '+esc2(s.weak||'-')+'</span><button class="tp-btn light" data-delstu="'+i+'">'+T('মুছুন','Delete')+'</button></div>'}).join(''):'<div class="tp-row">'+T('এখনো কোনো ছাত্র যোগ করা হয়নি','No students added yet')+'</div>')+'</div>';
+ }
+ if(section==='settings'){
+  body='<h1>⚙️ '+T('সেটিংস','Settings')+'</h1><p class="tp-sub">'+T('শিক্ষক প্যানেলের সেটআপ','Teacher panel setup')+'</p><div class="tp-card">'
+  +'<p><strong>'+T('ভাষা','Language')+':</strong> <button class="tp-btn light" data-act="langen">English</button><button class="tp-btn light" data-act="langbn">বাংলা</button></p>'
+  +'<p><strong>'+T('ডিফল্ট বই','Default book')+':</strong> Al-Qā‘idah Al-Madaniyyah</p>'
+  +'<p><strong>'+T('শব্দ','Sound')+':</strong> <button class="tp-btn light" data-act="sound">'+T('শব্দ চালু/বন্ধ','Toggle sound')+'</button></p></div>';
+ }
+ panel.innerHTML='<aside class="tp-side"><div class="tp-brand">👨‍🏫 '+T('শিক্ষক প্যানেল','Teacher Panel')+'<small>Rushd Academy · '+T('আলাদা ইন্টারফেস','Separate interface')+'</small></div>'
+ +'<button class="tp-back" data-act="back">← '+T('মূল সাইটে ফিরুন','Back to main site')+'</button><nav class="tp-nav">'
+ +navBtn('dashboard','🏠','ড্যাশবোর্ড','Dashboard')+navBtn('books','📕','বই','Books')+navBtn('tools','🧰','অধ্যায় টুলস','Chapter Tools')
+ +navBtn('writing','✍️','লেখার স্টুডিও','Writing Studio')+navBtn('method','📚','শিক্ষাদান পদ্ধতি','Teaching Method')
+ +navBtn('students','🎓','ছাত্র ও অগ্রগতি','Students & Progress')+navBtn('settings','⚙️','সেটিংস','Settings')
+ +'</nav></aside><main class="tp-main">'+body+'</main>';
+ wire();
+}
+function card(icon,title,desc,go){return '<div class="tp-card"><h3>'+icon+' '+title+'</h3><p>'+desc+'</p><button class="tp-btn" data-go="'+go+'">'+T('খুলুন','Open')+' →</button></div>'}
+function soon(name){return '<div class="tp-card"><h3>'+name+'</h3><p>'+T('শীঘ্রই আসছে — কাঠামো তৈরি','Coming soon — structure ready')+'</p><button class="tp-btn" disabled>'+T('শীঘ্রই','Coming soon')+'</button></div>'}
+function savePage(){var c=document.getElementById('tpCanvas');if(c)pages[page]=c.toDataURL()}
+function restorePage(){var c=document.getElementById('tpCanvas');if(!c)return;var x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);if(pages[page]){var im=new Image();im.onload=function(){x.drawImage(im,0,0)};im.src=pages[page]}}
+function closePanel(){savePage();panel.classList.remove('open');document.body.style.overflow=''}
+function openPanel(){panel.classList.add('open');document.body.style.overflow='hidden';render()}
+function wire(){
+ panel.querySelectorAll('[data-tp]').forEach(function(b){b.onclick=function(){savePage();section=b.getAttribute('data-tp');render()}});
+ panel.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){var g=b.getAttribute('data-go');if(g==='fullmethod'){closePanel();try{renderMethod()}catch(e){}return}section=g;render()}});
+ panel.querySelectorAll('[data-ch]').forEach(function(b){b.onclick=function(){chapterId=+b.getAttribute('data-ch');render()}});
+ panel.querySelectorAll('[data-brush]').forEach(function(b){b.onclick=function(){savePage();brush=b.getAttribute('data-brush');render()}});
+ panel.querySelectorAll('[data-color]').forEach(function(b){b.onclick=function(){color=b.getAttribute('data-color')}});
+ panel.querySelectorAll('[data-delstu]').forEach(function(b){b.onclick=function(){var l=[];try{l=JSON.parse(localStorage.getItem('rushdTeacherStudents')||'[]')}catch(e){}l.splice(+b.getAttribute('data-delstu'),1);localStorage.setItem('rushdTeacherStudents',JSON.stringify(l));render()}});
+ panel.querySelectorAll('[data-act]').forEach(function(b){b.onclick=function(){act(b.getAttribute('data-act'))}});
+ var gi=document.getElementById('tpGuideIn');if(gi)gi.oninput=function(){document.getElementById('tpGuide').textContent=gi.value};
+ var sz=document.getElementById('tpSize');if(sz)sz.oninput=function(){size=+sz.value};
+ var c=document.getElementById('tpCanvas');
+ if(c){restorePage();var x=c.getContext('2d');
+  function pos(e){var r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}}
+  c.onpointerdown=function(e){drawing=true;last=pos(e);undoStack.push(c.toDataURL());c.setPointerCapture(e.pointerId)};
+  c.onpointermove=function(e){if(!drawing)return;var p=pos(e);x.lineCap='round';x.lineJoin='round';
+   x.globalCompositeOperation=brush==='eraser'?'destination-out':'source-over';
+   x.strokeStyle=brush==='chalk'?'#FFFFFF':color;x.lineWidth=brush==='qalam'?size*1.4:brush==='marker'?size*1.8:size;
+   x.beginPath();x.moveTo(last.x,last.y);x.lineTo(p.x,p.y);x.stroke();last=p};
+  c.onpointerup=c.onpointercancel=function(){drawing=false;savePage()};}
+}
+function act(a){
+ if(a==='back')closePanel();
+ if(a==='usebook'){book='madani';section='tools';render()}
+ if(a==='bookpdf'){closePanel();try{renderHub();setTimeout(function(){var el=document.getElementById('bookCard');if(el)el.scrollIntoView()},350)}catch(e){}}
+ if(a==='stage'){closePanel();try{state.chapter=CHAPTERS.filter(function(c){return c.id===chapterId})[0];openTeach()}catch(e){}}
+ if(a==='lesson'){closePanel();try{openChapter(chapterId)}catch(e){}}
+ if(a==='worksheet'){try{downloadWorksheet(chapterId)}catch(e){}}
+ if(a==='writeguide'){section='writing';render()}
+ if(a==='addpage'){savePage();pages.push(null);page=pages.length-1;render()}
+ if(a==='nextpage'){savePage();if(page<pages.length-1)page++;render()}
+ if(a==='prevpage'){savePage();if(page>0)page--;render()}
+ if(a==='clear'){var c=document.getElementById('tpCanvas');if(c){undoStack.push(c.toDataURL());c.getContext('2d').clearRect(0,0,c.width,c.height);savePage()}}
+ if(a==='undo'){var c2=document.getElementById('tpCanvas'),u=undoStack.pop();if(c2&&u){var im=new Image();im.onload=function(){var x=c2.getContext('2d');x.clearRect(0,0,c2.width,c2.height);x.drawImage(im,0,0);savePage()};im.src=u}}
+ if(a==='download'){savePage();var a2=document.createElement('a');a2.href=pages[page];a2.download='rushd-writing-page-'+(page+1)+'.png';a2.click()}
+ if(a==='addstudent'){var n=document.getElementById('tpStuName').value.trim();if(!n)return;var l=[];try{l=JSON.parse(localStorage.getItem('rushdTeacherStudents')||'[]')}catch(e){}l.push({name:n,ch:document.getElementById('tpStuCh').value,weak:document.getElementById('tpStuWeak').value});localStorage.setItem('rushdTeacherStudents',JSON.stringify(l));render()}
+ if(a==='langen'){var e=document.getElementById('langEn');if(e)e.click();setTimeout(render,80)}
+ if(a==='langbn'){var e2=document.getElementById('langBn');if(e2)e2.click();setTimeout(render,80)}
+ if(a==='sound'){var s=document.getElementById('soundBtn');if(s)s.click()}
+}
+var teachBtn=document.getElementById('teachBtn');
+if(teachBtn){teachBtn.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();openPanel()},true);
+ var lbl=document.getElementById('teacherLbl');function fixLbl(){if(lbl)lbl.textContent=T('শিক্ষক','Teacher')}fixLbl();setInterval(fixLbl,1200);}
+window.openTeacherPanel=openPanel;
+})();
+</script>
+
 </body>
 </html>
