@@ -3594,7 +3594,7 @@ function bnNum(n){return String(n).replace(/[0-9]/g,function(d){return "০১�
 function bottomNavHTML(backLabel,showHome,nextLabel){
   return '<nav class="bottomnav" aria-label="'+T("পেজ বদলাও","Page navigation")+'">'+
   (backLabel?'<button class="bn-back" id="bnBack">← '+esc(backLabel)+"</button>":"")+
-  (showHome?'<button class="bn-home" id="bnHome">⌂ '+T("হোম","Home")+"</button>":"")+
+  (showHome?'<button class="bn-home" id="bnHome" aria-label="Home" title="Home">⌂</button>':"")+
   (nextLabel?'<button class="bn-next" id="bnNext">'+esc(nextLabel)+" →</button>":"")+
   "</nav>";
 }
@@ -5624,7 +5624,7 @@ new MutationObserver(function(){
    Home | Teaching Method | Learning Hub (book) | Learning Games |
    Teacher/Guardian Login. All 33 chapters stay free for learners. */
 var HUB_PAGES=[
- {id:"home",icon:"⌂",bn:"হোম",en:"Home"},
+ {id:"home",icon:"📖",bn:"শিখুন",en:"Learn"},
  {id:"method",icon:"📚",bn:"শিক্ষাদান পদ্ধতি",en:"Teaching Method"},
  {id:"hub",icon:"📖",bn:"লার্নিং হাব",en:"Learning Hub"},
  {id:"games",icon:"🎮",bn:"গেমস",en:"Games"},
@@ -5635,7 +5635,8 @@ var HUB_PAGES=[
    away from the very top of every page */
 function topTabActiveId(){
   var v=document.body.getAttribute("data-view");
-  if(v==="chapter"||v==="game")return "games";
+  if(v==="chapter")return "home";
+  if(v==="game")return "games";
   return v||"home";
 }
 function renderTopTabs(){
@@ -6339,7 +6340,7 @@ setInterval(scan,800);scan();
 .fg-btn{background:#0F6B5B;color:#fff;border:0;border-radius:999px;padding:.65rem 1.2rem;font-weight:800;font-size:1rem;cursor:pointer;font:inherit}
 .fg-btn.alt{background:#fff;color:#0F6B5B;border:2px solid #0F6B5B}
 .fg-btn.gold{background:#D97706}
-.fg-stage{position:relative;background:linear-gradient(180deg,#dff3ff,#fff8e6 70%,#e9f7ee);border:2.5px solid #dfe8dc;border-radius:26px;min-height:430px;overflow:hidden;box-shadow:0 14px 30px rgba(20,40,30,.10);touch-action:none}
+.fg-stage{position:relative;background:linear-gradient(180deg,#dff3ff,#fff8e6 70%,#e9f7ee);border:2.5px solid #dfe8dc;border-radius:26px;min-height:430px;overflow:hidden;box-shadow:0 14px 30px rgba(20,40,30,.10);touch-action:pan-y}
 .fg-msg{text-align:center;font-weight:800;font-size:1.15rem;min-height:1.6em;margin:.7rem 0;color:#14342b}
 .fg-msg.good{color:#0F6B5B}.fg-msg.bad{color:#C62F1D}
 .fg-setup{background:#fff;border:2.5px solid #e7e2d4;border-radius:26px;padding:1.3rem;box-shadow:0 12px 26px rgba(20,40,30,.08);text-align:center}
@@ -6873,21 +6874,55 @@ renderGames=function(){
       '<span class="fg-ico">'+g.ico+"</span><h3>"+esc(T(g.bn,g.en))+"</h3><p>"+
       esc(T(g.howBn,g.howEn))+'</p><span class="fg-play">▶ '+T("খেলো","Play")+"</span></button>";
   }).join("")+"</div>"+
-  '<div class="sechead"><h2>📚 '+T("অধ্যায় অনুশীলন","Chapter Practice")+'</h2><span class="secnote">'+
-  T("পড়ানোর টুলস · মাদানী কায়দার ৩৩ অধ্যায়","Teaching tools · all 33 Madani Qaida chapters")+"</span></div>"+
-  '<div class="coregrid">'+coreIds.map(function(id){return coreCardHTML(byChapterId(id),currentId)}).join("")+"</div>"+
-  '<div class="sechead"><h2>'+T("বইয়ের সব অধ্যায় (১–৩৩)","All Book Chapters (1–33)")+'</h2><span class="secnote">'+
-  T("বইয়ের ধারায়","Book order")+"</span></div>"+
-  '<div class="moregrid">'+CHAPTERS.map(function(c){return moreCardHTML(c,currentId)}).join("")+"</div>"+
+  '<div class="fg-learnlink"><div><h3>📖 '+T("অধ্যায় পড়তে চাও?","Want to study the chapters?")+'</h3><p>'+
+  T("৩৩ অধ্যায়ের পাঠ, উচ্চারণ আর পড়ানোর টুলস আছে Learn পেজে।","All 33 chapter lessons, pronunciation and teaching tools are on the Learn page.")+
+  '</p></div><button class="fg-btn" id="fgGoLearn">'+T("Learn-এ যাও","Go to Learn")+' →</button></div>'+
   bottomNavHTML(null,true,null);
   wireHubNav();wireChapterCards();wireBottomNav(renderHome,null);
   app.querySelectorAll("[data-fg]").forEach(function(b){
     b.addEventListener("click",function(){fgSetup(b.getAttribute("data-fg"))});
   });
+  var gl=$("#fgGoLearn");if(gl)gl.addEventListener("click",function(){renderHome()});
   window.scrollTo({top:0});
 };
 })();
 </script>
+
+<style>
+/* UX overhaul 2026-12-23: emerald/ivory/gold, small corner nav, scrollable games */
+:root{--emerald:#0F6B5B;--emerald-d:#0A4A3F;--ivory:#FFFBF2;--ink:#1E293B;--muted:#5B6B7A;--card-line:#E7DFCE;--purple:#0F6B5B}
+html,body{overflow-x:hidden}
+body{background:var(--ivory);color:var(--ink);background-image:radial-gradient(700px 380px at 90% -5%,rgba(217,119,6,.10),transparent 60%),radial-gradient(700px 420px at -10% 10%,rgba(15,107,91,.10),transparent 60%);padding-bottom:calc(var(--clear-bottom,0px) + 84px)}
+.wrap{max-width:960px}
+.brandbar{background:rgba(255,251,242,.96)!important;backdrop-filter:blur(12px);border-bottom:1px solid #EDE3CC!important;box-shadow:0 6px 24px rgba(30,41,59,.07)}
+.logoR{background:linear-gradient(150deg,#0F6B5B,#0A4A3F)!important;border:2px solid #D97706!important;color:#fff!important}
+.brandname{color:#0A4A3F}
+.toptabs button{background:#fff!important;border:1.5px solid #E7DFCE!important;color:#334155!important;border-radius:999px!important;box-shadow:none!important;min-height:42px}
+.toptabs button.on{background:var(--emerald)!important;color:#fff!important;border-color:var(--emerald)!important;box-shadow:0 6px 16px rgba(15,107,91,.30)!important}
+.langtoggle button.on{background:var(--emerald)!important}
+.teachpill{background:var(--emerald)!important;color:#fff!important}
+.hero{background:linear-gradient(150deg,#0F6B5B,#0A4A3F 70%)!important;color:#fff!important;border-radius:28px!important;box-shadow:0 18px 40px rgba(10,74,63,.28)!important}
+.hero h1,.hero .hero-sub{color:#fff!important}
+.headcard,.glasscard,.fg-setup,.stage,.bigtile,.gamecard,.corecard,.morecard,.hubcard,.toolcard{background:#fff!important;border:1.5px solid #E7DFCE!important;box-shadow:0 10px 26px rgba(30,41,59,.08)!important;border-radius:22px!important}
+.corecard,.morecard{border-bottom:5px solid var(--edge,#0F6B5B)!important}
+.page-title,.section-title,.path-title,.sechead h2{color:#0A4A3F!important}
+.page-sub,.game-sub,.secnote{color:var(--muted)!important}
+.continuebtn,.playbtn{background:#D97706!important;color:#fff!important;box-shadow:0 6px 0 #9A5A04!important}
+.bottomnav{left:12px!important;right:auto!important;transform:none!important;width:auto!important;max-width:calc(100vw - 24px);padding:6px!important;gap:6px!important;border-radius:999px!important;background:rgba(255,255,255,.97)!important;border:1.5px solid #E7DFCE!important;box-shadow:0 10px 28px rgba(30,41,59,.20)!important}
+.bottomnav button{flex:none!important;min-height:42px!important;padding:.45rem .95rem!important;font-size:.98rem!important;border-radius:999px!important}
+.bottomnav .bn-home{flex:none!important;background:#fff!important;color:var(--emerald)!important;border:1.5px solid var(--emerald)!important;box-shadow:none!important}
+.bottomnav .bn-back{background:#ECF6F2!important;color:var(--emerald-d)!important}
+.bottomnav .bn-next{background:var(--emerald)!important;color:#fff!important;box-shadow:0 4px 0 var(--emerald-d)!important}
+body[data-view="chapter"],body[data-view="game"],body[data-view="hub"],body[data-view="method"],body[data-view="games"],body[data-view="login"],body[data-view="write"]{padding-bottom:calc(var(--clear-bottom,0px) + 84px)!important}
+.fg-stage{touch-action:pan-y!important;min-height:min(430px,62dvh)!important;background:linear-gradient(180deg,#EAF6F1,#FFFBF2 75%)!important;border:1.5px solid #DCE8DF!important}
+.fg-card{background:#fff!important;border:1.5px solid #E7DFCE!important;border-bottom:5px solid var(--fgc,#0F6B5B)!important;border-radius:22px!important;box-shadow:0 10px 26px rgba(30,41,59,.08)!important}
+.fg-learnlink{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;background:#ECF6F2;border:1.5px solid #CBE5DA;border-radius:22px;padding:1.1rem 1.2rem;margin:1.2rem 0}
+.fg-learnlink h3{margin:0 0 .25rem;color:#0A4A3F}
+.fg-learnlink p{margin:0;color:#52635c;font-weight:600}
+footer{background:linear-gradient(150deg,#0A4A3F,#0F6B5B)!important;border-radius:24px}
+.academy-cta{background:#0A4A3F!important}
+@media(max-width:560px){.toptabs button{flex:1 1 30%;font-size:.86rem!important}.fg-stage{min-height:min(400px,58dvh)!important}.bottomnav button{padding:.42rem .8rem!important;font-size:.94rem!important}}
+</style>
 
 </body>
 </html>
