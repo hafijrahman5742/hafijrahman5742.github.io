@@ -64,6 +64,20 @@
       .spinner{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--green);animation:spin 0.9s linear infinite}
       @keyframes spin{to{transform:rotate(360deg)}}
       @media (prefers-reduced-motion: reduce){.spinner{animation:none}}
+      /* CSS loaders (skeleton shimmer + button spinner) */
+      .skel-wrap{display:grid;gap:14px;margin-top:6px}
+      .skel-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+      .skel{position:relative;overflow:hidden;background:var(--bg2);border-radius:8px;min-height:14px}
+      .skel::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:skelShimmer 1.4s infinite}
+      @media (prefers-color-scheme: dark){.skel::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.10),transparent)}}
+      @keyframes skelShimmer{100%{transform:translateX(100%)}}
+      .skel-title{width:42%;height:22px;margin-bottom:14px}
+      .skel-line{width:100%;margin-bottom:10px}.skel-line.short{width:62%}.skel-line.mid{width:82%}
+      .skel-row{display:flex;gap:12px;align-items:center}.skel-avatar{width:46px;height:46px;border-radius:50%;flex:none}
+      .skel-msg{color:var(--muted);font-size:14px;text-align:center;margin:2px 0 0}
+      .btn .btn-spin{width:16px;height:16px;flex:none;border-radius:50%;border:2.5px solid currentColor;border-top-color:transparent;opacity:.9;animation:spin .75s linear infinite}
+      .btn.loading{opacity:.85;cursor:wait}
+      @media (prefers-reduced-motion: reduce){.skel::after,.btn .btn-spin{animation:none}}
       .auth-card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:24px 20px;width:100%;max-width:430px;text-align:left}
       .auth-card h1{font-size:24px}
       .auth-sub{color:var(--muted);margin:6px 0 16px}
@@ -581,6 +595,29 @@ function toast(msg, bad){
   setTimeout(() => { t.style.opacity = "0"; t.style.transition = "opacity .3s"; setTimeout(()=>t.remove(), 320); }, 3400);
 }
 
+/* ---------------- loaders ---------------- */
+function setBtnLoading(btn, label){
+  if (!btn) return;
+  if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+  btn.disabled = true; btn.classList.add("loading"); btn.setAttribute("aria-busy","true");
+  btn.innerHTML = '<span class="btn-spin" aria-hidden="true"></span>' + esc(label || "Please wait…");
+}
+function clearBtnLoading(btn, label){
+  if (!btn) return;
+  btn.disabled = false; btn.classList.remove("loading"); btn.removeAttribute("aria-busy");
+  if (label) btn.textContent = label;
+  else if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+}
+function markSnap(){
+  state.snapCount++;
+  if (state.snapCount >= 3) state.dataReady = true;
+}
+const skeletonHtml = () => `<div class="skel-wrap" role="status" aria-label="Loading your panel">
+  <div class="skel-card"><div class="skel skel-title"></div><div class="skel skel-line"></div><div class="skel skel-line mid"></div><div class="skel skel-line short"></div></div>
+  <div class="skel-card"><div class="skel-row"><div class="skel skel-avatar"></div><div style="flex:1"><div class="skel skel-line mid"></div><div class="skel skel-line short"></div></div></div></div>
+  <div class="skel-card"><div class="skel skel-line"></div><div class="skel skel-line mid"></div></div>
+  <p class="skel-msg">Loading your classes and updates…</p></div>`;
+
 /* ---------------- modal helpers ---------------- */
 const scrim = $("#scrim"), sheet = $("#sheet");
 function openSheet(html){ sheet.innerHTML = html; scrim.classList.add("show"); }
@@ -654,12 +691,14 @@ const state = {
   payments: [], sessions: [], attendance: [], announcements: [],
   children: [], childEnr: {}, childPay: {}, childAtt: {}, childSes: {}, childAdm: {},
   childSubs: {}, accountPay: [], viewAs: null, paymentSettings: {}, payCheckMonth: "", payFilterMonth: "", payFilterStatus: "", payPath: "",
-  seeded: false
+  seeded: false,
+  dataReady: false, snapCount: 0
 };
 function clearSubs(){ state.unsubs.forEach(u => { try{u()}catch(e){} }); state.unsubs = []; }
 function sub(q, key, cb){
   const u = q.onSnapshot(snap => {
     state[key] = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    markSnap();
     if (cb) cb();
     render();
   }, err => { console.warn("listener", key, err); });
@@ -668,6 +707,7 @@ function sub(q, key, cb){
 function subInto(q, store){
   const u = q.onSnapshot(snap => {
     store(snap.docs.map(d => Object.assign({ id: d.id }, d.data())));
+    markSnap();
     render();
   }, err => { console.warn("listener", err); });
   state.unsubs.push(u);
@@ -1011,10 +1051,10 @@ $("#cpRole").onchange = e => {
 
 $("#loginForm").addEventListener("submit", async e => {
   e.preventDefault(); authErr("");
-  const btn = $("#liBtn"); btn.disabled = true; btn.textContent = "Logging in…";
+  const btn = $("#liBtn"); setBtnLoading(btn, "Logging in…");
   try { await auth.signInWithEmailAndPassword($("#liEmail").value.trim(), $("#liPass").value); }
   catch(err){ authErr(friendlyAuthError(err)); }
-  btn.disabled = false; btn.textContent = "Log in";
+  clearBtnLoading(btn, "Log in");
 });
 $("#forgotLink").addEventListener("click", async e => {
   e.preventDefault();
@@ -1038,7 +1078,7 @@ $("#signupForm").addEventListener("submit", async e => {
   const role = $("#suRole").value;
   const isParentRole = role === "parent";
   const parentName = $("#suParentName").value.trim(), parentPhone = $("#suParentPhone").value.trim();
-  const btn = $("#suBtn"); btn.disabled = true; btn.textContent = "Creating account…";
+  const btn = $("#suBtn"); setBtnLoading(btn, "Creating account…");
   try {
     const cred = await auth.createUserWithEmailAndPassword($("#suEmail").value.trim(), $("#suPass").value);
     const uid = cred.user.uid;
@@ -1057,7 +1097,7 @@ $("#signupForm").addEventListener("submit", async e => {
     });
     toast("Account created — waiting for admin approval.");
   } catch(err){ authErr(friendlyAuthError(err)); }
-  btn.disabled = false; btn.textContent = "Create account";
+  clearBtnLoading(btn, "Create account");
 });
 $("#signOutBtn").onclick = () => auth.signOut();
 $("#pendingOut").onclick = () => auth.signOut();
@@ -1066,7 +1106,7 @@ $("#completeForm").addEventListener("submit", async e => {
   const cpErr = msg => { const el = $("#cpErr"); el.textContent = msg || ""; el.classList.toggle("show", !!msg); };
   cpErr("");
   if (!state.user) return;
-  const btn = $("#cpBtn"); btn.disabled = true; btn.textContent = "Saving…";
+  const btn = $("#cpBtn"); setBtnLoading(btn, "Saving…");
   try {
     // Profile completion: always pending until the admin approves.
     const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || "Asia/Dhaka";
@@ -1087,7 +1127,7 @@ $("#completeForm").addEventListener("submit", async e => {
     location.reload();
   } catch(err){
     cpErr(friendlyAuthError(err));
-    btn.disabled = false; btn.textContent = "Complete my profile";
+    clearBtnLoading(btn, "Complete my profile");
   }
 });
 
@@ -1151,12 +1191,14 @@ function startApp(){
   $("#whoName").innerHTML = esc(p.name) + " " + `<span class="chip ${p.role}">${esc(p.role.toUpperCase())}</span>`;
   $("#whoSub").textContent = p.email + (p.timezone ? " · " + p.timezone : "");
   state.tab = isAdmin() ? "overview" : isTeacher() ? "t-sessions" : (isParent() || state.children.length) ? "s-children" : "s-home";
+  state.dataReady = false; state.snapCount = 0;
+  setTimeout(() => { if (!state.dataReady) { state.dataReady = true; render(); } }, 3500);
   showOnly("appView");
   buildTabs();
   // listeners — role-scoped queries (app-level isolation; Firestore is in test mode)
   const C = n => db.collection(n);
   state.unsubs.push(C("meta").doc("paymentSettings").onSnapshot(
-    doc => { state.paymentSettings = doc.exists ? doc.data() : {}; render(); },
+    doc => { state.paymentSettings = doc.exists ? doc.data() : {}; markSnap(); render(); },
     err => { console.warn("payment settings", err); }));
   if (isAdmin()) {
     sub(C("users").orderBy("createdAt","asc"), "users");
@@ -1234,6 +1276,7 @@ function render(){
     "s-home": vStudentHome, "s-children": vStudentChildren, "s-sessions": vStudentSessions, "s-attend": vStudentAttendance,
     "s-pay": vStudentPayments, "s-trial": vStudentTrial, "s-announce": vAnnouncements
   };
+  if (!state.dataReady) { m.innerHTML = skeletonHtml(); return; }
   const switcher = isStudent() && state.children.length && state.tab !== "s-children" ? switcherHtml() : "";
   m.innerHTML = switcher + (V[state.tab] || vAdminOverview)();
   bindView(m);
@@ -2469,6 +2512,7 @@ function syncTrialForm(){
   syncPickCards("trCourse"); syncPickCards("trMode");
   const c = courseById(sel.value);
   const block = c ? trialBlock(c.id) : null;
+  btn.classList.remove("loading"); btn.removeAttribute("aria-busy");
   btn.disabled = !!block;
   btn.textContent = block === "enrolled" ? "Already Enrolled in This Course"
     : block === "requested" ? "Trial Already Requested"
@@ -2649,7 +2693,7 @@ async function submitDirectEnroll(e){
   e.preventDefault();
   const c = courseById($("#enCourse").value);
   if (!c) return;
-  const btn = $("#enSubmit"); if (btn) btn.disabled = true;
+  const btn = $("#enSubmit"); setBtnLoading(btn, "Sending…");
   try { await requestEnrollment(c, $("#enMode").value); }
   catch(err){ toast("Could not send the enrollment request. Please try again.", true); }
   syncDirectEnrollForm();
@@ -2814,7 +2858,7 @@ async function submitStudentPayment(e){
     return;
   }
   errBox.classList.remove("show");
-  const btn = el("Submit"); if (btn) btn.disabled = true;
+  const btn = el("Submit"); setBtnLoading(btn, "Submitting…");
   try {
     let proofImage = "", proofDocument = "", proofFileName = "";
     if (file && (file.type === "application/pdf" || /\.pdf$/i.test(file.name || ""))) {
@@ -2865,7 +2909,7 @@ async function submitStudentPayment(e){
   } catch(err){
     errBox.textContent = err && err.message && /image|MB|KB|PDF|document/.test(err.message) ? err.message : "The payment could not be submitted. Please check your internet connection and try again.";
     errBox.classList.add("show");
-    if (btn) btn.disabled = false;
+    clearBtnLoading(btn);
   }
 }
 async function submitTrial(e){
@@ -2883,7 +2927,7 @@ async function submitTrial(e){
   const block = trialBlock(c.id, sid);
   if (block === "enrolled") { toast(forName + " is already enrolled in " + c.name + " — a trial request is not needed.", true); return; }
   if (block === "requested") { toast("A trial for " + forName + " in " + c.name + " is already requested — the academy will contact you on WhatsApp.", true); return; }
-  const btn = $("#trSubmit"); if (btn) btn.disabled = true;
+  const btn = $("#trSubmit"); setBtnLoading(btn, "Sending…");
   try {
     await db.collection("admissions").add({
       studentName: forName, studentUid: sid, email: p.email, phone: p.phone || "",
