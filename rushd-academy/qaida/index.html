@@ -208,6 +208,13 @@ body.teacher .teacher-note{display:block}
 .huge-letter.len-s{font-size:clamp(180px,40vh,330px)}
 .huge-letter.len-m{font-size:clamp(145px,34vh,280px)}
 .huge-letter.len-l{font-size:clamp(88px,21vh,175px)}
+.huge-letter{max-width:100%;text-align:center}
+.huge-letter.len-l2{font-size:clamp(54px,12.5vh,108px);line-height:1.4}
+.teach-letter.len-l2{font-size:30cqh;line-height:1.35}
+.huge-letter.len-xl{font-size:clamp(42px,8.5vh,80px);line-height:1.5}
+.teach-letter.len-xl{font-size:24cqh;line-height:1.45}
+.opt{max-width:min(92vw,580px)} .opt .ar{overflow-wrap:break-word}
+.letterchip .ar{overflow-wrap:break-word}
 @media(max-width:640px){
   .huge-letter.len-s{font-size:clamp(170px,42vh,290px)}
   .huge-letter.len-m{font-size:clamp(135px,34vh,240px)}
@@ -1664,6 +1671,300 @@ var CHAPTERS=[
    {id:"countbubbles",icon:"٩",col:"#BE185D",label:"Count & Pop Bubbles",bn:"তারা গুনে বুদবুদ ফাটাও",desc:"তারা গুনো, তারপর সঠিক সংখ্যার বুদবুদটা ফাটাও।"},
    {id:"missingnum",icon:"؟",col:"#6D28D9",label:"Missing Number",bn:"হারানো সংখ্যা",desc:"সারিতে একটা সংখ্যা লুকিয়ে আছে — খুঁজে বের করো!"}]}
 ];
+/* ===== full book: every lesson of Al-Qaidah Al-Madaniyyah (13 chapters,
+   37 classes) — letter shapes, hamzah forms, sukoon, example-word pages,
+   two shaddahs, reading 2/3/4 words and text, mushaf signs. New ids keep
+   saved stars; display order below is the book order. ===== */
+function shapeItems(){
+  var nonConnect="ادذرزو",out=[];
+  LETTERS.slice(0,28).forEach(function(l,i){
+    if(nonConnect.indexOf(l.c)>=0){
+      out.push({d:l.c,name:l.name+" — alone",bn:l.bn+" — একা",sub:l.bn+" · একা / alone",say:l.ar,col:PALETTE[i%8]});
+      out.push({d:"ـ"+l.c,name:l.name+" — end",bn:l.bn+" — শেষে",sub:l.bn+" · শেষে / end",say:l.ar,col:PALETTE[(i+3)%8]});
+    }else{
+      out.push({d:l.c+"ـ",name:l.name+" — beginning",bn:l.bn+" — শুরুতে",sub:l.bn+" · শুরুতে / beginning",say:l.ar,col:PALETTE[i%8]});
+      out.push({d:"ـ"+l.c+"ـ",name:l.name+" — middle",bn:l.bn+" — মাঝখানে",sub:l.bn+" · মাঝখানে / middle",say:l.ar,col:PALETTE[(i+3)%8]});
+      out.push({d:"ـ"+l.c,name:l.name+" — end",bn:l.bn+" — শেষে",sub:l.bn+" · শেষে / end",say:l.ar,col:PALETTE[(i+5)%8]});
+    }
+  });
+  return out;
+}
+function sukoonItems(){
+  return consLetters().map(function(l,i){
+    var snd="a"+l.s[0].slice(0,-1);
+    return{d:"أَ"+l.c+SK,name:snd,bn:"আ"+l.bs[0].slice(0,-1)+"্",
+      sub:"আ"+l.bs[0].slice(0,-1)+"্ ("+snd+") · সুকূন",say:"أَ"+l.c+SK,col:PALETTE[i%8]};
+  });
+}
+function stdGames(kind){
+  var g=[{id:"cloud",icon:"☁",col:"#0369A1",label:"Cloud Words",bn:"মেঘে পড়ো",desc:"মেঘে ভেসে একে একে পড়ো।"},
+         {id:"recognize",icon:"؟",col:"#C62F1D",label:"Which One?",bn:"কোনটা কোনটা?",desc:"সঠিকটা বেছে নাও।"}];
+  if(kind==="match")g.push({id:"matching",icon:"♥",col:"#0F766E",label:"Matching Pairs",bn:"মিল খোঁজো",desc:"শব্দের সাথে অর্থ মেলাও।"});
+  if(kind==="write"){g.push({id:"matching",icon:"♥",col:"#0F766E",label:"Matching Pairs",bn:"মিল খোঁজো",desc:"শব্দের সাথে অর্থ মেলাও।"});
+    g.push({id:"writing",icon:"✎",col:"#6D28D9",label:"Learn to Write",bn:"লেখা শেখো",desc:"শব্দ লেখা দেখো আর নিজে লেখো।"});}
+  if(kind==="balloon")g.push({id:"balloon",icon:"●",col:"#BE185D",label:"Balloon Pop",bn:"বেলুন ফাটাও",desc:"সঠিক বেলুনটা ফাটাও।"});
+  if(kind==="stretch")g.push({id:"stretch",icon:"↔",col:"#6D28D9",label:"Stretch Lab",bn:"টেনে লম্বা করো",desc:"স্লাইডার টেনে আওয়াজ লম্বা করো।"});
+  return g;
+}
+CHAPTERS.push(
+ {id:17,icon:"بـ ـبـ ـب",col:"#0F766E",title:"Letter Shapes",bn:"হরফের রূপ · শুরুতে, মাঝখানে, শেষে",
+  desc:"শব্দের শুরুতে, মাঝখানে আর শেষে হরফের চেহারা বদলে যায়: بـ ـبـ ـب। আলিফ, দাল, যাল, রা, যা, ওয়াও পরের হরফের সাথে জোড়া লাগে না।",
+  items:shapeItems,games:stdGames("match")},
+ {id:18,icon:"أ إ ؤ ئ ء",col:"#C62F1D",title:"Hamzah Forms",bn:"হামযার রূপ",
+  desc:"হামযা কখনো আলিফের উপরে (أ), কখনো নিচে (إ), কখনো ওয়াওয়ের উপরে (ؤ), কখনো ইয়ার উপরে (ئ), কখনো একা (ء) বসে।",
+  items:function(){return wordItems([
+    ["أَ","hamzah above — a","আলিফের উপরে হামযা — আ"],["إِ","hamzah below — i","আলিফের নিচে হামযা — ই"],
+    ["ؤُ","hamzah on Waw — u","ওয়াওয়ের উপরে হামযা — উ"],["ئِ","hamzah on Ya — i","ইয়ার উপরে হামযা — ই"],
+    ["ءْ","hamzah alone","একা হামযা"],["أَسَدٌ","asadun — lion","সিংহ"],["أَمْرٌ","amrun — command","আদেশ"],
+    ["إِيمَانٌ","imanun — faith","ঈমান"],["إِسْلَامٌ","islamun — Islam","ইসলাম"],["سُؤَالٌ","su'alun — question","প্রশ্ন"],
+    ["مُؤْمِنٌ","mu'minun — believer","মুমিন"],["بِئْرٌ","bi'run — well","কূপ"],["شَيْءٌ","shay'un — thing","জিনিস"],
+    ["جَاءَ","ja'a — he came","সে এলো"],["بَدَأَ","bada'a — he began","সে শুরু করলো"],["رَأْسٌ","ra'sun — head","মাথা"],
+    ["ضَوْءٌ","daw'un — light","আলো"]])},
+  games:stdGames("match")},
+ {id:19,icon:"آ ى",col:"#6D28D9",title:"Hamzah Maddudah & Alif Maqsurah",bn:"হামযা মাদ্দূদাহ ও আলিফ মাকসূরাহ",
+  desc:"আ (آ) মানে হামযা আর আলিফ একসাথে, আওয়াজ লম্বা। শব্দের শেষে ى (আলিফ মাকসূরাহ) আলিফের মতোই পড়া হয়: মুসা (مُوسَى)।",
+  items:function(){return wordItems([
+    ["آ","hamzah maddudah — aa","হামযা মাদ্দূদাহ — আ—"],["ى","alif maqsurah — a","আলিফ মাকসূরাহ — আ"],
+    ["آدَمُ","Adamu — Adam","আদম (আ.)"],["آمَنَ","amana — he believed","সে ঈমান আনলো"],
+    ["قُرْآنٌ","Qur'anun — Qur'an","কুরআন"],["آيَةٌ","ayatun — verse","আয়াত"],["آخِرٌ","akhirun — last","শেষ"],
+    ["مُوسَى","Musa","মূসা (আ.)"],["عِيسَى","'Isa","ঈসা (আ.)"],["هُدًى","hudan — guidance","হিদায়াত"],
+    ["فَتًى","fatan — young man","যুবক"],["عَلَى","'ala — on","উপর"],["إِلَى","ila — to","দিকে"],
+    ["لَدَى","lada — with","কাছে"],["مَتَى","mata — when","কখন"],["حَتَّى","hatta — until","পর্যন্ত"],
+    ["أُخْرَى","ukhra — other","অন্য"]])},
+  games:stdGames("match")},
+ {id:27,icon:"كَتَبَ",col:"#C2410C",title:"Fathah Words",bn:"ফাতহার উদাহরণ শব্দ",
+  desc:"বইয়ের উদাহরণ পেজ: সব হরফে ফাতহা দিয়ে পুরো শব্দ পড়ো — কাতাবা, কারা'আ, জালাসা…",
+  items:function(){return wordItems([
+    ["كَتَبَ","kataba — he wrote","সে লিখলো"],["قَرَأَ","qara'a — he read","সে পড়লো"],
+    ["جَلَسَ","jalasa — he sat","সে বসলো"],["ذَهَبَ","dhahaba — he went","সে গেলো"],
+    ["فَتَحَ","fataha — he opened","সে খুললো"],["نَصَرَ","nasara — he helped","সে সাহায্য করলো"],
+    ["ضَرَبَ","daraba — he hit","সে মারলো"],["سَأَلَ","sa'ala — he asked","সে জিজ্ঞেস করলো"],
+    ["خَلَقَ","khalaqa — He created","তিনি সৃষ্টি করলেন"],["رَفَعَ","rafa'a — he raised","সে উঠালো"],
+    ["وَضَعَ","wada'a — he placed","সে রাখলো"],["بَعَثَ","ba'atha — he sent","সে পাঠালো"],
+    ["جَمَعَ","jama'a — he gathered","সে জড়ো করলো"],["عَبَدَ","'abada — he worshipped","সে ইবাদত করলো"],
+    ["شَكَرَ","shakara — he thanked","সে শুকরিয়া করলো"],["صَبَرَ","sabara — he was patient","সে ধৈর্য ধরলো"],
+    ["ذَكَرَ","dhakara — he remembered","সে স্মরণ করলো"],["حَشَرَ","hashara — He gathered","তিনি একত্র করবেন"]])},
+  games:stdGames("write")},
+ {id:28,icon:"عَلِمَ",col:"#0369A1",title:"Kasrah Words",bn:"কাসরার উদাহরণ শব্দ",
+  desc:"বইয়ের উদাহরণ পেজ: মাঝখানে কাসরা দিয়ে শব্দ পড়ো — আলিমা, সামি'আ, শারিবা…",
+  items:function(){return wordItems([
+    ["عَلِمَ","'alima — he knew","সে জানলো"],["سَمِعَ","sami'a — he heard","সে শুনলো"],
+    ["شَرِبَ","shariba — he drank","সে পান করলো"],["لَعِبَ","la'iba — he played","সে খেললো"],
+    ["حَفِظَ","hafiza — he memorized","সে মুখস্থ করলো"],["فَهِمَ","fahima — he understood","সে বুঝলো"],
+    ["رَحِمَ","rahima — he showed mercy","সে দয়া করলো"],["غَضِبَ","ghadiba — he became angry","সে রাগ হলো"],
+    ["تَعِبَ","ta'iba — he became tired","সে ক্লান্ত হলো"],["مَرِضَ","marida — he became sick","সে অসুস্থ হলো"],
+    ["سَلِمَ","salima — he was safe","সে নিরাপদ হলো"],["كَرِهَ","kariha — he disliked","সে অপছন্দ করলো"],
+    ["حَسِبَ","hasiba — he thought","সে মনে করলো"],["وَرِثَ","waritha — he inherited","সে উত্তরাধিকার পেলো"],
+    ["قَبِلَ","qabila — he accepted","সে কবুল করলো"],["عَمِلَ","'amila — he did","সে কাজ করলো"]])},
+  games:stdGames("write")},
+ {id:29,icon:"كَرُمَ",col:"#6D28D9",title:"Dammah Words",bn:"দাম্মার উদাহরণ শব্দ",
+  desc:"বইয়ের উদাহরণ পেজ: মাঝখানে দাম্মা দিয়ে শব্দ পড়ো — কারুমা, হাসুনা, কাবুরা…",
+  items:function(){return wordItems([
+    ["كَرُمَ","karuma — he was noble","সে মহৎ হলো"],["حَسُنَ","hasuna — he was good","সে ভালো হলো"],
+    ["كَبُرَ","kabura — he became big","সে বড় হলো"],["صَغُرَ","saghura — he became small","সে ছোট হলো"],
+    ["قَرُبَ","qaruba — he came near","সে কাছে এলো"],["بَعُدَ","ba'uda — he went far","সে দূরে গেলো"],
+    ["ضَعُفَ","da'ufa — he became weak","সে দুর্বল হলো"],["ثَقُلَ","thaqula — it became heavy","তা ভারী হলো"],
+    ["سَهُلَ","sahula — it became easy","তা সহজ হলো"],["صَعُبَ","sa'uba — it became hard","তা কঠিন হলো"],
+    ["شَرُفَ","sharufa — he was honoured","সে সম্মানিত হলো"],["عَظُمَ","'azuma — he was great","সে মহান হলো"],
+    ["كُتُبٌ","kutubun — books","বইসমূহ"],["رُسُلٌ","rusulun — messengers","রাসূলগণ"],
+    ["أُذُنٌ","udhun — ear","কান"],["عُنُقٌ","'unuq — neck","ঘাড়"]])},
+  games:stdGames("write")},
+ {id:33,icon:"سَمَكٌ",col:"#BE185D",title:"Mixed Harakat Words",bn:"মিশ্র হারাকাতের শব্দ",
+  desc:"ফাতহা, কাসরা, দাম্মা মিশিয়ে শব্দ পড়ো — সামাকুন (মাছ), লাবানুন (দুধ), আসালুন (মধু)…",
+  items:function(){return wordItems([
+    ["سَمَكٌ","samakun — fish","মাছ"],["لَبَنٌ","labanun — milk","দুধ"],["عَسَلٌ","'asalun — honey","মধু"],
+    ["تَمْرٌ","tamrun — dates","খেজুর"],["خُبْزٌ","khubzun — bread","রুটি"],["مِلْحٌ","milhun — salt","লবণ"],
+    ["سُكَّرٌ","sukkarun — sugar","চিনি"],["قَهْوَةٌ","qahwatun — coffee","কফি"],["شَايٌ","shayun — tea","চা"],
+    ["تُفَّاحٌ","tuffahun — apple","আপেল"],["مَوْزٌ","mawzun — banana","কলা"],["عِنَبٌ","'inabun — grapes","আঙুর"],
+    ["بُرْتُقَالٌ","burtuqalun — orange","কমলা"],["لَيْمُونٌ","laymunun — lemon","লেবু"],
+    ["بِطِّيخٌ","bittikhun — watermelon","তরমুজ"],["جَزَرٌ","jazarun — carrot","গাজর"]])},
+  games:stdGames("match")},
+ {id:20,icon:"أَبْ",col:"#0F766E",title:"Sukoon",bn:"সুকূন · সব হরফে সুকূন",
+  desc:"সুকূন ( ْ ) থাকলে হরফটা থেমে যায়, কোনো আওয়াজ বাড়ে না: আব্, আত্, আছ্… সব হরফ একে একে পড়ো।",
+  items:sukoonItems,games:stdGames("balloon")},
+ {id:21,icon:"مَسْجِدٌ",col:"#166534",title:"Sukoon Words",bn:"সুকূনের উদাহরণ শব্দ",
+  desc:"বইয়ের উদাহরণ পেজ: সুকূনওয়ালা শব্দ পড়ো — মাসজিদুন, মাকতাবুন, ইয়াকতুবু…",
+  items:function(){return wordItems([
+    ["مَسْجِدٌ","masjidun — mosque","মসজিদ"],["مَكْتَبٌ","maktabun — desk","টেবিল"],
+    ["يَكْتُبُ","yaktubu — he writes","সে লেখে"],["يَقْرَأُ","yaqra'u — he reads","সে পড়ে"],
+    ["أَكْبَرُ","akbaru — greatest","সবচেয়ে বড়"],["ٱلْحَمْدُ","alhamdu — praise","প্রশংসা"],
+    ["أَنْعَمْتَ","an'amta — You blessed","তুমি অনুগ্রহ করলে"],["اِهْدِنَا","ihdina — guide us","আমাদের পথ দেখাও"],
+    ["قُلْ","qul — say","বলো"],["هَلْ","hal — question word","কি"],["بَلْ","bal — rather","বরং"],
+    ["مِنْ","min — from","থেকে"],["عَنْ","'an — about","সম্পর্কে"],["لَمْ","lam — did not","না"],
+    ["قَدْ","qad — already","ইতিমধ্যে"],["عَبْدٌ","'abdun — servant","বান্দা"],
+    ["قَلْبٌ","qalbun — heart","অন্তর"],["عِلْمٌ","'ilmun — knowledge","জ্ঞান"]])},
+  games:stdGames("match")},
+ {id:30,icon:"كِتَابًا",col:"#BE185D",title:"Tanwin Words",bn:"তানউইনের উদাহরণ শব্দ",
+  desc:"বইয়ের উদাহরণ পেজ: শেষে তানউইন দিয়ে শব্দ পড়ো — দাফতারুন, কালামান, বাবিন…",
+  items:function(){return wordItems([
+    ["دَفْتَرٌ","daftarun — notebook","খাতা"],["قَلَمًا","qalaman — a pen","কলমকে"],["بَابٍ","babin — a door","দরজার"],
+    ["مَسْجِدٌ","masjidun — mosque","মসজিদ"],["شَمْسًا","shamsan — sun","সূর্যকে"],["صِرَاطًا","siratan — path","পথকে"],
+    ["رَحْمَةٌ","rahmatun — mercy","রহমত"],["سَلَامٌ","salamun — peace","শান্তি"],["عِلْمًا","'ilman — knowledge","জ্ঞানকে"],
+    ["خَيْرٌ","khayrun — good","কল্যাণ"],["شَرٌّ","sharrun — evil","অকল্যাণ"],["حَقٌّ","haqqun — truth","সত্য"],
+    ["بَاطِلٌ","batilun — falsehood","বাতিল"],["رَجُلٌ","rajulun — man","পুরুষ"],["اِمْرَأَةٌ","imra'atun — woman","নারী"],
+    ["وَلَدًا","waladan — boy","ছেলেকে"],["بِنْتٍ","bintin — girl","মেয়ের"],["يَوْمٍ","yawmin — day","দিনের"]])},
+  games:stdGames("match")},
+ {id:31,icon:"عَلَّمَ",col:"#B45309",title:"Shaddah Words",bn:"শাদ্দাহর উদাহরণ শব্দ",
+  desc:"বইয়ের উদাহরণ পেজ: শাদ্দাহওয়ালা শব্দ পড়ো — আল্লামা, কাল্লামা, সাল্লামা…",
+  items:function(){return wordItems([
+    ["عَلَّمَ","'allama — he taught","সে শেখালো"],["كَلَّمَ","kallama — he spoke","সে কথা বললো"],
+    ["سَلَّمَ","sallama — he greeted","সে সালাম দিলো"],["قَدَّمَ","qaddama — he presented","সে পেশ করলো"],
+    ["أَخَّرَ","akhkhara — he delayed","সে দেরি করলো"],["نَبِيٌّ","nabiyyun — prophet","নবী"],
+    ["رَبٌّ","rabbun — Lord","রব"],["حُبٌّ","hubbun — love","ভালোবাসা"],["أُمٌّ","ummun — mother","মা"],
+    ["عَمٌّ","'ammun — uncle","চাচা"],["جَدٌّ","jaddun — grandfather","দাদা"],["قِطٌّ","qittun — cat","বিড়াল"],
+    ["بَطَّةٌ","battatun — duck","হাঁস"],["قِصَّةٌ","qissatun — story","গল্প"],
+    ["مُعَلِّمٌ","mu'allimun — teacher","শিক্ষক"],["جَنَّةٌ","jannatun — Paradise","জান্নাত"]])},
+  games:stdGames("match")},
+ {id:22,icon:"مُحَمَّدٌ",col:"#7C2D12",title:"Two Shaddahs",bn:"দুই শাদ্দাহর শব্দ",
+  desc:"এক শব্দে দুইটা শাদ্দাহ: মুহাম্মাদুন, মুদ্দাছ্ছিরুন, মুযযাম্মিলুন। দুইটাই জোর দিয়ে পড়ো।",
+  items:function(){return wordItems([
+    ["مُحَمَّدٌ","Muhammadun","মুহাম্মাদ (সা.)"],["مُدَّثِّرٌ","muddaththirun — wrapped one","চাদরে আবৃত"],
+    ["مُزَّمِّلٌ","muzzammilun — wrapped one","কম্বলে আবৃত"],["يَذَّكَّرُ","yadhdhakkaru — he remembers","সে উপদেশ নেয়"],
+    ["يَشَّقَّقُ","yashshaqqaqu — it splits","তা ফেটে যায়"],["تَزَّكَّى","tazzakka — he purifies","সে পবিত্র হয়"],
+    ["ٱلْمُصَّدِّقِينَ","al-mussaddiqin — the charitable","দানশীলগণ"],["إِنَّ ٱللَّهَ","inna Allaha — indeed Allah","নিশ্চয় আল্লাহ"],
+    ["إِنَّ ٱلَّذِينَ","inna alladhina — indeed those","নিশ্চয় যারা"],["إِنَّ رَبَّكَ","inna rabbaka — indeed your Lord","নিশ্চয় তোমার রব"],
+    ["أَنَّ ٱللَّهَ","anna Allaha — that Allah","যে আল্লাহ"],["إِنَّ مُحَمَّدًا","inna Muhammadan","নিশ্চয় মুহাম্মাদকে"]])},
+  games:stdGames("")},
+ {id:32,icon:"قَالَ",col:"#0369A1",title:"Madd Words",bn:"মাদ্দের উদাহরণ শব্দ",
+  desc:"বইয়ের উদাহরণ পেজ: লম্বা আওয়াজের শব্দ পড়ো — কালা, কানা, বাবুন, নূরুন…",
+  items:function(){return wordItems([
+    ["قَالَ","qala — he said","সে বললো"],["كَانَ","kana — he was","সে ছিলো"],["بَابٌ","babun — door","দরজা"],
+    ["نُورٌ","nurun — light","আলো"],["كِتَابٌ","kitabun — book","বই"],["رَسُولٌ","rasulun — messenger","রাসূল"],
+    ["قِيلَ","qila — it was said","বলা হলো"],["دِينٌ","dinun — religion","দ্বীন"],
+    ["يَقُولُ","yaqulu — he says","সে বলে"],["يَكُونُ","yakunu — he is","সে হয়"],
+    ["سَمَاءٌ","sama'un — sky","আকাশ"],["مَاءٌ","ma'un — water","পানি"],["هَوَاءٌ","hawa'un — air","বাতাস"],
+    ["صَلَاةٌ","salatun — prayer","নামায"],["زَكَاةٌ","zakatun — zakah","যাকাত"],["حَيَاةٌ","hayatun — life","জীবন"]])},
+  games:stdGames("stretch")},
+ {id:23,icon:"بِسْمِ ٱللَّهِ",col:"#581C87",title:"Reading Two Words",bn:"দুই শব্দ পড়া",
+  desc:"এবার দুই শব্দ একসাথে পড়ো: বিসমিল্লাহ, আলহামদু লিল্লাহ, রাব্বিল আলামীন…",
+  items:function(){return wordItems([
+    ["بِسْمِ ٱللَّهِ","bismi Allahi — in Allah's name","আল্লাহর নামে"],["ٱلْحَمْدُ لِلَّهِ","alhamdu lillahi — praise for Allah","সব প্রশংসা আল্লাহর"],
+    ["رَبِّ ٱلْعَالَمِينَ","rabbi al-'alamin — Lord of worlds","জগৎসমূহের রব"],["مَالِكِ يَوْمِ","maliki yawmi — Master of the Day","দিনের মালিক"],
+    ["إِيَّاكَ نَعْبُدُ","iyyaka na'budu — You we worship","তোমারই ইবাদত করি"],["اِهْدِنَا ٱلصِّرَاطَ","ihdina as-sirata — guide us the path","আমাদের পথ দেখাও"],
+    ["كِتَابُ ٱللَّهِ","kitabu Allahi — Allah's book","আল্লাহর কিতাব"],["بَيْتُ ٱللَّهِ","baytu Allahi — Allah's house","আল্লাহর ঘর"],
+    ["رَسُولُ ٱللَّهِ","rasulu Allahi — Allah's messenger","আল্লাহর রাসূল"],["نُورُ ٱلسَّمَاوَاتِ","nuru as-samawat — light of heavens","আকাশসমূহের আলো"],
+    ["خَلَقَ ٱلسَّمَاوَاتِ","khalaqa as-samawat — created heavens","আকাশসমূহ সৃষ্টি করলেন"],["يَوْمِ ٱلدِّينِ","yawmi ad-din — Day of Judgement","বিচার দিনের"]])},
+  games:stdGames("")},
+ {id:24,icon:"قُلْ هُوَ ٱللَّهُ",col:"#3730A3",title:"Reading Three Words",bn:"তিন শব্দ পড়া",
+  desc:"তিন শব্দ একসাথে পড়ো: কুল হুওয়াল্লাহ, ইহদিনাস সিরাতাল মুসতাকীম…",
+  items:function(){return wordItems([
+    ["بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ","bismi Allahi ar-rahman","আল্লাহর নামে, পরম দয়ালু"],
+    ["ٱلْحَمْدُ لِلَّهِ رَبِّ","alhamdu lillahi rabbi","সব প্রশংসা আল্লাহর, রবের"],
+    ["إِيَّاكَ نَعْبُدُ وَإِيَّاكَ","iyyaka na'budu wa iyyaka","তোমারই ইবাদত করি ও তোমারই"],
+    ["اِهْدِنَا ٱلصِّرَاطَ ٱلْمُسْتَقِيمَ","ihdina as-sirata al-mustaqim","সরল পথ দেখাও"],
+    ["قُلْ هُوَ ٱللَّهُ","qul huwa Allahu — say: He is Allah","বলো, তিনি আল্লাহ"],
+    ["لَمْ يَلِدْ وَلَمْ","lam yalid wa lam — He begets not","তিনি জন্ম দেননি ও"],
+    ["وَلَمْ يُولَدْ وَلَمْ","wa lam yulad wa lam","জন্ম নেননি ও"],
+    ["إِنَّ ٱللَّهَ مَعَ","inna Allaha ma'a — Allah is with","নিশ্চয় আল্লাহ সাথে আছেন"],
+    ["وَقُل رَّبِّ زِدْنِي","wa qul rabbi zidni","বলো, রব আমাকে বাড়িয়ে দাও"],
+    ["اِشْرَحْ لِي صَدْرِي","ishrah li sadri — expand my chest","আমার বুক প্রশস্ত করো"]])},
+  games:stdGames("")},
+ {id:25,icon:"ٱلْفَاتِحَة",col:"#166534",title:"Reading Text",bn:"চার শব্দ ও পাঠ পড়া",
+  desc:"বইয়ের শেষ পাঠ: পুরো আয়াত পড়ো — সূরা ফাতিহা, ইখলাস ও কাউসার থেকে।",
+  items:function(){return wordItems([
+    ["بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ","Bismillah ar-Rahman ar-Rahim","আল্লাহর নামে, পরম দয়ালু, অতি দয়ালু"],
+    ["ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَالَمِينَ","Alhamdu lillahi rabbi al-'alamin","সব প্রশংসা আল্লাহর, জগৎসমূহের রব"],
+    ["ٱلرَّحْمَٰنِ ٱلرَّحِيمِ مَالِكِ يَوْمِ ٱلدِّينِ","Ar-Rahman ar-Rahim, Maliki yawmi ad-din","পরম দয়ালু, অতি দয়ালু, বিচার দিনের মালিক"],
+    ["إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ","Iyyaka na'budu wa iyyaka nasta'in","তোমারই ইবাদত করি, তোমারই সাহায্য চাই"],
+    ["اِهْدِنَا ٱلصِّرَاطَ ٱلْمُسْتَقِيمَ","Ihdina as-sirata al-mustaqim","আমাদের সরল পথ দেখাও"],
+    ["صِرَاطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ","Sirata alladhina an'amta 'alayhim","তাদের পথ, যাদের তুমি অনুগ্রহ করেছো"],
+    ["قُلْ هُوَ ٱللَّهُ أَحَدٌ","Qul huwa Allahu ahad","বলো, তিনি আল্লাহ, এক"],
+    ["ٱللَّهُ ٱلصَّمَدُ لَمْ يَلِدْ وَلَمْ يُولَدْ","Allahu as-samad, lam yalid wa lam yulad","আল্লাহ অমুখাপেক্ষী, জন্ম দেননি, জন্ম নেননি"],
+    ["وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌ","Wa lam yakun lahu kufuwan ahad","তাঁর সমকক্ষ কেউ নেই"],
+    ["إِنَّا أَعْطَيْنَاكَ ٱلْكَوْثَرَ","Inna a'taynaka al-kawthar","নিশ্চয় আমি তোমাকে কাউসার দিয়েছি"],
+    ["فَصَلِّ لِرَبِّكَ وَٱنْحَرْ","Fasalli lirabbika wanhar","তোমার রবের জন্য নামায পড়ো ও কুরবানি করো"],
+    ["إِنَّ شَانِئَكَ هُوَ ٱلْأَبْتَرُ","Inna shani'aka huwa al-abtar","নিশ্চয় তোমার শত্রুই নির্বংশ"]])},
+  games:stdGames("")},
+ {id:26,icon:"ٱلرَّحْمَٰنِ",col:"#0E7490",title:"Mushaf Signs",bn:"মুসহাফের চিহ্ন · রসমে উসমানী",
+  desc:"কুরআনের মুসহাফে ছোট আলিফ (ٰ), ছোট ওয়াও, ছোট ইয়া আর নানা চিহ্ন থাকে। সেগুলো চেনো, যাতে মুসহাফ পড়তে অসুবিধা না হয়।",
+  items:function(){return wordItems([
+    ["ٱلرَّحْمَٰنِ","small Alif — ar-rahman","ছোট আলিফ — আর-রহমান"],["هَٰذَا","hadha — this","এটি"],
+    ["ذَٰلِكَ","dhalika — that","সেটি"],["لَهُۥ","small Waw — lahu","ছোট ওয়াও — তাঁর জন্য"],
+    ["بِهِۦ","small Ya — bihi","ছোট ইয়া — তা দিয়ে"],["ٱ","hamzat wasl sign","ওয়াসলের চিহ্ন"],
+    ["مَآءٌ","madd sign — ma'un","মাদ্দের চিহ্ন — পানি"],["أُو۟لَٰٓئِكَ","ula'ika — those","তারা"],
+    ["يَٰٓأَيُّهَا","ya ayyuha — O you","হে"],["۞","hizb sign","হিযবের চিহ্ন"],
+    ["۩","sajdah sign","সিজদার চিহ্ন"],["ۛ","three dots — stop at one","তিন ফোঁটা — একটায় থামো"]])},
+  games:stdGames("match")}
+);
+/* sparse chapters get the book's full example sets */
+function chapterById(id){return CHAPTERS.filter(function(c){return c.id===id})[0]}
+chapterById(2).items=function(){return[
+  ["ب"+F,"Fathah — ba","ফাতহা — বা","উপরে দাগ · আ আওয়াজ","#C62F1D"],["ب"+K,"Kasrah — bi","কাসরা — বি","নিচে দাগ · ই আওয়াজ","#1D4ED8"],
+  ["ب"+D,"Dammah — bu","দাম্মা — বু","উপরে ছোট ওয়াও · উ আওয়াজ","#6D28D9"],["ت"+F,"Fathah — ta","ফাতহা — তা","উপরে দাগ · আ আওয়াজ","#C2410C"],
+  ["ت"+K,"Kasrah — ti","কাসরা — তি","নিচে দাগ · ই আওয়াজ","#0F766E"],["ت"+D,"Dammah — tu","দাম্মা — তু","উপরে ছোট ওয়াও · উ আওয়াজ","#BE185D"],
+  ["ج"+F,"Fathah — ja","ফাতহা — জা","উপরে দাগ · আ আওয়াজ","#0369A1"],["ج"+K,"Kasrah — ji","কাসরা — জি","নিচে দাগ · ই আওয়াজ","#BE185D"],
+  ["ج"+D,"Dammah — ju","দাম্মা — জু","উপরে ছোট ওয়াও · উ আওয়াজ","#92400E"],["س"+F,"Fathah — sa","ফাতহা — সা","উপরে দাগ · আ আওয়াজ","#166534"],
+  ["س"+K,"Kasrah — si","কাসরা — সি","নিচে দাগ · ই আওয়াজ","#C62F1D"],["س"+D,"Dammah — su","দাম্মা — সু","উপরে ছোট ওয়াও · উ আওয়াজ","#1D4ED8"]
+].map(function(r){return{d:r[0],name:r[1],bn:r[2],sub:r[3],say:r[0],col:r[4]}})};
+chapterById(10).items=function(){return wordItems([
+  ["ٱقْرَأْ","iqra' — read","পড়ো","wasl"],["ٱكْتُبْ","uktub — write","লেখো","wasl"],
+  ["ٱلْحَمْدُ","alhamdu — praise","প্রশংসা","wasl"],["ٱسْمُ","ismu — name of","নাম","wasl"],
+  ["ٱبْنُ","ibnu — son of","ছেলে","wasl"],["ٱمْرَأَةٌ","imra'atun — woman","নারী","wasl"],
+  ["ٱثْنَانِ","ithnani — two","দুই","wasl"],["ٱنْصُرْ","unsur — help","সাহায্য করো","wasl"],
+  ["أَكَلَ","akala — he ate","সে খেলো","qat"],["أَخَذَ","akhadha — he took","সে নিলো","qat"],
+  ["إِيمَانٌ","imanun — faith","ঈমান","qat"],["أَمْرٌ","amrun — command","আদেশ","qat"],
+  ["إِنَّ","inna — indeed","নিশ্চয়","qat"],["أَنْ","an — that","যে","qat"],
+  ["إِذَا","idha — when","যখন","qat"],["أَهْلٌ","ahlun — family","পরিবার","qat"]])};
+chapterById(11).items=function(){return wordItems([
+  ["كَتَبُوا","katabu — they wrote","তারা লিখলো"],["قَالُوا","qalu — they said","তারা বললো"],
+  ["كَانُوا","kanu — they were","তারা ছিলো"],["آمَنُوا","amanu — they believed","তারা ঈমান আনলো"],
+  ["عَمِلُوا","'amilu — they did","তারা করলো"],["ذَهَبُوا","dhahabu — they went","তারা গেলো"],
+  ["رَجَعُوا","raja'u — they returned","তারা ফিরলো"],["سَمِعُوا","sami'u — they heard","তারা শুনলো"],
+  ["عَلِمُوا","'alimu — they knew","তারা জানলো"],["نَصَرُوا","nasaru — they helped","তারা সাহায্য করলো"],
+  ["صَبَرُوا","sabaru — they were patient","তারা ধৈর্য ধরলো"],["شَكَرُوا","shakaru — they thanked","তারা শুকরিয়া করলো"],
+  ["ذَكَرُوا","dhakaru — they remembered","তারা স্মরণ করলো"],["جَلَسُوا","jalasu — they sat","তারা বসলো"]])};
+chapterById(12).items=function(){return wordItems([
+  ["مَدْرَسَةٌ","madrasatun — school","মাদরাসা"],["مَدْرَسَةْ","madrasah — school (stop)","মাদরাসা (থামলে)"],
+  ["جَنَّةٌ","jannatun — Paradise","জান্নাত"],["جَنَّةْ","jannah — Paradise (stop)","জান্নাত (থামলে)"],
+  ["صَلَاةٌ","salatun — prayer","নামায"],["صَلَاةْ","salah — prayer (stop)","নামায (থামলে)"],
+  ["رَحْمَةٌ","rahmatun — mercy","রহমত"],["رَحْمَةْ","rahmah — mercy (stop)","রহমত (থামলে)"],
+  ["نِعْمَةٌ","ni'matun — blessing","নিয়ামত"],["نِعْمَةْ","ni'mah — blessing (stop)","নিয়ামত (থামলে)"],
+  ["حِكْمَةٌ","hikmatun — wisdom","হিকমত"],["حِكْمَةْ","hikmah — wisdom (stop)","হিকমত (থামলে)"],
+  ["سَاعَةٌ","sa'atun — hour","ঘড়ি / ঘণ্টা"],["سَاعَةْ","sa'ah — hour (stop)","ঘড়ি (থামলে)"]])};
+chapterById(13).items=function(){return wordItems([
+  ["الشَّمْسُ","ash-shamsu — the sun","সূর্য","sun"],["الْقَمَرُ","al-qamaru — the moon","চাঁদ","moon"],
+  ["النُّورُ","an-nuru — the light","আলো","sun"],["الْكِتَابُ","al-kitabu — the book","বই","moon"],
+  ["السَّلَامُ","as-salamu — peace","শান্তি","sun"],["الْبَابُ","al-babu — the door","দরজা","moon"],
+  ["الرَّحْمَنُ","ar-rahmanu — Most Merciful","পরম দয়ালু","sun"],["الْمَسْجِدُ","al-masjidu — the mosque","মসজিদ","moon"],
+  ["الدِّينُ","ad-dinu — the religion","দ্বীন","sun"],["الْحَمْدُ","al-hamdu — the praise","প্রশংসা","moon"],
+  ["الصَّلَاةُ","as-salatu — the prayer","নামায","sun"],["الْعِلْمُ","al-'ilmu — the knowledge","জ্ঞান","moon"],
+  ["الزَّكَاةُ","az-zakatu — the zakah","যাকাত","sun"],["الْقُرْآنُ","al-Qur'anu — the Qur'an","কুরআন","moon"],
+  ["السَّمَاءُ","as-sama'u — the sky","আকাশ","sun"],["الْإِيمَانُ","al-imanu — the faith","ঈমান","moon"],
+  ["النَّاسُ","an-nasu — the people","মানুষ","sun"],["الْجَنَّةُ","al-jannatu — Paradise","জান্নাত","moon"],
+  ["التَّوْبَةُ","at-tawbatu — repentance","তাওবা","sun"],["الْكَوْثَرُ","al-kawtharu — Al-Kawthar","কাউসার","moon"]])};
+chapterById(14).items=function(){return wordItems([
+  ["كَتَبَ","kataba — he wrote","সে লিখলো"],["قَرَأَ","qara'a — he read","সে পড়লো"],
+  ["جَلَسَ","jalasa — he sat","সে বসলো"],["ذَهَبَ","dhahaba — he went","সে গেলো"],
+  ["سَمِعَ","sami'a — he heard","সে শুনলো"],["عَلِمَ","'alima — he knew","সে জানলো"],
+  ["شَرِبَ","shariba — he drank","সে পান করলো"],["لَعِبَ","la'iba — he played","সে খেললো"],
+  ["قَلَمٌ","qalamun — pen","কলম"],["كُرْسِيٌّ","kursiyyun — chair","চেয়ার"],
+  ["سَبُّورَةٌ","sabburatun — board","বোর্ড"],["حَقِيبَةٌ","haqibatun — bag","ব্যাগ"],
+  ["مِفْتَاحٌ","miftahun — key","চাবি"],["سَيَّارَةٌ","sayyaratun — car","গাড়ি"],
+  ["طَائِرَةٌ","ta'iratun — airplane","বিমান"],["شَجَرَةٌ","shajaratun — tree","গাছ"],
+  ["زَهْرَةٌ","zahratun — flower","ফুল"],["شَمْسٌ","shamsun — sun","সূর্য"],
+  ["قَمَرٌ","qamarun — moon","চাঁদ"],["نَجْمٌ","najmun — star","তারা"],
+  ["بَحْرٌ","bahrun — sea","সাগর"],["نَهْرٌ","nahrun — river","নদী"],
+  ["جَبَلٌ","jabalun — mountain","পাহাড়"],["طَرِيقٌ","tariqun — road","রাস্তা"]])};
+chapterById(15).items=function(){return[
+  {d:"م",name:"Waqf Lazim — must stop",bn:"অবশ্যই থামো",sub:"থামতেই হবে",say:"م",col:"#C62F1D"},
+  {d:"لا",name:"La — do not stop",bn:"থেমো না",sub:"থামা যাবে না",say:"لا",col:"#1D4ED8"},
+  {d:"ج",name:"Ja'iz — may stop",bn:"থামা যায়",sub:"থামলেও হয়, না থামলেও হয়",say:"ج",col:"#0F766E"},
+  {d:"صلى",name:"Wasl preferred",bn:"না থামাই ভালো",sub:"মিলিয়ে পড়া ভালো",say:"صلى",col:"#6D28D9"},
+  {d:"قلى",name:"Waqf preferred",bn:"থামাই ভালো",sub:"থেমে পড়া ভালো",say:"قلى",col:"#C2410C"},
+  {d:"∴",name:"Mu'anaqah — stop at one",bn:"একটায় থামো",sub:"দুইটার একটায় থামো",say:"وقف",col:"#BE185D"},
+  {d:"ۖ",name:"Stop preferred sign",bn:"থামার চিহ্ন ۖ",sub:"থামা ভালো",say:"وقف",col:"#0369A1"},
+  {d:"ۗ",name:"Qala sign",bn:"থামার চিহ্ন ۗ",sub:"থামাই ভালো",say:"قلى",col:"#92400E"},
+  {d:"ۘ",name:"Must stop sign",bn:"থামার চিহ্ন ۘ",sub:"অবশ্যই থামো",say:"م",col:"#9F1239"},
+  {d:"ۙ",name:"Do not stop sign",bn:"থামার চিহ্ন ۙ",sub:"থেমো না",say:"لا",col:"#3730A3"},
+  {d:"س",name:"Saktah — short pause",bn:"সাকতা",sub:"শ্বাস না নিয়ে একটু থামো",say:"سكتة",col:"#166534"}]};
+/* book order: 1 letters, shapes, hamzah, maddudah/maqsurah, harakat,
+   fathah+words, kasrah+words, dammah+words, mixed, sukoon+words, tanwin+words,
+   shaddah+words, shaddah+tanwin, two shaddahs, wasl/qat, madd+words,
+   silent alif, ta marbutah, lam, words, 2/3 words, text, stop, mushaf, numbers */
+var BOOK_ORDER=[1,17,18,19,2,3,27,4,28,5,29,33,20,21,6,30,7,31,8,22,10,9,32,11,12,13,14,23,24,25,15,26,16];
+CHAPTERS.sort(function(a,b){return BOOK_ORDER.indexOf(a.id)-BOOK_ORDER.indexOf(b.id)});
+function chapterNum(c){return CHAPTERS.indexOf(c)+1}
+
 var state={chapter:null,game:null,gameIndex:0,lang:"bn",sound:true,teacher:false,totalStars:0,chapterStars:{},awarded:{},timers:[]};
 /* stars/progress live only on this device (no account, no tracking) */
 function saveProgress(){
@@ -1700,7 +2001,24 @@ var PALETTES={
  13:{deep:"#1E3A8A",main:"#2563EB",accent:"#F59E0B",soft:"#FFF2CF",pat:"stars"},
  14:{deep:"#581C87",main:"#9333EA",accent:"#22C55E",soft:"#F2E7FD",pat:"rings"},
  15:{deep:"#166534",main:"#22A06B",accent:"#E11D48",soft:"#DCF4E6",pat:"zigzag"},
- 16:{deep:"#9A3412",main:"#F97316",accent:"#16A34A",soft:"#FFE9D2",pat:"dots"}};
+ 16:{deep:"#9A3412",main:"#F97316",accent:"#16A34A",soft:"#FFE9D2",pat:"dots"},
+ 17:{deep:"#0F766E",main:"#14B8A6",accent:"#F59E0B",soft:"#D8F4EE",pat:"rings"},
+ 18:{deep:"#9F1239",main:"#E11D48",accent:"#FBBF24",soft:"#FFE3EA",pat:"dots"},
+ 19:{deep:"#581C87",main:"#9333EA",accent:"#22C55E",soft:"#F2E7FD",pat:"stars"},
+ 20:{deep:"#166534",main:"#22A06B",accent:"#F59E0B",soft:"#DCF4E6",pat:"zigzag"},
+ 21:{deep:"#14532D",main:"#16A34A",accent:"#EC4899",soft:"#DFF5E3",pat:"dots"},
+ 22:{deep:"#7C2D12",main:"#C2410C",accent:"#0F766E",soft:"#FFE8D6",pat:"stars"},
+ 23:{deep:"#581C87",main:"#8B5CF6",accent:"#F59E0B",soft:"#EFE8FF",pat:"waves"},
+ 24:{deep:"#3730A3",main:"#6366F1",accent:"#FBBF24",soft:"#E6E7FF",pat:"rings"},
+ 25:{deep:"#14532D",main:"#15803D",accent:"#FFC53D",soft:"#E2F6E8",pat:"stars"},
+ 26:{deep:"#0E7490",main:"#06B6D4",accent:"#F97316",soft:"#DCF6FB",pat:"waves"},
+ 27:{deep:"#B45309",main:"#F59E0B",accent:"#7C3AED",soft:"#FFF0D2",pat:"dots"},
+ 28:{deep:"#0369A1",main:"#0EA5E9",accent:"#EC4899",soft:"#DFF2FE",pat:"waves"},
+ 29:{deep:"#6D28D9",main:"#8B5CF6",accent:"#F59E0B",soft:"#EFE8FF",pat:"rings"},
+ 30:{deep:"#BE185D",main:"#EC4899",accent:"#14B8A6",soft:"#FDE6F1",pat:"stars"},
+ 31:{deep:"#92400E",main:"#D97706",accent:"#DC2626",soft:"#FDEFC8",pat:"zigzag"},
+ 32:{deep:"#075985",main:"#0284C7",accent:"#F59E0B",soft:"#E0F2FE",pat:"waves"},
+ 33:{deep:"#9D174D",main:"#DB2777",accent:"#FBBF24",soft:"#FDE7F1",pat:"dots"}};
 var HOME_PALETTE={deep:"#4C1D95",main:"#7C3AED",accent:"#FF7A66",pop:"#14B8A6",soft:"#EFE9FF",pat:"stars"};
 function applyTheme(id){
   var p=id?PALETTES[id]:HOME_PALETTE,b=document.body;
@@ -1733,6 +2051,23 @@ var CHAPTER_EN={
  13:{sub:"Sun letters and Moon letters",desc:"Before a sun letter the Lam is not read (الشَّمْسُ); before a moon letter it is read (الْقَمَرُ)."},
  14:{sub:"Reading whole words",desc:"Now join letters and read whole words: kataba, qara'a, jalasa…"},
  15:{sub:"Stop signs in the Qur'an",desc:"These signs tell you where to stop and where not to stop while reading the Qur'an."},
+ 17:{sub:"Letter shapes · beginning, middle, end",desc:"A letter changes shape at the beginning, middle and end of a word: بـ ـبـ ـب. Alif, Dal, Dhal, Ra, Zay and Waw never join to the next letter."},
+ 18:{sub:"Hamzah forms",desc:"Hamzah sits on Alif (أ إ), on Waw (ؤ), on Ya (ئ), or alone (ء)."},
+ 19:{sub:"Hamzah Maddudah & Alif Maqsurah",desc:"آ is Hamzah with a long Alif. ى at the end of a word is read like Alif: Musa (مُوسَى)."},
+ 20:{sub:"Sukoon on every letter",desc:"Sukoon ( ْ ) stops the letter with no extra sound: ab, at, ath… read every letter."},
+ 21:{sub:"Sukoon example words",desc:"Book example page: masjidun, maktabun, yaktubu…"},
+ 22:{sub:"Two Shaddahs in one word",desc:"Two Shaddahs together: Muhammadun, muddaththirun, muzzammilun. Press both strongly."},
+ 23:{sub:"Reading two words",desc:"Read two words together: bismillah, alhamdu lillah, rabbi al-'alamin…"},
+ 24:{sub:"Reading three words",desc:"Read three words together: qul huwa Allah, ihdina as-sirata al-mustaqim…"},
+ 25:{sub:"Reading four words & text",desc:"The last reading lesson: whole verses from Al-Fatihah, Al-Ikhlas and Al-Kawthar."},
+ 26:{sub:"Mushaf signs · Uthmani script",desc:"The Mushaf has a small Alif (ٰ), small Waw, small Ya and other signs. Know them so reading the Mushaf is easy."},
+ 27:{sub:"Fathah example words",desc:"Book example page: kataba, qara'a, jalasa…"},
+ 28:{sub:"Kasrah example words",desc:"Book example page: 'alima, sami'a, shariba…"},
+ 29:{sub:"Dammah example words",desc:"Book example page: karuma, hasuna, kabura…"},
+ 30:{sub:"Tanwin example words",desc:"Book example page: daftarun, qalaman, babin…"},
+ 31:{sub:"Shaddah example words",desc:"Book example page: 'allama, kallama, sallama…"},
+ 32:{sub:"Madd example words",desc:"Book example page: qala, kana, babun, nurun…"},
+ 33:{sub:"Mixed Harakat words",desc:"Fathah, Kasrah and Dammah mixed: samakun (fish), labanun (milk), 'asalun (honey)…"},
  16:{sub:"Arabic numbers 0–23",desc:"Learn the Arabic numbers: sifr (٠), wahid (١), ithnan (٢), thalathah (٣)… hop along the number path, pop the counting bubbles and find the missing number!"}
 };
 var GAME_DESC_EN={
@@ -1968,12 +2303,29 @@ var HOME_META={
  7:{en:"Shaddah",bn:"শাদ্দাহ",ensub:"Double letter",bnsub:"দ্বিগুণ হরফ",tile:"بَّ",pastel:"#FFF3D6",edge:"#FFC93D",tilecol:"#B45309"},
  8:{en:"Shaddah + Tanwin",bn:"শাদ্দাহ + তানউইন",ensub:"abban, ibbin",bnsub:"আব্বান, ইব্বিন",tile:"بًّ",pastel:"#D8F4EE",edge:"#3EC6B0",tilecol:"#0E7A63"},
  9:{en:"Madd (Long)",bn:"মাদ্দ (লম্বা)",ensub:"baa, bii, buu",bnsub:"বা—, বি—, বু—",tile:"بَا",pastel:"#E3F2FD",edge:"#5EB2F2",tilecol:"#1565C0"},
- 10:{en:"Wasl & Qat'",bn:"ওয়াসল ও কত্‌",ensub:"6 words",bnsub:"৬টি শব্দ",tile:"ٱ",pastel:"#E6E7FF",edge:"#818CF8",tilecol:"#3730A3"},
- 11:{en:"Silent Alif",bn:"চুপ আলিফ",ensub:"6 words",bnsub:"৬টি শব্দ",tile:"وا",pastel:"#FFE8D6",edge:"#FFA94D",tilecol:"#C2410C"},
+ 10:{en:"Wasl & Qat'",bn:"ওয়াসল ও কত্‌",ensub:"16 words",bnsub:"১৬টি শব্দ",tile:"ٱ",pastel:"#E6E7FF",edge:"#818CF8",tilecol:"#3730A3"},
+ 11:{en:"Silent Alif",bn:"চুপ আলিফ",ensub:"14 words",bnsub:"১৪টি শব্দ",tile:"وا",pastel:"#FFE8D6",edge:"#FFA94D",tilecol:"#C2410C"},
  12:{en:"Ta Marbutah",bn:"তা মারবূতাহ",ensub:"t / h sound",bnsub:"ত / হ আওয়াজ",tile:"ة",pastel:"#FFE3EA",edge:"#FB7185",tilecol:"#BE123C"},
- 13:{en:"Sun & Moon",bn:"সূর্য ও চাঁদ",ensub:"8 words",bnsub:"৮টি শব্দ",tile:"الش",pastel:"#FFF3D6",edge:"#FFC93D",tilecol:"#A16207"},
- 14:{en:"Reading Words",bn:"শব্দ পড়া",ensub:"8 words",bnsub:"৮টি শব্দ",tile:"كَتَبَ",pastel:"#F2E7FD",edge:"#A78BFA",tilecol:"#6D28D9"},
- 15:{en:"Stop Signs",bn:"থামার চিহ্ন",ensub:"6 Waqf signs",bnsub:"৬টি ওয়াকফ চিহ্ন",tile:"ۚ",pastel:"#D8F4EE",edge:"#3EC6B0",tilecol:"#0E7A63"}
+ 13:{en:"Sun & Moon",bn:"সূর্য ও চাঁদ",ensub:"20 words",bnsub:"২০টি শব্দ",tile:"الش",pastel:"#FFF3D6",edge:"#FFC93D",tilecol:"#A16207"},
+ 14:{en:"Reading Words",bn:"শব্দ পড়া",ensub:"24 words",bnsub:"২৪টি শব্দ",tile:"كَتَبَ",pastel:"#F2E7FD",edge:"#A78BFA",tilecol:"#6D28D9"},
+ 15:{en:"Stop Signs",bn:"থামার চিহ্ন",ensub:"11 Waqf signs",bnsub:"১১টি ওয়াকফ চিহ্ন",tile:"ۚ",pastel:"#D8F4EE",edge:"#3EC6B0",tilecol:"#0E7A63"},
+ 17:{en:"Letter Shapes",bn:"হরফের রূপ",ensub:"Beginning · middle · end",bnsub:"শুরুতে · মাঝখানে · শেষে",tile:"بـ ـبـ ـب",pastel:"#D8F4EE",edge:"#3EC6B0",tilecol:"#0E7A63"},
+ 18:{en:"Hamzah Forms",bn:"হামযার রূপ",ensub:"17 examples",bnsub:"১৭টি উদাহরণ",tile:"أ إ ؤ ئ",pastel:"#FFE3EA",edge:"#FB7185",tilecol:"#BE123C"},
+ 19:{en:"آ and ى",bn:"আ ও আলিফ মাকসূরাহ",ensub:"17 examples",bnsub:"১৭টি উদাহরণ",tile:"آ ى",pastel:"#F2E7FD",edge:"#A78BFA",tilecol:"#6D28D9"},
+ 20:{en:"Sukoon",bn:"সুকূন",ensub:"27 letters · أَبْ أَتْ",bnsub:"২৭টি হরফ · আব্ আত্",tile:"أَبْ",pastel:"#DCF4E6",edge:"#4ADE80",tilecol:"#166534"},
+ 21:{en:"Sukoon Words",bn:"সুকূনের শব্দ",ensub:"18 words",bnsub:"১৮টি শব্দ",tile:"مَسْجِدٌ",pastel:"#DFF5E3",edge:"#4ADE80",tilecol:"#14532D"},
+ 22:{en:"Two Shaddahs",bn:"দুই শাদ্দাহ",ensub:"12 examples",bnsub:"১২টি উদাহরণ",tile:"مُحَمَّدٌ",pastel:"#FFE8D6",edge:"#FFA94D",tilecol:"#9A3412"},
+ 23:{en:"Two Words",bn:"দুই শব্দ পড়া",ensub:"12 phrases",bnsub:"১২টি জোড়া শব্দ",tile:"بِسْمِ ٱللَّهِ",pastel:"#EFE8FF",edge:"#A78BFA",tilecol:"#581C87"},
+ 24:{en:"Three Words",bn:"তিন শব্দ পড়া",ensub:"10 phrases",bnsub:"১০টি বাক্যাংশ",tile:"قُلْ هُوَ ٱللَّهُ",pastel:"#E6E7FF",edge:"#818CF8",tilecol:"#3730A3"},
+ 25:{en:"Reading Text",bn:"পাঠ পড়া",ensub:"Fatihah · Ikhlas · Kawthar",bnsub:"ফাতিহা · ইখলাস · কাউসার",tile:"ٱلْفَاتِحَة",pastel:"#E2F6E8",edge:"#4ADE80",tilecol:"#14532D"},
+ 26:{en:"Mushaf Signs",bn:"মুসহাফের চিহ্ন",ensub:"Small Alif · Waw · Ya",bnsub:"ছোট আলিফ · ওয়াও · ইয়া",tile:"ٱلرَّحْمَٰنِ",pastel:"#DCF6FB",edge:"#38BDF8",tilecol:"#0E7490"},
+ 27:{en:"Fathah Words",bn:"ফাতহার শব্দ",ensub:"18 words",bnsub:"১৮টি শব্দ",tile:"كَتَبَ",pastel:"#FFF0D2",edge:"#FFC93D",tilecol:"#B45309"},
+ 28:{en:"Kasrah Words",bn:"কাসরার শব্দ",ensub:"16 words",bnsub:"১৬টি শব্দ",tile:"عَلِمَ",pastel:"#DFF2FE",edge:"#38BDF8",tilecol:"#0369A1"},
+ 29:{en:"Dammah Words",bn:"দাম্মার শব্দ",ensub:"16 words",bnsub:"১৬টি শব্দ",tile:"كَرُمَ",pastel:"#EFE8FF",edge:"#A78BFA",tilecol:"#6D28D9"},
+ 30:{en:"Tanwin Words",bn:"তানউইনের শব্দ",ensub:"18 words",bnsub:"১৮টি শব্দ",tile:"قَلَمًا",pastel:"#FDE6F1",edge:"#F472B6",tilecol:"#C2187A"},
+ 31:{en:"Shaddah Words",bn:"শাদ্দাহর শব্দ",ensub:"16 words",bnsub:"১৬টি শব্দ",tile:"عَلَّمَ",pastel:"#FDEFC8",edge:"#FFC93D",tilecol:"#92400E"},
+ 32:{en:"Madd Words",bn:"মাদ্দের শব্দ",ensub:"16 words",bnsub:"১৬টি শব্দ",tile:"قَالَ",pastel:"#E0F2FE",edge:"#38BDF8",tilecol:"#075985"},
+ 33:{en:"Mixed Harakat",bn:"মিশ্র হারাকাত",ensub:"16 words",bnsub:"১৬টি শব্দ",tile:"سَمَكٌ",pastel:"#FDE7F1",edge:"#F472B6",tilecol:"#9D174D"}
 };
 function homeArt(kind){
   if(kind==="wand")return '<svg viewBox="0 0 220 150" role="img" aria-label="3D magic wand"><defs><radialGradient id="wdStar" cx=".35" cy=".3" r=".95"><stop offset="0" stop-color="#fff0b3"/><stop offset=".55" stop-color="#ffc21f"/><stop offset="1" stop-color="#c47f00"/></radialGradient><linearGradient id="wdStick" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8a558"/><stop offset=".55" stop-color="#b45309"/><stop offset="1" stop-color="#7c3805"/></linearGradient><radialGradient id="wdGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e9d5ff"/><stop offset="1" stop-color="#c4b5fd" stop-opacity="0"/></radialGradient></defs><circle cx="122" cy="70" r="58" fill="url(#wdGlow)"/><ellipse cx="104" cy="140" rx="62" ry="7" fill="rgba(76,29,149,.22)"/><path d="M50 130 L148 36" stroke="url(#wdStick)" stroke-width="15" stroke-linecap="round"/><path d="M54 124 L144 38" stroke="rgba(255,255,255,.55)" stroke-width="5" stroke-linecap="round"/><path d="M160 4l8.5 21 22.5 2.5-16.5 14.5 4.5 22.5-19-11.5-19 11.5 4.5-22.5L129 27.5l22.5-2.5z" fill="url(#wdStar)" stroke="#c47f00" stroke-width="3" stroke-linejoin="round"/><ellipse cx="150" cy="24" rx="9" ry="6" fill="rgba(255,255,255,.75)" transform="rotate(-24 150 24)"/><circle cx="62" cy="40" r="11" fill="#e8483a"/><ellipse cx="58" cy="36" rx="4" ry="3" fill="rgba(255,255,255,.8)"/><circle cx="180" cy="120" r="11" fill="#12a594"/><ellipse cx="176" cy="116" rx="4" ry="3" fill="rgba(255,255,255,.8)"/><path d="M36 84l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#7c3aed"/><path d="M196 66l2.4 6.4 6.4 2.4-6.4 2.4-2.4 6.4-2.4-6.4-6.4-2.4 6.4-2.4z" fill="#f59e0b"/></svg>';
@@ -1998,11 +2350,11 @@ function renderHome(){
   var started=CHAPTERS.filter(function(c){return state.chapterStars[c.id]>0}).length;
   var progNum=Math.max(1,started+(state.chapterStars[currentId]>0?0:1));
   if(started===0)progNum=1;
-  var progPct=Math.max(4,Math.round(progNum/16*100));
+  var progPct=Math.max(4,Math.round(progNum/CHAPTERS.length*100));
   function coreCard(c){
     var m=HOME_META[c.id],stars=state.chapterStars[c.id];
     var pct=Math.min(100,Math.round(stars/9*100));
-    var label=c.id===16?T("সংখ্যা","Numbers"):T("অধ্যায় ","Chapter ")+c.id;
+    var label=c.id===16?T("সংখ্যা","Numbers"):T("অধ্যায় ","Chapter ")+chapterNum(c);
     return '<button class="corecard'+(c.id===currentId?" current":"")+'" data-ch="'+c.id+'" '+
     'aria-label="'+esc(label+": "+m.en)+'" style="--pastel:'+m.pastel+';--edge:'+m.edge+';--pill:'+m.pill+'">'+
     '<span class="coreart"><span class="chpill">'+esc(label)+"</span>"+homeArt(m.art)+"</span>"+
@@ -2013,23 +2365,23 @@ function renderHome(){
   }
   function moreCard(c){
     var m=HOME_META[c.id];
-    var long=(m.tile.length>2?" long":"")+(c.id===15?" huge":"");
+    var tile=m.tile||c.icon;var long=(tile.length>2?" long":"")+(c.id===15?" huge":"");
     return '<button class="morecard'+(c.id===currentId?" current":"")+'" data-ch="'+c.id+'" '+
-    'aria-label="Chapter '+c.id+": "+esc(m.en)+'" style="--pastel:'+m.pastel+';--edge:'+m.edge+';--tilecol:'+m.tilecol+'">'+
-     '<span class="moretop"><span class="moretile'+long+'" aria-hidden="true"><span>'+esc(m.tile)+'</span></span>'+
-    '<span class="morenum">#'+c.id+"</span></span>"+
+    'aria-label="Chapter '+chapterNum(c)+": "+esc(m.en)+'" style="--pastel:'+m.pastel+';--edge:'+m.edge+';--tilecol:'+(m.tilecol||m.pill)+'">'+
+     '<span class="moretop"><span class="moretile'+long+'" aria-hidden="true"><span>'+esc(tile)+'</span></span>'+
+    '<span class="morenum">#'+chapterNum(c)+"</span></span>"+
     "<h3>"+esc(T(m.bn,m.en))+"</h3>"+
     '<span class="moresub">'+esc(T(m.bnsub,m.ensub))+"</span></button>";
   }
-  var coreIds=[1,2,3,4,5,16],moreIds=[6,7,8,9,10,11,12,13,14,15];
+  var coreIds=[1,2,3,4,5,16],moreIds=CHAPTERS.map(function(c){return c.id});
   function byId(id){return CHAPTERS.filter(function(c){return c.id===id})[0]}
   app.innerHTML=
   '<section class="hero">'+
   "<h1>"+T("খেলতে খেলতে কুরআনের হরফ শেখো!","Play & Learn Quran Letters!")+"</h1>"+
-  '<p class="hero-sub">'+T("মাদানী কায়দার ধারায় — হরফ, ফাতহা, কাসরা, দাম্মা ও সংখ্যা। টানো, ঘোরাও, বেলুন ফাটাও, লেখো আর তারা জেতো!",
-    "Madani Qaida order — letters, Fathah, Kasrah, Dammah & numbers. Drag, spin, pop balloons, trace & earn stars!")+"</p>"+
+  '<p class="hero-sub">'+T("মাদানী কায়দা বইয়ের সব পাঠ — হরফের রূপ, হারাকাত, সুকূন, তানউইন, শাদ্দাহ, মাদ্দ, শব্দ ও সংখ্যা। টানো, ঘোরাও, বেলুন ফাটাও, লেখো আর তারা জেতো!",
+    "Every lesson of the Madani Qaida book — letter shapes, Harakat, Sukoon, Tanwin, Shaddah, Madd, words & numbers. Drag, spin, pop balloons, trace & earn stars!")+"</p>"+
   '<button class="continuebtn" id="playBtn">'+T("চালিয়ে যাও: ","Continue: ")+esc(T(currentMeta.bn,currentMeta.en))+' <span aria-hidden="true">→</span></button>'+
-  '<div><span class="progresspill">'+progNum+'/16 '+T("অধ্যায়","chapters")+
+  '<div><span class="progresspill">'+progNum+'/'+CHAPTERS.length+' '+T("অধ্যায়","chapters")+
   '<span class="ptrack"><span class="pfill" style="width:'+progPct+'%"></span></span></span></div>'+
   '<div class="hero-stage" aria-hidden="true">'+
   '<span class="float-tile ft1">بَ</span><span class="float-tile ft2">ثُ</span>'+
@@ -2053,8 +2405,8 @@ function renderHome(){
   '<div class="sechead"><h2>'+T("মূল অধ্যায়","Core Chapters")+'</h2><span class="secnote">'+
   T("এখান থেকে শুরু · মাদানী কায়দা","Start here · Madani Qaida")+"</span></div>"+
   '<div class="coregrid">'+coreIds.map(function(id){return coreCard(byId(id))}).join("")+"</div>"+
-  '<div class="sechead"><h2>'+T("আরও কায়দা অধ্যায় (৬–১৫)","More Qaida Chapters (6–15)")+'</h2><span class="secnote">'+
-  T("তানউইন, শাদ্দাহ, মাদ্দ ও শব্দ","Tanwin, Shaddah, Madd & words")+"</span></div>"+
+  '<div class="sechead"><h2>'+T("বইয়ের সব অধ্যায় (১–৩৩)","All Book Chapters (1–33)")+'</h2><span class="secnote">'+
+  T("মাদানী কায়দার সব পাঠ · বইয়ের ধারায়","Every Madani Qaida lesson · book order")+"</span></div>"+
   '<div class="moregrid">'+moreIds.map(function(id){return moreCard(byId(id))}).join("")+"</div>";
   $("#playBtn").addEventListener("click",function(){
     var btn=this;
@@ -2184,7 +2536,7 @@ function renderChapter(){
   var chips=items.map(function(it,i){
     return '<button class="letterchip" data-item="'+i+'" aria-label="'+esc(it.name)+'" title="'+esc(it.name)+
       '" style="background:color-mix(in srgb,'+it.col+' 13%,#fff);border-color:color-mix(in srgb,'+it.col+' 28%,#fff)">'+
-      '<span class="ar" style="color:color-mix(in srgb,'+it.col+' 70%,#1F2A56)">'+esc(it.d)+"</span><small>"+esc(itemName(it))+"</small></button>";
+      '<span class="ar" style="color:color-mix(in srgb,'+it.col+' 70%,#1F2A56);font-size:'+(it.d.length>14?"1.05rem":it.d.length>8?"1.45rem":it.d.length>4?"1.9rem":"2.5rem")+'">'+esc(it.d)+"</span><small>"+esc(itemName(it))+"</small></button>";
   }).join("");
   var gameCards=c.games.map(function(g){
     var d=gameDisplay(g);
@@ -2204,7 +2556,7 @@ function renderChapter(){
   app.innerHTML=
   '<div class="headcard chapterhead"><button class="backbtn" id="backHome">← '+T("সব অধ্যায়","All chapters")+"</button>"+
   '<h1 class="page-title">'+esc(c.title)+"</h1>"+
-  '<p class="page-sub">Chapter '+c.id+" · "+esc(chapterSub(c))+"</p></div>"+
+  '<p class="page-sub">Chapter '+chapterNum(c)+" / "+CHAPTERS.length+" · "+esc(chapterSub(c))+"</p></div>"+
   '<div class="bigtile"><div class="bigletters" aria-hidden="true">'+esc(c.icon)+"</div>"+
   '<div class="bigstars">★ '+state.chapterStars[c.id]+"</div></div>"+
   '<p class="chdesc">'+esc(chapterDesc(c))+"</p>"+
@@ -2245,7 +2597,7 @@ function renderGame(gameId,startIndex){
   var g=c.games.filter(function(x){return x.id===gameId})[0]||c.games[0];
   var d=gameDisplay(g);
   app.innerHTML=
-  '<div class="headcard gamehead"><button class="backbtn" id="backChapter">← Chapter '+c.id+": "+esc(c.title)+"</button>"+
+  '<div class="headcard gamehead"><button class="backbtn" id="backChapter">← Chapter '+chapterNum(c)+": "+esc(c.title)+"</button>"+
   '<h1 class="game-title">'+esc(d.label)+"</h1>"+
   '<p class="game-sub">'+esc(T(d.bn,d.label))+"</p></div>"+
   '<div class="teacher-note">'+T("ক্লাসে পড়াতে উপরের ✎ পড়াও বাটন বা T চাপুন — fullscreen-এ বিশাল হরফ (Google Meet-এ tab share করুন)।",
@@ -2540,7 +2892,7 @@ GAMES.cloud=function(stage,items,startIndex,opts){
   function draw(){
     state.gameIndex=idx;visited[idx]=1;
     var it=items[idx],car=carriers[carrierIdx];
-    var lenCls=it.d.length<=2?"len-s":(it.d.length<=4?"len-m":"len-l");
+    var lenCls=it.d.length<=2?"len-s":(it.d.length===3?"len-m":(it.d.length<=8?"len-l":(it.d.length<=14?"len-l2":"len-xl")));
     stage.innerHTML=
     '<h3 class="prompt">'+T("নামটা বলো তো!","Say its name!")+"</h3>"+
     '<div class="skystage bg-'+car.id+'">'+(["rocket","fish"].indexOf(car.id)>=0?"":'<div class="skysun" style="width:56px;height:56px">'+sunSVG()+"</div>")+
@@ -3058,13 +3410,13 @@ var teach={open:false,items:[],idx:0,showName:false,spot:false,blank:false,
   carriers:CARRIERS,hideTimer:null,hintTimer:null,lastFocus:null};
 function teachItems(){
   if(state.chapter)return{items:state.chapter.items(),
-    label:"Chapter "+state.chapter.id+" · "+state.chapter.title,
+    label:"Chapter "+chapterNum(state.chapter)+" / "+CHAPTERS.length+" · "+state.chapter.title,
     carriers:chapterCarriers(state.chapter)};
   return{items:LETTERS.map(letterItem),label:T("আরবি হরফ","Arabic Letters"),carriers:CARRIERS};
 }
 function teachDraw(){
   var it=teach.items[teach.idx];
-  var lenCls=it.d.length<=2?"len-s":(it.d.length<=4?"len-m":"len-l");
+  var lenCls=it.d.length<=2?"len-s":(it.d.length===3?"len-m":(it.d.length<=8?"len-l":(it.d.length<=14?"len-l2":"len-xl")));
   var letter=$("#teachLetter");
   letter.className="teach-letter "+lenCls;
   letter.textContent=it.d;
