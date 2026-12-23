@@ -507,3 +507,98 @@
         applyLang(lang);
       })();
     
+
+/* ===== Rushd hanging-lantern navigation (2026-12-23) ===== */
+(function(){
+  "use strict";
+  var SVG='<span class="rl-glow"></span><span class="rl-swing"><svg viewBox="0 0 26 40" aria-hidden="true" focusable="false">'
+    +'<line x1="13" y1="0" x2="13" y2="7" stroke="#b8860b" stroke-width="1.6"/>'
+    +'<circle cx="13" cy="8.6" r="2.1" fill="none" stroke="#b8860b" stroke-width="1.5"/>'
+    +'<path d="M6 15 L13 10.6 L20 15 Z" fill="#c9971c"/>'
+    +'<path d="M7.2 15 h11.6 l1.7 12.4 a2 2 0 0 1 -2 2.3 H7.5 a2 2 0 0 1 -2 -2.3 Z" fill="#8a5a10"/>'
+    +'<path d="M9 16.4 h8 l1.1 10.6 H7.9 Z" fill="#ffd97a"/>'
+    +'<ellipse cx="13" cy="21.8" rx="2.5" ry="3.6" fill="#fff3c4"/>'
+    +'<ellipse cx="13" cy="22.6" rx="1.2" ry="2" fill="#ffb340"/>'
+    +'<path d="M13 16.4 v10.6 M9.6 16.4 l-.8 10.6 M16.4 16.4 l.8 10.6" stroke="#8a5a10" stroke-width="1" fill="none"/>'
+    +'<rect x="8" y="29.7" width="10" height="2.2" rx="1" fill="#c9971c"/>'
+    +'<circle cx="13" cy="34.6" r="1.7" fill="#c9971c"/>'
+    +'<path d="M13 36.3 v3" stroke="#b8860b" stroke-width="1.4"/></svg></span>';
+
+  function initLantern(nav, itemSel, activeSel, mode){
+    if(!nav || nav.dataset.rushdLantern) return;
+    nav.dataset.rushdLantern="1";
+    if(getComputedStyle(nav).position==="static") nav.style.position="relative";
+    var lantern=document.createElement("span");
+    lantern.className="rushd-lantern";
+    lantern.setAttribute("aria-hidden","true");
+    lantern.innerHTML=SVG;
+    nav.appendChild(lantern);
+    var current=null, raf=0;
+
+    function items(){ return Array.prototype.slice.call(nav.querySelectorAll(itemSel)); }
+    function activeItem(){ return nav.querySelector(activeSel) || items()[0] || null; }
+    function place(item, animate){
+      if(!item || !item.offsetParent && item.offsetWidth===0){ lantern.classList.remove("show"); return; }
+      if(lantern.parentNode!==nav) nav.appendChild(lantern);
+      var x,y;
+      if(mode==="side"){ /* vertical list: hang at the right end of the row */
+        x=item.offsetLeft+item.offsetWidth-26;
+        y=item.offsetTop+item.offsetHeight/2-20;
+      }else{ /* horizontal bar: hang above the item, tip just over its top edge */
+        x=item.offsetLeft+item.offsetWidth/2;
+        y=item.offsetTop-30;
+      }
+      if(current && current!==item) current.classList.remove("lantern-lit");
+      current=item;
+      item.classList.add("lantern-lit");
+      lantern.style.transform="translate("+x+"px,"+y+"px)";
+      lantern.classList.add("show");
+      if(animate){
+        lantern.classList.remove("swing");
+        void lantern.offsetWidth;
+        lantern.classList.add("swing");
+      }
+    }
+    function toActive(animate){ place(activeItem(), animate); }
+    function schedule(){ cancelAnimationFrame(raf); raf=requestAnimationFrame(function(){ toActive(false); }); }
+
+    nav.addEventListener("pointerover",function(e){
+      var it=e.target.closest?e.target.closest(itemSel):null;
+      if(it && nav.contains(it)) place(it,true);
+    });
+    nav.addEventListener("pointerleave",function(){ toActive(true); });
+    nav.addEventListener("focusin",function(e){
+      var it=e.target.closest?e.target.closest(itemSel):null;
+      if(it && nav.contains(it)) place(it,true);
+    });
+    nav.addEventListener("focusout",function(){ setTimeout(function(){ if(!nav.contains(document.activeElement)) toActive(true); },0); });
+    nav.addEventListener("click",function(e){
+      var it=e.target.closest?e.target.closest(itemSel):null;
+      if(it && nav.contains(it)) place(it,true);
+      setTimeout(schedule,60); setTimeout(schedule,350);
+    });
+    window.addEventListener("resize",schedule);
+    if(window.MutationObserver){
+      new MutationObserver(function(muts){
+        for(var i=0;i<muts.length;i++){
+          if(muts[i].type==="childList" || muts[i].attributeName==="class"){ schedule(); return; }
+        }
+      }).observe(nav,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+    }
+    schedule(); setTimeout(schedule,300); setTimeout(schedule,1200);
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  }
+
+  function boot(){
+    initLantern(document.querySelector("nav.main"), "a", "a.active", "top");
+    initLantern(document.querySelector(".mobile-nav"), "a:not(.btn)", "a.active", "side");
+    initLantern(document.querySelector("nav.tabsbar"), "button[data-tab]", "button.on", "top");
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot);
+  else boot();
+  /* Panel shell renders after login; keep watching until tabsbar exists. */
+  var tries=0, iv=setInterval(function(){
+    boot();
+    if(document.querySelector("nav.tabsbar") || ++tries>40) clearInterval(iv);
+  },500);
+})();
