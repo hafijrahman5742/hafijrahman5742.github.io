@@ -185,13 +185,17 @@
       .trial-session .meta{overflow-wrap:anywhere}
       .note-photo{display:block;margin:8px 0;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
       .note-photo img{display:block;width:100%;max-height:420px;object-fit:contain;background:#fff}
-      .note-next{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--note-line);border-left:4px solid var(--gold,#c9a227)}
-      .note-next .nn-lbl{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--note-ink);margin-bottom:5px}
-      .note-next .nn-body{font-size:15px;line-height:1.55;font-weight:600}
+      /* Progress-note hierarchy: TODAY'S PROGRESS is the hero card;
+         Next lesson is a quiet secondary note underneath it. */
+      .note-today{padding:16px 17px;border-radius:14px;background:var(--card);border:1.5px solid var(--gold,#c9a227);border-left:6px solid var(--green);box-shadow:0 6px 18px rgba(11,93,67,.14)}
+      .note-today .note-section-lbl{font-size:12.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--note-ink);opacity:1;margin-bottom:8px}
+      .note-next{margin-top:10px;padding:9px 12px;border-radius:10px;background:transparent;border:1px solid var(--note-line)}
+      .note-next .nn-lbl{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+      .note-next .nn-body{font-size:13.5px;line-height:1.55;font-weight:500;color:var(--muted)}
       .note-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--note-line)}
       .note-head .nh-title{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--note-ink)}
       .note-head .nh-date{font-size:12.5px;font-weight:700;background:var(--card);border:1px solid var(--note-line);border-radius:999px;padding:4px 12px;white-space:nowrap}
-      .note-body-txt{font-size:15.5px;line-height:1.65}
+      .note-body-txt{font-size:16.5px;line-height:1.65;font-weight:550;color:var(--ink)}
       .note-foot{margin-top:12px;font-size:12.5px;color:var(--muted)}
       .child-band{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:20px 18px;color:#fff}
       .child-avatar{flex:none;width:58px;height:58px;border-radius:50%;background:#fff;color:#073d2c;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800}
@@ -1616,7 +1620,7 @@ const notesNewestFirst = e => (e.progressNotes || []).slice()
   .sort((a,b) => (dateOf(b.at) || 0) - (dateOf(a.at) || 0));
 function noteBodyHtml(n){
   const nd = n.date || (n.at ? String(n.at).slice(0,10) : "");
-  return `<div class="note-head"><span class="nh-title">📝 Student notes</span>${nd ? `<span class="nh-date">📅 ${fmtDate(nd)}</span>` : ""}</div>${n.text ? `<div class="note-section-lbl">Today's progress</div><div class="note-body-txt">${esc(n.text)}</div>` : ""}${n.photo ? `<a class="note-photo" href="${esc(n.photo)}" target="_blank" rel="noopener"><img src="${esc(n.photo)}" alt="Lesson page photo" loading="lazy" /></a>` : ""}${n.next ? `<div class="note-next"><div class="nn-lbl">➡️ Next lesson</div><div class="nn-body">${esc(n.next)}</div></div>` : ""}`;
+  return `<div class="note-head"><span class="nh-title">📝 Student notes</span>${nd ? `<span class="nh-date">📅 ${fmtDate(nd)}</span>` : ""}</div>${n.text ? `<div class="note-today"><div class="note-section-lbl">⭐ Today's progress</div><div class="note-body-txt">${esc(n.text)}</div></div>` : ""}${n.photo ? `<a class="note-photo" href="${esc(n.photo)}" target="_blank" rel="noopener"><img src="${esc(n.photo)}" alt="Lesson page photo" loading="lazy" /></a>` : ""}${n.next ? `<div class="note-next"><div class="nn-lbl">➡️ Next lesson</div><div class="nn-body">${esc(n.next)}</div></div>` : ""}`;
 }
 function guardianNotesHtml(e){
   const gs = (e.guardianNotes || []).slice().reverse();
