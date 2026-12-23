@@ -1660,6 +1660,382 @@ body[data-view="chapter"],body[data-view="game"],body[data-view="write"]{
   .teach-main{padding-bottom:calc(192px + var(--clear-bottom))}
   .teach-carrier{bottom:calc(192px + var(--clear-bottom))}
 }
+
+/* ===== round 4 (2026-12-23): transparent-gradient GLASS cards =====
+   Every chapter and every item is its own separate glass card: a
+   see-through gradient tinted with that chapter/item's own colour,
+   a bright glass edge, an inner top highlight and a soft coloured
+   shadow, floating over gentle colour light behind the page.
+   Dark ink text stays on near-white glass, so everything stays
+   easy to read; the lantern, gold Home, scroll fix, writing board,
+   focus mode, carriers and teacher stage all keep working. */
+body{background:linear-gradient(180deg,#FFF8EA 0%,#FFF2F7 42%,#EFF7FF 78%,#F2FBF3 100%)}
+body::before{background:
+  radial-gradient(620px 420px at 2% -4%,rgba(255,196,64,.42),transparent 66%),
+  radial-gradient(640px 460px at 102% 4%,rgba(167,139,250,.40),transparent 66%),
+  radial-gradient(560px 440px at -6% 46%,rgba(94,178,242,.32),transparent 66%),
+  radial-gradient(600px 460px at 106% 58%,rgba(244,114,182,.30),transparent 66%),
+  radial-gradient(680px 480px at 50% 108%,rgba(62,198,176,.34),transparent 66%),
+  linear-gradient(180deg,rgba(255,251,242,.35),rgba(255,246,232,.15))}
+
+/* top bar + its pills: frosted glass */
+.brandbar{background:linear-gradient(90deg,rgba(255,255,255,.74),rgba(255,243,214,.58) 52%,rgba(219,234,254,.66));
+  -webkit-backdrop-filter:blur(16px) saturate(1.55);backdrop-filter:blur(16px) saturate(1.55);
+  border-bottom:1.5px solid rgba(255,255,255,.85);
+  box-shadow:0 10px 28px rgba(120,90,20,.10)}
+.brandpill,.langtoggle{background:linear-gradient(135deg,rgba(255,255,255,.88),rgba(255,255,255,.5));
+  border:1.5px solid rgba(255,255,255,.9);
+  box-shadow:inset 0 1px 0 #fff,0 8px 20px rgba(120,90,20,.12)}
+.starpill{background:linear-gradient(135deg,rgba(255,247,220,.92),rgba(255,214,90,.55));
+  border:1.5px solid rgba(255,255,255,.9);
+  box-shadow:inset 0 1px 0 #fff,0 8px 20px rgba(217,147,13,.22)}
+.soundpill{background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(239,233,255,.62));
+  border:2px solid rgba(139,92,246,.55);
+  box-shadow:inset 0 1px 0 #fff,0 8px 20px rgba(109,40,217,.18)}
+.teachpill{background:linear-gradient(140deg,#6D28D9,#4C1D95);
+  border:1.5px solid rgba(255,255,255,.55)}
+
+/* hero: glass edge, glass letter tiles and centre disc */
+.hero{border:1.5px solid rgba(255,255,255,.55);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.65),inset 0 -26px 44px rgba(76,29,149,.28),
+  0 7px 0 #2B5CB8,0 24px 46px rgba(59,90,220,.34)}
+.float-tile{background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,255,255,.52) 58%,rgba(255,243,214,.62));
+  border:1.5px solid rgba(255,255,255,.92);
+  -webkit-backdrop-filter:blur(8px) saturate(1.4);backdrop-filter:blur(8px) saturate(1.4);
+  box-shadow:inset 0 1.5px 0 #fff,inset 0 -14px 22px rgba(120,140,220,.16),
+  0 5px 0 rgba(210,220,240,.75),0 18px 32px rgba(30,60,160,.30)}
+.hero-circle{background:radial-gradient(circle at 34% 26%,rgba(255,253,244,.97),rgba(255,243,208,.82) 62%,rgba(255,224,150,.72));
+  border:1.5px solid rgba(255,255,255,.9);
+  box-shadow:inset 0 2px 0 #fff,inset 0 -20px 34px rgba(217,147,13,.20),
+  0 0 0 8px rgba(255,255,255,.30),0 22px 42px rgba(30,60,160,.36)}
+.progresspill{background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.14));
+  border:1.5px solid rgba(255,255,255,.5);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.hero-namepill{background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(255,243,214,.78));
+  border:1.5px solid rgba(255,255,255,.92);
+  box-shadow:inset 0 1px 0 #fff,0 8px 20px rgba(30,60,160,.28)}
+.continuebtn{background:linear-gradient(150deg,#FFD34D,#FFC21F 55%,#F59E0B);
+  border:1.5px solid rgba(255,255,255,.75);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.85),0 6px 0 #D9930D,0 16px 30px rgba(30,60,160,.34)}
+.writebtn{background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(239,233,255,.82));
+  border:1.5px solid rgba(255,255,255,.92);
+  box-shadow:inset 0 1.5px 0 #fff,0 6px 0 #C9B8F5,0 14px 26px rgba(30,60,160,.30)}
+
+/* catch-me panel: glass over the page light */
+.catchwrap{background:linear-gradient(140deg,rgba(255,255,255,.80),rgba(255,255,255,.44) 55%,rgba(255,227,220,.55));
+  border:1.5px solid rgba(255,255,255,.9);border-bottom:7px solid rgba(240,81,58,.75);
+  -webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
+  box-shadow:inset 0 1.5px 0 #fff,0 18px 38px rgba(214,58,42,.16)}
+.catcharena{background:
+  radial-gradient(300px 150px at 12% 0%,rgba(255,214,140,.55),transparent 65%),
+  radial-gradient(320px 160px at 92% 100%,rgba(196,181,253,.5),transparent 65%),
+  linear-gradient(145deg,rgba(255,255,255,.66),rgba(255,249,238,.36));
+  border:2px dashed rgba(217,180,90,.75);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9)}
+.catch-bubble{background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(255,243,214,.82));
+  border:1.5px solid rgba(255,255,255,.95);
+  box-shadow:inset 0 1px 0 #fff,0 10px 22px rgba(120,90,20,.20)}
+
+/* ===== chapter cards: each chapter its own glass card ===== */
+.corecard,.morecard{
+  background:
+    radial-gradient(340px 200px at 8% -12%,rgba(255,255,255,.95),transparent 62%),
+    linear-gradient(140deg,rgba(255,255,255,.84),rgba(255,255,255,.42) 48%,
+      color-mix(in srgb,var(--pastel,#E3F2FD) 62%,transparent)),
+    linear-gradient(165deg,color-mix(in srgb,var(--edge,#5EB2F2) 30%,transparent),transparent 62%);
+  border:1.5px solid rgba(255,255,255,.92);
+  border-bottom:7px solid color-mix(in srgb,var(--edge,#5EB2F2) 82%,transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(1.55);backdrop-filter:blur(14px) saturate(1.55);
+  box-shadow:inset 0 1.5px 0 #fff,
+    inset 0 -22px 34px color-mix(in srgb,var(--edge,#5EB2F2) 13%,transparent),
+    0 18px 36px color-mix(in srgb,var(--edge,#5EB2F2) 26%,rgba(90,70,20,.10))}
+.corecard:hover,.morecard:hover{transform:translateY(-3px);
+  box-shadow:inset 0 1.5px 0 #fff,
+    inset 0 -22px 34px color-mix(in srgb,var(--edge,#5EB2F2) 16%,transparent),
+    0 24px 44px color-mix(in srgb,var(--edge,#5EB2F2) 34%,rgba(90,70,20,.12))}
+.coreart,.moretile{
+  background:
+    radial-gradient(260px 150px at 16% -18%,rgba(255,255,255,.95),transparent 60%),
+    linear-gradient(145deg,color-mix(in srgb,var(--edge,#5EB2F2) 42%,rgba(255,255,255,.55)),
+      color-mix(in srgb,var(--pastel,#E3F2FD) 66%,transparent) 56%,
+      color-mix(in srgb,var(--edge,#5EB2F2) 20%,transparent));
+  border:1.5px solid rgba(255,255,255,.88);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),
+    inset 0 -18px 28px color-mix(in srgb,var(--edge,#5EB2F2) 20%,transparent),
+    0 12px 24px color-mix(in srgb,var(--edge,#5EB2F2) 24%,transparent)}
+.chpill{background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(255,255,255,.62));
+  border:1.5px solid rgba(255,255,255,.95);
+  box-shadow:inset 0 1px 0 #fff,0 8px 18px rgba(30,42,58,.16)}
+.morenum{background:linear-gradient(135deg,rgba(255,255,255,.9),
+    color-mix(in srgb,var(--pastel,#FDE6F1) 72%,transparent));
+  border:1.5px solid rgba(255,255,255,.9);
+  box-shadow:inset 0 1px 0 #fff,0 6px 14px color-mix(in srgb,var(--edge,#EC4899) 26%,transparent)}
+.coreprog .track{background:rgba(255,255,255,.72);
+  box-shadow:inset 0 2px 5px rgba(90,70,20,.16)}
+.coreprog .fill{background:linear-gradient(90deg,
+  color-mix(in srgb,var(--edge,#5EB2F2) 72%,#fff),var(--edge,#5EB2F2))}
+
+/* ===== chapter page: glass head, big tile, description, games ===== */
+.headcard,.chdesc,.section-title,.stage,.write-stage,.write-card,
+.loadview,footer{
+  background:
+    radial-gradient(460px 240px at 6% -16%,rgba(255,255,255,.95),transparent 62%),
+    linear-gradient(140deg,rgba(255,255,255,.82),rgba(255,255,255,.44) 52%,
+      color-mix(in srgb,var(--ch-soft,#EFE9FF) 58%,transparent)),
+    linear-gradient(165deg,color-mix(in srgb,var(--ch-main,#7C3AED) 20%,transparent),transparent 60%);
+  border:1.5px solid rgba(255,255,255,.92);
+  border-bottom:7px solid color-mix(in srgb,var(--ch-main,#7C3AED) 78%,transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
+  box-shadow:inset 0 1.5px 0 #fff,
+    inset 0 -24px 38px color-mix(in srgb,var(--ch-main,#7C3AED) 10%,transparent),
+    0 20px 42px color-mix(in srgb,var(--ch-main,#7C3AED) 22%,rgba(90,70,20,.10))}
+.bigtile{
+  background:
+    radial-gradient(520px 280px at 14% -18%,rgba(255,255,255,.98),transparent 60%),
+    linear-gradient(145deg,color-mix(in srgb,var(--ch-main,#7C3AED) 30%,rgba(255,255,255,.66)),
+      color-mix(in srgb,var(--ch-soft,#EFE9FF) 64%,transparent) 56%,
+      color-mix(in srgb,var(--ch-accent,#F59E0B) 26%,transparent));
+  border:1.5px solid rgba(255,255,255,.92);
+  border-bottom:8px solid color-mix(in srgb,var(--ch-main,#7C3AED) 82%,transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(1.55);backdrop-filter:blur(14px) saturate(1.55);
+  box-shadow:inset 0 1.5px 0 #fff,
+    inset 0 -30px 48px color-mix(in srgb,var(--ch-main,#7C3AED) 16%,transparent),
+    0 24px 48px color-mix(in srgb,var(--ch-main,#7C3AED) 28%,rgba(90,70,20,.10))}
+.bigtile .bigstars{background:linear-gradient(145deg,#FFD34D,#FFC21F 58%,#F59E0B);
+  border:1.5px solid rgba(255,255,255,.8);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),0 10px 22px rgba(217,147,13,.34)}
+.gamecard{
+  background:
+    radial-gradient(360px 210px at 6% -14%,rgba(255,255,255,.95),transparent 62%),
+    linear-gradient(140deg,rgba(255,255,255,.84),rgba(255,255,255,.42) 50%,
+      color-mix(in srgb,var(--gcol,#7C3AED) 20%,transparent)),
+    linear-gradient(165deg,color-mix(in srgb,var(--gcol,#7C3AED) 26%,transparent),transparent 62%);
+  border:1.5px solid rgba(255,255,255,.92);
+  border-bottom:7px solid color-mix(in srgb,var(--gcol,#7C3AED) 80%,transparent);
+  -webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);
+  box-shadow:inset 0 1.5px 0 #fff,
+    inset 0 -20px 32px color-mix(in srgb,var(--gcol,#7C3AED) 12%,transparent),
+    0 18px 36px color-mix(in srgb,var(--gcol,#7C3AED) 24%,rgba(90,70,20,.10))}
+.gamecard:hover{transform:translateY(-3px)}
+.gamecard .gicon{border:1.5px solid rgba(255,255,255,.75);color:#fff;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.75),
+    inset 0 -16px 24px rgba(0,0,0,.20),
+    0 14px 26px color-mix(in srgb,var(--gcol,#7C3AED) 42%,transparent);
+  text-shadow:0 2px 6px rgba(20,10,50,.35)}
+
+/* ===== every item its own glass card ===== */
+.letterchip{
+  background:
+    radial-gradient(180px 110px at 14% -16%,rgba(255,255,255,.98),transparent 62%),
+    linear-gradient(145deg,rgba(255,255,255,.86),
+      color-mix(in srgb,var(--icol,#7C3AED) 20%,rgba(255,255,255,.42)) 58%,
+      color-mix(in srgb,var(--icol,#7C3AED) 30%,transparent));
+  border:1.5px solid color-mix(in srgb,var(--icol,#7C3AED) 42%,rgba(255,255,255,.9));
+  border-bottom:5px solid color-mix(in srgb,var(--icol,#7C3AED) 72%,transparent);
+  box-shadow:inset 0 1.5px 0 #fff,
+    inset 0 -16px 24px color-mix(in srgb,var(--icol,#7C3AED) 12%,transparent),
+    0 14px 28px color-mix(in srgb,var(--icol,#7C3AED) 24%,rgba(90,70,20,.08))}
+.letterchip:hover{transform:translateY(-3px)}
+.opt,.matchcard,.seqcard,.sortcard{
+  background:
+    radial-gradient(260px 160px at 12% -16%,rgba(255,255,255,.98),transparent 62%),
+    linear-gradient(145deg,rgba(255,255,255,.88),
+      color-mix(in srgb,var(--ocol,var(--ch-main,#7C3AED)) 16%,rgba(255,255,255,.44)) 58%,
+      color-mix(in srgb,var(--ocol,var(--ch-main,#7C3AED)) 26%,transparent));
+  border:2px solid color-mix(in srgb,var(--ocol,var(--ch-main,#7C3AED)) 40%,rgba(255,255,255,.9));
+  border-bottom:6px solid color-mix(in srgb,var(--ocol,var(--ch-main,#7C3AED)) 70%,transparent);
+  box-shadow:inset 0 1.5px 0 #fff,
+    inset 0 -18px 28px color-mix(in srgb,var(--ocol,var(--ch-main,#7C3AED)) 11%,transparent),
+    0 16px 32px color-mix(in srgb,var(--ocol,var(--ch-main,#7C3AED)) 22%,rgba(90,70,20,.08))}
+.opt:hover{transform:translateY(-3px);
+  border-color:color-mix(in srgb,var(--ocol,#F59E0B) 62%,#fff)}
+.opt.right,.matchcard.done{
+  background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(187,247,208,.66) 58%,rgba(34,197,94,.30));
+  border-color:rgba(22,163,74,.65);border-bottom-color:rgba(22,163,74,.85);color:#0C5C39}
+.matchcard.sel{
+  background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(221,214,254,.72) 58%,rgba(124,58,237,.32));
+  border-color:rgba(124,58,237,.7);border-bottom-color:rgba(124,58,237,.9);
+  box-shadow:inset 0 1.5px 0 #fff,0 0 0 4px rgba(196,181,253,.45),0 18px 36px rgba(109,40,217,.28)}
+.seqcard.mystery{background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(255,243,214,.62) 58%,rgba(255,194,31,.34));
+  border:2.5px dashed rgba(217,147,13,.8);color:#B45309}
+.hcard{
+  background:
+    radial-gradient(300px 180px at 14% -16%,rgba(255,255,255,.98),transparent 62%),
+    linear-gradient(145deg,rgba(255,255,255,.86),
+      color-mix(in srgb,var(--hcol,#C62F1D) 16%,rgba(255,255,255,.44)) 58%,
+      color-mix(in srgb,var(--hcol,#C62F1D) 28%,transparent));
+  border:1.5px solid rgba(255,255,255,.92);
+  border-bottom:7px solid color-mix(in srgb,var(--hcol,#C62F1D) 76%,transparent);
+  -webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);
+  box-shadow:inset 0 1.5px 0 #fff,
+    inset 0 -22px 34px color-mix(in srgb,var(--hcol,#C62F1D) 12%,transparent),
+    0 18px 38px color-mix(in srgb,var(--hcol,#C62F1D) 24%,rgba(90,70,20,.08))}
+.carrier-chip,.pickbtn,.writebox{
+  background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(255,255,255,.46) 58%,
+    color-mix(in srgb,var(--ch-soft,#EFE9FF) 52%,transparent));
+  border:1.5px solid rgba(255,255,255,.92);
+  box-shadow:inset 0 1.5px 0 #fff,0 12px 26px rgba(90,70,20,.12)}
+.carrier-chip.on,.pickbtn.on{
+  background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(221,214,254,.74) 58%,rgba(124,58,237,.30));
+  border-color:rgba(124,58,237,.65);
+  box-shadow:inset 0 1.5px 0 #fff,0 0 0 3px rgba(196,181,253,.5),0 16px 32px rgba(109,40,217,.24)}
+.cat-tab,.toolbtn,.stylebtn,.hbtn,.actbtn,.gatebtn{
+  background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(255,255,255,.48) 60%,
+    color-mix(in srgb,var(--ch-soft,#EFE9FF) 46%,transparent));
+  border:1.5px solid rgba(255,255,255,.92);
+  box-shadow:inset 0 1.5px 0 #fff,0 10px 22px rgba(90,70,20,.12)}
+.cat-tab.on,.stylebtn.on,.toolbtn.on{
+  background:linear-gradient(140deg,#6D28D9,#4C1D95);color:#fff;
+  border-color:rgba(255,255,255,.55);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),0 5px 0 #2E1065,0 16px 30px rgba(76,29,149,.34)}
+.actbtn.primary{background:linear-gradient(140deg,#6D28D9,#4C1D95);color:#fff;
+  border-color:rgba(255,255,255,.55)}
+.actbtn.danger{background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(255,227,220,.72));
+  color:#9C1F12}
+
+/* name card under the huge letter: glass, on light and dark scenes */
+.cloudname{display:inline-block;margin:.55rem auto 0;padding:.45rem 1.6rem .6rem;
+  border-radius:24px;max-width:94%;
+  background:linear-gradient(145deg,rgba(255,255,255,.80),rgba(255,255,255,.40) 58%,rgba(255,243,214,.52));
+  border:1.5px solid rgba(255,255,255,.9);
+  -webkit-backdrop-filter:blur(10px) saturate(1.45);backdrop-filter:blur(10px) saturate(1.45);
+  box-shadow:inset 0 1.5px 0 #fff,0 16px 34px rgba(30,42,70,.18)}
+.skystage{text-align:center}
+.skystage.bg-rocket .cloudname,.skystage.bg-fish .cloudname{
+  background:linear-gradient(145deg,rgba(255,255,255,.30),rgba(255,255,255,.12) 58%,rgba(147,197,253,.24));
+  border-color:rgba(255,255,255,.55);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),0 16px 34px rgba(10,16,50,.34)}
+.skystage{border:1.5px solid rgba(255,255,255,.8);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.85),
+  inset 0 -28px 44px rgba(30,60,160,.10),0 20px 42px rgba(30,60,160,.18)}
+
+/* balloons, bubbles, boxes, number stones: translucent colour glass */
+.balloon .bulb{
+  background:linear-gradient(150deg,color-mix(in srgb,var(--ocol,#BE185D) 52%,rgba(255,255,255,.88)),
+    color-mix(in srgb,var(--ocol,#BE185D) 86%,transparent) 52%,
+    color-mix(in srgb,var(--ocol,#BE185D) 76%,rgba(0,0,0,.28)));
+  border:1.5px solid rgba(255,255,255,.65)}
+.numbubble{
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95),transparent 46%),
+    linear-gradient(150deg,color-mix(in srgb,var(--ocol,#BE185D) 56%,rgba(255,255,255,.85)),
+      color-mix(in srgb,var(--ocol,#BE185D) 88%,transparent) 54%,
+      color-mix(in srgb,var(--ocol,#BE185D) 78%,rgba(0,0,0,.26)));
+  border:1.5px solid rgba(255,255,255,.7)}
+.giftbox .boxlid,.giftbox .boxbody{
+  background:linear-gradient(150deg,color-mix(in srgb,var(--ocol,#C2410C) 54%,rgba(255,255,255,.85)),
+    color-mix(in srgb,var(--ocol,#C2410C) 88%,transparent) 54%,
+    color-mix(in srgb,var(--ocol,#C2410C) 78%,rgba(0,0,0,.26)));
+  border:1.5px solid rgba(255,255,255,.6)}
+.numstone{
+  background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.98),transparent 52%),
+    linear-gradient(150deg,rgba(255,255,255,.9),
+      color-mix(in srgb,var(--ocol,#F97316) 20%,rgba(255,255,255,.46)) 58%,
+      color-mix(in srgb,var(--ocol,#F97316) 34%,transparent));
+  border:3.5px solid color-mix(in srgb,var(--ocol,#F97316) 66%,rgba(255,255,255,.85));
+  box-shadow:inset 0 1.5px 0 #fff,0 7px 0 color-mix(in srgb,var(--ocol,#F97316) 30%,transparent),
+    0 16px 30px color-mix(in srgb,var(--ocol,#F97316) 26%,rgba(90,70,20,.08))}
+.numstone.done{background:linear-gradient(150deg,#4ADE80,#16A34A 62%,#15803D);
+  border-color:rgba(255,255,255,.8);color:#fff}
+.numscene{background:linear-gradient(180deg,rgba(255,243,214,.82),rgba(255,233,184,.6) 55%,rgba(217,242,220,.72));
+  border:1.5px solid rgba(255,255,255,.9);
+  box-shadow:inset 0 1.5px 0 #fff,0 18px 38px rgba(120,90,20,.14)}
+
+/* listen + main buttons: clear, shiny, easy to find */
+.hearbtn{background:linear-gradient(140deg,#38BDF8,#2E9BF0 45%,#7C3AED);color:#fff;
+  border:1.5px solid rgba(255,255,255,.75);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.75),0 5px 0 #4C1D95,0 14px 28px rgba(76,29,149,.32);
+  text-shadow:0 1px 3px rgba(20,10,50,.3)}
+.hearbtn:active{transform:translateY(3px);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.75),0 2px 0 #4C1D95}
+.bigbtn{background:linear-gradient(145deg,#FF8A75,#F0513A 55%,#D63A2A);
+  border:1.5px solid rgba(255,255,255,.7);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 6px 0 #9E2A1D,0 16px 32px rgba(214,58,42,.32)}
+.colorbtn{background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(239,233,255,.62));
+  border:2px solid rgba(124,58,237,.55);
+  box-shadow:inset 0 1.5px 0 #fff,0 10px 22px rgba(109,40,217,.16)}
+.letter-nav .stepbtn.prev{background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,255,255,.5));
+  border:1.5px solid rgba(255,255,255,.92);
+  box-shadow:inset 0 1.5px 0 #fff,0 12px 26px rgba(90,70,20,.14)}
+.letter-nav .stepbtn.next{background:linear-gradient(145deg,#FF8A75,#F0513A 55%,#D63A2A);
+  border:1.5px solid rgba(255,255,255,.7);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 6px 0 #9E2A1D,0 16px 32px rgba(214,58,42,.3)}
+.progress{background:rgba(255,255,255,.72);
+  box-shadow:inset 0 2px 6px rgba(90,70,20,.18)}
+.progress i{background:linear-gradient(90deg,#FFD34D,#FFC21F,#F59E0B)}
+
+/* bottom bar: frosted glass, Home stays big gold */
+.bottomnav{background:linear-gradient(135deg,rgba(255,255,255,.84),rgba(255,243,214,.62) 55%,rgba(219,234,254,.7));
+  -webkit-backdrop-filter:blur(16px) saturate(1.55);backdrop-filter:blur(16px) saturate(1.55);
+  border:1.5px solid rgba(255,255,255,.92);
+  box-shadow:inset 0 1.5px 0 #fff,0 20px 44px rgba(30,42,70,.30)}
+.bottomnav .bn-back{background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(239,233,255,.68));
+  border:1.5px solid rgba(255,255,255,.92);
+  box-shadow:inset 0 1.5px 0 #fff,0 10px 22px rgba(109,40,217,.16)}
+.bottomnav .bn-home{background:linear-gradient(150deg,#FFD34D,#FFC21F 52%,#F59E0B);
+  border:2px solid rgba(255,255,255,.85);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),0 5px 0 #B45309,0 16px 34px rgba(245,158,11,.55)}
+.bottomnav .bn-next{background:linear-gradient(145deg,#FF8A75,#F0513A 55%,#D63A2A);
+  border:1.5px solid rgba(255,255,255,.7);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 5px 0 #9E2A1D,0 14px 30px rgba(214,58,42,.34)}
+
+/* writing board + footer + teacher stage keep their tools, glass skin */
+.board-wrap{border:3px solid rgba(255,255,255,.92);
+  box-shadow:inset 0 1.5px 0 #fff,0 18px 38px rgba(90,70,20,.16)}
+.scrollgrip{background:linear-gradient(135deg,rgba(255,243,214,.94),rgba(255,214,90,.62));
+  border:1.5px solid rgba(255,255,255,.9);
+  box-shadow:inset 0 1.5px 0 #fff,0 8px 20px rgba(217,147,13,.2)}
+footer .trialbanner{background:linear-gradient(145deg,rgba(255,246,214,.94),rgba(255,214,90,.62) 60%,rgba(245,158,11,.42));
+  border:2.5px solid rgba(255,255,255,.9);
+  box-shadow:inset 0 1.5px 0 #fff,0 8px 0 rgba(242,217,140,.85),0 18px 38px rgba(217,147,13,.26)}
+.gatepanel{background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(255,243,214,.6));
+  border:2.5px dashed rgba(217,180,90,.85);
+  box-shadow:inset 0 1.5px 0 #fff,0 16px 34px rgba(120,90,20,.16)}
+.teach-card{background:linear-gradient(150deg,rgba(255,255,255,.94),rgba(255,247,230,.82) 56%,rgba(255,233,184,.72));
+  border-color:rgba(255,255,255,.95);
+  box-shadow:inset 0 2px 0 #fff,inset 0 -26px 44px rgba(217,147,13,.14),
+  0 2.4cqh 5cqh rgba(30,42,70,.24)}
+.teach-chapter{background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(239,233,255,.78));
+  border:1.5px solid rgba(255,255,255,.95)}
+.teach-progress{background:linear-gradient(140deg,#6D28D9,#4C1D95);
+  border:1.5px solid rgba(255,255,255,.55)}
+.teach-controls{background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,243,214,.72));
+  -webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
+  border:1.5px solid rgba(255,255,255,.92);
+  box-shadow:inset 0 1.5px 0 #fff,0 18px 40px rgba(30,42,70,.3)}
+.skel-card{background:linear-gradient(145deg,rgba(255,255,255,.84),rgba(255,255,255,.44));
+  border:1.5px solid rgba(255,255,255,.9)}
+.teacher-note{background:linear-gradient(135deg,rgba(255,243,214,.94),rgba(255,214,90,.58));
+  border:1.5px solid rgba(255,255,255,.9);
+  box-shadow:inset 0 1.5px 0 #fff,0 12px 26px rgba(217,147,13,.2)}
+@media (prefers-reduced-motion:reduce){
+  .corecard:hover,.morecard:hover,.gamecard:hover,.letterchip:hover,.opt:hover{transform:none}
+}
+/* the huge letter itself rides on a transparent glass card */
+.huge-letter{
+  background:
+    radial-gradient(420px 260px at 16% -14%,rgba(255,255,255,.98),transparent 60%),
+    linear-gradient(150deg,rgba(255,255,255,.88),rgba(255,247,230,.58) 54%,
+      color-mix(in srgb,var(--ch-soft,#EFE9FF) 54%,transparent));
+  border:2px solid rgba(255,255,255,.92);
+  -webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5);
+  box-shadow:inset 0 2px 0 #fff,inset 0 -30px 48px rgba(217,147,13,.14),
+  0 0 0 6px rgba(255,255,255,.34),0 24px 48px rgba(24,34,66,.30)}
+.revealcard{width:fit-content;max-width:94%;margin:1rem auto 0;padding:.4rem 2.2rem 1rem;
+  border-radius:30px;
+  background:linear-gradient(150deg,rgba(255,255,255,.88),rgba(255,255,255,.46) 56%,
+    color-mix(in srgb,var(--ch-soft,#EFE9FF) 54%,transparent));
+  border:1.5px solid rgba(255,255,255,.92);
+  -webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5);
+  box-shadow:inset 0 1.5px 0 #fff,0 18px 38px rgba(90,70,20,.16)}
+.revealcard:empty{display:none}
+.stretchword{display:inline-block;padding:.1em .45em .18em;border-radius:36px;
+  background:linear-gradient(150deg,rgba(255,255,255,.88),rgba(255,255,255,.46) 56%,
+    color-mix(in srgb,var(--ch-soft,#EFE9FF) 54%,transparent));
+  border:1.5px solid rgba(255,255,255,.92);
+  box-shadow:inset 0 1.5px 0 #fff,0 18px 38px rgba(90,70,20,.16)}
+.wheelhub{background:linear-gradient(150deg,#6D28D9,#4C1D95);
+  border:4px solid rgba(255,214,90,.9);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 16px 34px rgba(76,29,149,.4)}
 </style>
 </head>
 <body data-view="home">
@@ -1814,7 +2190,7 @@ function shaddahItems(){
   consLetters().forEach(function(l,i){
     [0,1,2].forEach(function(h){
       var snd=l.s[h].charAt(0)+l.s[h];
-      out.push({d:l.c+SH+[F,K,D][h],name:snd,bn:l.bs[h],sub:snd+" · "+l.bn,say:l.c+SH+[F,K,D][h],col:PALETTE[(i+h)%8]});
+      out.push({d:l.c+SH+[F,K,D][h],name:snd,bn:l.bs[h],sub:snd+" · "+l.bn,say:["أَ","إِ","أُ"][h]+l.c+SH+[F,K,D][h],col:PALETTE[(i+h)%8]});
     });
   });
   return out;
@@ -1822,9 +2198,9 @@ function shaddahItems(){
 function shaddahTanwinItems(){
   var out=[];
   consLetters().forEach(function(l,i){
-    out.push({d:l.c+SH+FT+"ا",name:l.s[0].charAt(0)+l.s[0]+"n",bn:l.bs[0]+"ন",sub:l.s[0].charAt(0)+l.s[0]+"n",say:l.c+SH+FT,col:PALETTE[i%8]});
-    out.push({d:l.c+SH+KT,name:l.s[1].charAt(0)+l.s[1]+"n",bn:l.bs[1]+"ন",sub:l.s[1].charAt(0)+l.s[1]+"n",say:l.c+SH+KT,col:PALETTE[(i+3)%8]});
-    out.push({d:l.c+SH+DT,name:l.s[2].charAt(0)+l.s[2]+"n",bn:l.bs[2]+"ন",sub:l.s[2].charAt(0)+l.s[2]+"n",say:l.c+SH+DT,col:PALETTE[(i+5)%8]});
+    out.push({d:l.c+SH+FT+"ا",name:l.s[0].charAt(0)+l.s[0]+"n",bn:l.bs[0]+"ন",sub:l.s[0].charAt(0)+l.s[0]+"n",say:"أَ"+l.c+SH+FT+"ا",col:PALETTE[i%8]});
+    out.push({d:l.c+SH+KT,name:l.s[1].charAt(0)+l.s[1]+"n",bn:l.bs[1]+"ন",sub:l.s[1].charAt(0)+l.s[1]+"n",say:"إِ"+l.c+SH+KT,col:PALETTE[(i+3)%8]});
+    out.push({d:l.c+SH+DT,name:l.s[2].charAt(0)+l.s[2]+"n",bn:l.bs[2]+"ন",sub:l.s[2].charAt(0)+l.s[2]+"n",say:"أُ"+l.c+SH+DT,col:PALETTE[(i+5)%8]});
   });
   return out;
 }
@@ -1838,7 +2214,7 @@ function maddItems(){
   return out;
 }
 function wordItems(list){
-  return list.map(function(w,i){return{d:w[0],name:w[1],bn:w[2],sub:w[2]+" · "+w[1],say:w[0],col:PALETTE[i%8],kind:w[3]||""}});
+  return list.map(function(w,i){return{d:w[0],name:w[1],bn:w[2],sub:w[2]+" · "+w[1],say:w[4]||w[0],col:PALETTE[i%8],kind:w[3]||""}});
 }
 var CHAPTERS=[
  {id:1,icon:"ا ب ت",col:"#1D4ED8",title:"Arabic Alphabet Learning",bn:"আরবি বর্ণমালা শেখা · আলিফ থেকে ইয়া",
@@ -1965,28 +2341,32 @@ var CHAPTERS=[
  {id:15,icon:"ۚ",col:"#0F766E",title:"Qur'anic Stop Signs",bn:"কুরআনের থামার চিহ্ন",
   desc:"কুরআন পড়ার সময় কোথায় থামতে হয়, কোথায় থামা যায় না — এই চিহ্নগুলো তা বলে দেয়।",
   items:function(){return[
-    {d:"م",name:"Waqf Lazim — must stop",bn:"অবশ্যই থামো",sub:"থামতেই হবে",say:"م",col:"#C62F1D"},
-    {d:"لا",name:"La — do not stop",bn:"থেমো না",sub:"থামা যাবে না",say:"لا",col:"#1D4ED8"},
-    {d:"ج",name:"Ja'iz — may stop",bn:"থামা যায়",sub:"থামলেও হয়, না থামলেও হয়",say:"ج",col:"#0F766E"},
-    {d:"صلى",name:"Wasl preferred",bn:"না থামাই ভালো",sub:"মিলিয়ে পড়া ভালো",say:"صلى",col:"#6D28D9"},
-    {d:"قلى",name:"Waqf preferred",bn:"থামাই ভালো",sub:"থেমে পড়া ভালো",say:"قلى",col:"#C2410C"},
-    {d:"∴",name:"Mu'anaqah — stop at one",bn:"একটায় থামো",sub:"দুইটার একটায় থামো",say:"وقف",col:"#BE185D"}]},
+    {d:"م",name:"Waqf Lazim — must stop",bn:"অবশ্যই থামো",sub:"থামতেই হবে",say:"وَقْفٌ لَازِم",col:"#C62F1D"},
+    {d:"لا",name:"La — do not stop",bn:"থেমো না",sub:"থামা যাবে না",say:"لَا تَقِفْ",col:"#1D4ED8"},
+    {d:"ج",name:"Ja'iz — may stop",bn:"থামা যায়",sub:"থামলেও হয়, না থামলেও হয়",say:"جَائِز",col:"#0F766E"},
+    {d:"صلى",name:"Wasl preferred",bn:"না থামাই ভালো",sub:"মিলিয়ে পড়া ভালো",say:"الْوَصْلُ أَوْلَى",col:"#6D28D9"},
+    {d:"قلى",name:"Waqf preferred",bn:"থামাই ভালো",sub:"থেমে পড়া ভালো",say:"الْوَقْفُ أَوْلَى",col:"#C2410C"},
+    {d:"∴",name:"Mu'anaqah — stop at one",bn:"একটায় থামো",sub:"দুইটার একটায় থামো",say:"وَقْفٌ",col:"#BE185D"}]},
   games:[
    {id:"cloud",icon:"☁",col:"#0369A1",label:"Cloud Signs",bn:"মেঘে চিহ্ন",desc:"মেঘে ভেসে চিহ্নগুলো চেনো।"},
    {id:"recognize",icon:"؟",col:"#C62F1D",label:"Sign Detective",bn:"চিহ্ন গোয়েন্দা",desc:"কোন চিহ্নের কী মানে, বেছে নাও।"}]},
  {id:16,icon:"٠ ١ ٢",col:"#C2410C",title:"Numbers 0–23",bn:"আরবি সংখ্যা শেখা · ٠ থেকে ٢٣",
   desc:"আরবি সংখ্যা শেখো: সিফর (٠), ওয়াহিদ (١), ইছনান (٢), ছালাছা (٣)… সংখ্যার পাথরে লাফ দাও, তারা গুনে বুদবুদ ফাটাও, হারানো সংখ্যাটা খুঁজে বের করো!",
   items:function(){
-    var names=[["sifr","সিফর"],["wahid","ওয়াহিদ"],["ithnan","ইছনান"],["thalathah","ছালাছা"],["arba'ah","আরবাআ"],
-      ["khamsah","খামসা"],["sittah","সিত্তা"],["sab'ah","সাবআ"],["thamaniyah","ছামানিয়া"],["tis'ah","তিসআ"],
-      ["'asharah","আশারা"],["ahada 'ashar","আহাদা আশার"],["ithna 'ashar","ইছনা আশার"],["thalathata 'ashar","ছালাছাতা আশার"],
-      ["arba'ata 'ashar","আরবাআতা আশার"],["khamsata 'ashar","খামসাতা আশার"],["sittata 'ashar","সিত্তাতা আশার"],
-      ["sab'ata 'ashar","সাবআতা আশার"],["thamaniyata 'ashar","ছামানিয়াতা আশার"],["tis'ata 'ashar","তিসআতা আশার"],
-      ["'ishrun","ইশরূন"],["wahid wa 'ishrun","ওয়াহিদ ওয়া ইশরূন"],["ithnan wa 'ishrun","ইছনান ওয়া ইশরূন"],
-      ["thalathah wa 'ishrun","ছালাছা ওয়া ইশরূন"]];
+    var names=[["sifr","সিফর","صِفْر"],["wahid","ওয়াহিদ","وَاحِد"],["ithnan","ইছনান","اِثْنَان"],
+      ["thalathah","ছালাছা","ثَلَاثَة"],["arba'ah","আরবাআ","أَرْبَعَة"],["khamsah","খামসা","خَمْسَة"],
+      ["sittah","সিত্তা","سِتَّة"],["sab'ah","সাবআ","سَبْعَة"],["thamaniyah","ছামানিয়া","ثَمَانِيَة"],
+      ["tis'ah","তিসআ","تِسْعَة"],["'asharah","আশারা","عَشَرَة"],["ahada 'ashar","আহাদা আশার","أَحَدَ عَشَرَ"],
+      ["ithna 'ashar","ইছনা আশার","اِثْنَا عَشَرَ"],["thalathata 'ashar","ছালাছাতা আশার","ثَلَاثَةَ عَشَرَ"],
+      ["arba'ata 'ashar","আরবাআতা আশার","أَرْبَعَةَ عَشَرَ"],["khamsata 'ashar","খামসাতা আশার","خَمْسَةَ عَشَرَ"],
+      ["sittata 'ashar","সিত্তাতা আশার","سِتَّةَ عَشَرَ"],["sab'ata 'ashar","সাবআতা আশার","سَبْعَةَ عَشَرَ"],
+      ["thamaniyata 'ashar","ছামানিয়াতা আশার","ثَمَانِيَةَ عَشَرَ"],["tis'ata 'ashar","তিসআতা আশার","تِسْعَةَ عَشَرَ"],
+      ["'ishrun","ইশরূন","عِشْرُون"],["wahid wa 'ishrun","ওয়াহিদ ওয়া ইশরূন","وَاحِدٌ وَعِشْرُون"],
+      ["ithnan wa 'ishrun","ইছনান ওয়া ইশরূন","اِثْنَانِ وَعِشْرُون"],
+      ["thalathah wa 'ishrun","ছালাছা ওয়া ইশরূন","ثَلَاثَةٌ وَعِشْرُون"]];
     var digits="٠١٢٣٤٥٦٧٨٩";
     function arNum(n){return String(n).split("").map(function(ch){return digits[+ch]}).join("")}
-    return names.map(function(nm,i){return{d:arNum(i),name:i+" — "+nm[0],bn:nm[1],sub:nm[1]+" · "+i,say:nm[0],col:PALETTE[i%8]}});
+    return names.map(function(nm,i){return{d:arNum(i),name:i+" — "+nm[0],bn:nm[1],sub:nm[1]+" · "+i,say:nm[2],col:PALETTE[i%8]}});
   },
   games:[
    {id:"cloud",icon:"٥",col:"#0369A1",label:"Big Numbers",bn:"বড় সংখ্যা দেখো",desc:"মেঘ, গাড়ি, হাতি দিয়ে বড় বড় সংখ্যা আসবে — ٠ থেকে ٢৩।"},
@@ -2038,7 +2418,7 @@ CHAPTERS.push(
   items:function(){return wordItems([
     ["أَ","hamzah above — a","আলিফের উপরে হামযা — আ"],["إِ","hamzah below — i","আলিফের নিচে হামযা — ই"],
     ["ؤُ","hamzah on Waw — u","ওয়াওয়ের উপরে হামযা — উ"],["ئِ","hamzah on Ya — i","ইয়ার উপরে হামযা — ই"],
-    ["ءْ","hamzah alone","একা হামযা"],["أَسَدٌ","asadun — lion","সিংহ"],["أَمْرٌ","amrun — command","আদেশ"],
+    ["ءْ","hamzah alone","একা হামযা","","هَمْزَة"],["أَسَدٌ","asadun — lion","সিংহ"],["أَمْرٌ","amrun — command","আদেশ"],
     ["إِيمَانٌ","imanun — faith","ঈমান"],["إِسْلَامٌ","islamun — Islam","ইসলাম"],["سُؤَالٌ","su'alun — question","প্রশ্ন"],
     ["مُؤْمِنٌ","mu'minun — believer","মুমিন"],["بِئْرٌ","bi'run — well","কূপ"],["شَيْءٌ","shay'un — thing","জিনিস"],
     ["جَاءَ","ja'a — he came","সে এলো"],["بَدَأَ","bada'a — he began","সে শুরু করলো"],["رَأْسٌ","ra'sun — head","মাথা"],
@@ -2208,10 +2588,10 @@ CHAPTERS.push(
   items:function(){return wordItems([
     ["ٱلرَّحْمَٰنِ","small Alif — ar-rahman","ছোট আলিফ — আর-রহমান"],["هَٰذَا","hadha — this","এটি"],
     ["ذَٰلِكَ","dhalika — that","সেটি"],["لَهُۥ","small Waw — lahu","ছোট ওয়াও — তাঁর জন্য"],
-    ["بِهِۦ","small Ya — bihi","ছোট ইয়া — তা দিয়ে"],["ٱ","hamzat wasl sign","ওয়াসলের চিহ্ন"],
+    ["بِهِۦ","small Ya — bihi","ছোট ইয়া — তা দিয়ে"],["ٱ","hamzat wasl sign","ওয়াসলের চিহ্ন","","هَمْزَةُ الْوَصْل"],
     ["مَآءٌ","madd sign — ma'un","মাদ্দের চিহ্ন — পানি"],["أُو۟لَٰٓئِكَ","ula'ika — those","তারা"],
-    ["يَٰٓأَيُّهَا","ya ayyuha — O you","হে"],["۞","hizb sign","হিযবের চিহ্ন"],
-    ["۩","sajdah sign","সিজদার চিহ্ন"],["ۛ","three dots — stop at one","তিন ফোঁটা — একটায় থামো"]])},
+    ["يَٰٓأَيُّهَا","ya ayyuha — O you","হে"],["۞","hizb sign","হিযবের চিহ্ন","","عَلَامَةُ الْحِزْب"],
+    ["۩","sajdah sign","সিজদার চিহ্ন","","عَلَامَةُ السَّجْدَة"],["ۛ","three dots — stop at one","তিন ফোঁটা — একটায় থামো","","وَقْفٌ"]])},
   games:stdGames("match")}
 );
 /* sparse chapters get the book's full example sets */
@@ -2274,17 +2654,17 @@ chapterById(14).items=function(){return wordItems([
   ["بَحْرٌ","bahrun — sea","সাগর"],["نَهْرٌ","nahrun — river","নদী"],
   ["جَبَلٌ","jabalun — mountain","পাহাড়"],["طَرِيقٌ","tariqun — road","রাস্তা"]])};
 chapterById(15).items=function(){return[
-  {d:"م",name:"Waqf Lazim — must stop",bn:"অবশ্যই থামো",sub:"থামতেই হবে",say:"م",col:"#C62F1D"},
-  {d:"لا",name:"La — do not stop",bn:"থেমো না",sub:"থামা যাবে না",say:"لا",col:"#1D4ED8"},
-  {d:"ج",name:"Ja'iz — may stop",bn:"থামা যায়",sub:"থামলেও হয়, না থামলেও হয়",say:"ج",col:"#0F766E"},
-  {d:"صلى",name:"Wasl preferred",bn:"না থামাই ভালো",sub:"মিলিয়ে পড়া ভালো",say:"صلى",col:"#6D28D9"},
-  {d:"قلى",name:"Waqf preferred",bn:"থামাই ভালো",sub:"থেমে পড়া ভালো",say:"قلى",col:"#C2410C"},
-  {d:"∴",name:"Mu'anaqah — stop at one",bn:"একটায় থামো",sub:"দুইটার একটায় থামো",say:"وقف",col:"#BE185D"},
-  {d:"ۖ",name:"Stop preferred sign",bn:"থামার চিহ্ন ۖ",sub:"থামা ভালো",say:"وقف",col:"#0369A1"},
-  {d:"ۗ",name:"Qala sign",bn:"থামার চিহ্ন ۗ",sub:"থামাই ভালো",say:"قلى",col:"#92400E"},
-  {d:"ۘ",name:"Must stop sign",bn:"থামার চিহ্ন ۘ",sub:"অবশ্যই থামো",say:"م",col:"#9F1239"},
-  {d:"ۙ",name:"Do not stop sign",bn:"থামার চিহ্ন ۙ",sub:"থেমো না",say:"لا",col:"#3730A3"},
-  {d:"س",name:"Saktah — short pause",bn:"সাকতা",sub:"শ্বাস না নিয়ে একটু থামো",say:"سكتة",col:"#166534"}]};
+  {d:"م",name:"Waqf Lazim — must stop",bn:"অবশ্যই থামো",sub:"থামতেই হবে",say:"وَقْفٌ لَازِم",col:"#C62F1D"},
+  {d:"لا",name:"La — do not stop",bn:"থেমো না",sub:"থামা যাবে না",say:"لَا تَقِفْ",col:"#1D4ED8"},
+  {d:"ج",name:"Ja'iz — may stop",bn:"থামা যায়",sub:"থামলেও হয়, না থামলেও হয়",say:"جَائِز",col:"#0F766E"},
+  {d:"صلى",name:"Wasl preferred",bn:"না থামাই ভালো",sub:"মিলিয়ে পড়া ভালো",say:"الْوَصْلُ أَوْلَى",col:"#6D28D9"},
+  {d:"قلى",name:"Waqf preferred",bn:"থামাই ভালো",sub:"থেমে পড়া ভালো",say:"الْوَقْفُ أَوْلَى",col:"#C2410C"},
+  {d:"∴",name:"Mu'anaqah — stop at one",bn:"একটায় থামো",sub:"দুইটার একটায় থামো",say:"وَقْفٌ",col:"#BE185D"},
+  {d:"ۖ",name:"Stop preferred sign",bn:"থামার চিহ্ন ۖ",sub:"থামা ভালো",say:"وَقْفٌ",col:"#0369A1"},
+  {d:"ۗ",name:"Qala sign",bn:"থামার চিহ্ন ۗ",sub:"থামাই ভালো",say:"الْوَقْفُ أَوْلَى",col:"#92400E"},
+  {d:"ۘ",name:"Must stop sign",bn:"থামার চিহ্ন ۘ",sub:"অবশ্যই থামো",say:"وَقْفٌ لَازِم",col:"#9F1239"},
+  {d:"ۙ",name:"Do not stop sign",bn:"থামার চিহ্ন ۙ",sub:"থেমো না",say:"لَا تَقِفْ",col:"#3730A3"},
+  {d:"س",name:"Saktah — short pause",bn:"সাকতা",sub:"শ্বাস না নিয়ে একটু থামো",say:"سَكْتَة",col:"#166534"}]};
 /* book order: 1 letters, shapes, hamzah, maddudah/maqsurah, harakat,
    fathah+words, kasrah+words, dammah+words, mixed, sukoon+words, tanwin+words,
    shaddah+words, shaddah+tanwin, two shaddahs, wasl/qat, madd+words,
@@ -2445,16 +2825,69 @@ function sample(a,n){return shuffle(a).slice(0,Math.min(n,a.length))}
 function later(fn,ms){var t=setTimeout(fn,ms);state.timers.push(t);return t}
 function clearTimers(){state.timers.forEach(function(t){clearTimeout(t);clearInterval(t)});state.timers=[]}
 var lastBeepAt=0;
+/* Clear Arabic voice: always speak the Arabic text itself (never a
+   transliteration), with the best Arabic voice on the device, slowly.
+   Voices often load late on phones — wait for them instead of letting
+   a Bengali/English voice garble the Arabic (বা উ তা উন…). */
+var arVoice=null;
+function pickArabicVoice(){
+  if(!("speechSynthesis"in window))return null;
+  var vs=speechSynthesis.getVoices().filter(function(v){return /^ar($|[-_])/i.test(v.lang||"")});
+  if(!vs.length)return null;
+  function score(v){
+    var lang=(v.lang||"").toLowerCase(),name=(v.name||"").toLowerCase(),sc=20;
+    if(lang==="ar-sa")sc+=60;else if(lang==="ar-eg")sc+=45;else if(lang.indexOf("ar-")===0)sc+=30;
+    if(/google/.test(name))sc+=25;
+    if(/natural|neural|premium|enhanced/.test(name))sc+=18;
+    if(/salma|hoda|tarik|amira|majed|laila|zeina/.test(name))sc+=10;
+    if(v.localService)sc+=4;
+    return sc;
+  }
+  vs.sort(function(a,b){return score(b)-score(a)});
+  arVoice=vs[0];return arVoice;
+}
+if("speechSynthesis"in window){
+  pickArabicVoice();
+  if(speechSynthesis.addEventListener)
+    speechSynthesis.addEventListener("voiceschanged",pickArabicVoice);
+  else speechSynthesis.onvoiceschanged=pickArabicVoice;
+}
+function clearArabicText(text){
+  var t=String(text||"").replace(/\u0640/g,"").replace(/\s+/g," ").trim();
+  /* One short syllable (بَ بِ بُ بًا بَا أَ ؤُ …) is said twice, slowly,
+     so the voice gives the true short sound instead of turning it
+     into the letter's long name. */
+  if(/^[\u0621-\u064A](?:[\u064B-\u0652\u0670]+[اوي]?)?$/.test(t))return t+"، "+t;
+  return t;
+}
 function speak(text){
   if(!state.sound||!("speechSynthesis"in window))return;
+  var clean=clearArabicText(text);
+  if(!clean)return;
   var wait=Math.max(0,620-(Date.now()-lastBeepAt));
-  var run=function(){
+  var run=function(retry){
     if(!state.sound)return;
-    try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang="ar-SA";u.rate=.7;
-      var vs=speechSynthesis.getVoices().filter(function(v){return /^ar/i.test(v.lang)});
-      if(vs.length)u.voice=vs[0];speechSynthesis.speak(u)}catch(e){}
+    var voice=arVoice||pickArabicVoice();
+    if(!voice&&!retry&&speechSynthesis.getVoices().length===0){
+      setTimeout(function(){run(true)},350);return;
+    }
+    try{
+      var wasSpeaking=speechSynthesis.speaking||speechSynthesis.pending;
+      speechSynthesis.cancel();
+      var sayNow=function(){
+        if(!state.sound)return;
+        var u=new SpeechSynthesisUtterance(clean);
+        u.lang=voice?voice.lang:"ar-SA";
+        if(voice)u.voice=voice;
+        var words=clean.split(" ").length;
+        u.rate=words<=2?0.58:(words<=4?0.66:0.74);
+        u.pitch=1;u.volume=1;
+        speechSynthesis.speak(u);
+      };
+      if(wasSpeaking)setTimeout(sayNow,70);else sayNow();
+    }catch(e){}
   };
-  if(wait>40)setTimeout(run,wait);else run();
+  if(wait>40)setTimeout(function(){run(false)},wait);else run(false);
 }
 var audioCtx=null;
 function beep(good){
@@ -2961,12 +3394,12 @@ function renderChapter(){
   document.body.setAttribute("data-view","chapter");applyTheme(c.id);
   var chips=items.map(function(it,i){
     return '<button class="letterchip" data-item="'+i+'" aria-label="'+esc(it.name)+'" title="'+esc(it.name)+
-      '" style="background:color-mix(in srgb,'+it.col+' 13%,#fff);border-color:color-mix(in srgb,'+it.col+' 28%,#fff)">'+
+      '" style="--icol:'+it.col+'">'+
       '<span class="ar" style="color:color-mix(in srgb,'+it.col+' 70%,#1F2A56);font-size:'+(it.d.length>14?"1.05rem":it.d.length>8?"1.45rem":it.d.length>4?"1.9rem":"2.5rem")+'">'+itemHTML(it)+"</span><small>"+esc(itemName(it))+"</small></button>";
   }).join("");
   var gameCards=c.games.map(function(g){
     var d=gameDisplay(g);
-    return '<button class="gamecard" data-game="'+g.id+'">'+
+    return '<button class="gamecard" data-game="'+g.id+'" style="--gcol:'+g.col+'">'+
       '<span class="gicon" style="background:linear-gradient(140deg,color-mix(in srgb,'+g.col+' 68%,#141B3D),'+g.col+')" aria-hidden="true">'+esc(d.icon)+"</span>"+
       '<span><h3>'+esc(d.label)+"</h3>"+
       '<span class="gbn">'+esc(T(d.bn,d.label))+"</span>"+
@@ -2975,9 +3408,9 @@ function renderChapter(){
   var harakatCards="";
   if(c.id===2){
     harakatCards='<div class="harakat-cards">'+
-    '<div class="hcard" style="background:#FFE3DC"><span class="ar" style="color:#C62F1D">ب'+F+'</span><h3>'+T("ফাতহা · Fathah","Fathah")+"</h3><p>"+T("হরফের উপরে ছোট দাগ<br>আওয়াজ: আ — বা, তা, ছা","A small dash above the letter<br>Sound: a — ba, ta, tha")+"</p></div>"+
-    '<div class="hcard" style="background:#DCEEFF"><span class="ar" style="color:#0369A1">ب'+K+'</span><h3>'+T("কাসরা · Kasrah","Kasrah")+"</h3><p>"+T("হরফের নিচে ছোট দাগ<br>আওয়াজ: ই — বি, তি, ছি","A small dash below the letter<br>Sound: i — bi, ti, thi")+"</p></div>"+
-    '<div class="hcard" style="background:#EFE9FF"><span class="ar" style="color:#5B21B6">ب'+D+'</span><h3>'+T("দাম্মা · Dammah","Dammah")+"</h3><p>"+T("হরফের উপরে ছোট ওয়াও<br>আওয়াজ: উ — বু, তু, ছু","A tiny Waw above the letter<br>Sound: u — bu, tu, thu")+"</p></div></div>";
+    '<div class="hcard" style="--hcol:#C62F1D"><span class="ar" style="color:#C62F1D">ب'+F+'</span><h3>'+T("ফাতহা · Fathah","Fathah")+"</h3><p>"+T("হরফের উপরে ছোট দাগ<br>আওয়াজ: আ — বা, তা, ছা","A small dash above the letter<br>Sound: a — ba, ta, tha")+"</p></div>"+
+    '<div class="hcard" style="--hcol:#0369A1"><span class="ar" style="color:#0369A1">ب'+K+'</span><h3>'+T("কাসরা · Kasrah","Kasrah")+"</h3><p>"+T("হরফের নিচে ছোট দাগ<br>আওয়াজ: ই — বি, তি, ছি","A small dash below the letter<br>Sound: i — bi, ti, thi")+"</p></div>"+
+    '<div class="hcard" style="--hcol:#5B21B6"><span class="ar" style="color:#5B21B6">ب'+D+'</span><h3>'+T("দাম্মা · Dammah","Dammah")+"</h3><p>"+T("হরফের উপরে ছোট ওয়াও<br>আওয়াজ: উ — বু, তু, ছু","A tiny Waw above the letter<br>Sound: u — bu, tu, thu")+"</p></div></div>";
   }
   app.innerHTML=
   '<div class="headcard chapterhead"><button class="backbtn" id="backHome">← '+T("সব অধ্যায়","All chapters")+"</button>"+
@@ -2989,7 +3422,7 @@ function renderChapter(){
   harakatCards+
   '<h2 class="section-title">'+T("খেলা বেছে নাও","Choose a game")+"</h2>"+
   '<div class="gamegrid">'+gameCards+"</div>"+
-  '<div style="margin-top:1rem"><button class="gamecard" id="writeCardBtn" style="border-bottom-color:#7C3AED">'+
+  '<div style="margin-top:1rem"><button class="gamecard" id="writeCardBtn" style="--gcol:#7C3AED">'+
   '<span class="gicon" style="background:linear-gradient(140deg,#4C1D95,#7C3AED)" aria-hidden="true">✍</span>'+
   "<span><h3>"+T("লেখার বোর্ড","Writing Board")+"</h3>"+
   '<span class="gbn">'+T("ক্যালিগ্রাফি কলমে লেখো","Write with a calligraphy pen")+"</span>"+
@@ -3847,7 +4280,7 @@ GAMES.recognize=function(stage,items){
     '<span style="font-size:.72em;color:var(--muted)">'+T("Which one is "+esc(target.name)+"?","Tap the correct one!")+"</span></h3>"+
     '<div class="center">'+hearBtn(target.say,T("শুনে বেছে নাও","Listen and choose"))+"</div>"+
     '<div class="options">'+opts.map(function(o,i){
-      return '<button class="opt" data-i="'+i+'" aria-label="'+esc(o.name)+'"><span class="ar">'+itemHTML(o)+"</span></button>"}).join("")+"</div>"+
+      return '<button class="opt" data-i="'+i+'" style="--ocol:'+o.col+'" aria-label="'+esc(o.name)+'"><span class="ar">'+itemHTML(o)+"</span></button>"}).join("")+"</div>"+
     '<div class="feedback" role="status" aria-live="polite"></div><div id="nextSlot"></div>';
     var done=false;
     stage.querySelectorAll(".opt").forEach(function(btn){
@@ -3913,7 +4346,7 @@ GAMES.balloon=function(stage,items){
     '<div class="center" style="margin-bottom:.4rem">'+hearBtn(target.say,T("শুনে বেছে নাও","Listen and choose"))+"</div>"+
     '<div class="balloonfield">'+opts.map(function(o,i){
       return '<button class="balloon" data-i="'+i+'" style="animation-delay:'+(i*.28)+'s" aria-label="'+esc(o.name)+'">'+
-      '<span class="bulb" style="background:'+o.col+'">'+esc(o.d)+'</span><span class="knot"></span><span class="string"></span></button>'}).join("")+"</div>"+
+      '<span class="bulb" style="--ocol:'+o.col+'">'+esc(o.d)+'</span><span class="knot"></span><span class="string"></span></button>'}).join("")+"</div>"+
     '<div class="feedback" role="status" aria-live="polite"></div><div id="nextSlot"></div>';
     var done=false;
     stage.querySelectorAll(".balloon").forEach(function(btn){
@@ -3944,9 +4377,9 @@ GAMES.matching=function(stage,items){
     var left=shuffle(chosen),right=shuffle(chosen),sel=null,matched=0;
     stage.innerHTML='<h3 class="prompt bn">'+T("হরফের সাথে তার নাম মেলাও!","Match each one with its name!")+"</h3>"+
     '<div class="matchgrid"><div class="matchcol">'+left.map(function(o,i){
-      return '<button class="matchcard" data-side="L" data-i="'+i+'" aria-label="'+esc(o.name)+'"><span class="ar">'+esc(o.d)+"</span></button>"}).join("")+
+      return '<button class="matchcard" data-side="L" data-i="'+i+'" style="--ocol:'+o.col+'" aria-label="'+esc(o.name)+'"><span class="ar">'+esc(o.d)+"</span></button>"}).join("")+
     '</div><div class="matchcol">'+right.map(function(o,i){
-      return '<button class="matchcard bn" data-side="R" data-i="'+i+'">'+esc(itemName(o))+"</button>"}).join("")+
+      return '<button class="matchcard bn" data-side="R" data-i="'+i+'" style="--ocol:'+o.col+'">'+esc(itemName(o))+"</button>"}).join("")+
     '</div></div><div class="feedback" role="status" aria-live="polite"></div><div id="nextSlot"></div>';
     stage.querySelectorAll(".matchcard").forEach(function(btn){
       btn.addEventListener("click",function(){
@@ -3984,8 +4417,8 @@ GAMES.boxes=function(stage,items){
     '<div class="boxgrid">'+chosen.map(function(o,i){
       return '<button class="giftbox" data-i="'+i+'" aria-label="'+esc(T("বাক্স খোলো","Open the box"))+'">'+
       '<span class="prize" style="color:'+o.col+'">'+esc(o.d)+"</span>"+
-      '<span class="boxlid" style="background:'+o.col+'"></span><span class="ribbon"></span>'+
-      '<span class="boxbody" style="background:'+o.col+'"></span><span class="qmark">?</span>'+
+      '<span class="boxlid" style="--ocol:'+o.col+'"></span><span class="ribbon"></span>'+
+      '<span class="boxbody" style="--ocol:'+o.col+'"></span><span class="qmark">?</span>'+
       '<span class="prizename bn">'+esc(itemName(o))+"</span></button>"}).join("")+"</div>"+
     '<div class="feedback" role="status" aria-live="polite"></div><div id="nextSlot"></div>';
     stage.querySelectorAll(".giftbox").forEach(function(btn){
@@ -4050,7 +4483,7 @@ GAMES.counting=function(stage,items){
     stage.innerHTML='<h3 class="prompt bn">তারা গুনো — কয়টা তারা? <span style="color:var(--muted);font-size:.75em">★ '+score+"</span></h3>"+
     '<div class="countfield">'+stars+"</div>"+
     '<div class="options">'+opts.map(function(o,i){
-      return '<button class="opt" data-i="'+i+'"><span class="ar" style="color:'+o.col+'">'+esc(o.d)+"</span><small>"+esc(o.bn)+"</small></button>"}).join("")+"</div>"+
+      return '<button class="opt" data-i="'+i+'" style="--ocol:'+o.col+'"><span class="ar" style="color:'+o.col+'">'+esc(o.d)+"</span><small>"+esc(o.bn)+"</small></button>"}).join("")+"</div>"+
     '<div class="feedback" role="status" aria-live="polite"></div><div id="nextSlot"></div>';
     var done=false;
     stage.querySelectorAll(".opt").forEach(function(btn){
@@ -4108,7 +4541,7 @@ GAMES.numpath=function(stage,items){
     '<div class="numscene"><div class="center" style="font-weight:800;font-size:1.2rem">'+
     (next<items.length?T("এবার: ","Now: ")+'<span class="ar" style="font-size:1.7em;color:var(--purple)">'+esc(items[next].d)+"</span> "+esc(itemName(items[next])):"")+"</div>"+
     '<div class="numpath">'+items.map(function(o,i){
-      return '<button class="numstone'+(i<next?" done":i===next?" next-hint":"")+'" data-i="'+i+'" style="border-color:'+(i<next?"#15803d":o.col)+'" aria-label="'+esc(o.name)+'">'+esc(o.d)+"</button>"}).join("")+"</div>"+
+      return '<button class="numstone'+(i<next?" done":i===next?" next-hint":"")+'" data-i="'+i+'" style="--ocol:'+o.col+'" aria-label="'+esc(o.name)+'">'+esc(o.d)+"</button>"}).join("")+"</div>"+
     '<div class="progress"><i style="width:'+Math.round(next/items.length*100)+'%"></i></div></div>'+
     '<div class="feedback" role="status" aria-live="polite"></div><div id="nextSlot"></div>';
     stage.querySelectorAll(".numstone").forEach(function(btn){
@@ -4146,7 +4579,7 @@ GAMES.countbubbles=function(stage,items){
       ' <span style="color:var(--muted);font-size:.75em">★ '+score+"</span></h3>"+
     '<div class="numscene"><div class="countfield">'+stars+"</div>"+
     '<div class="bubblefield">'+opts.map(function(o,i){
-      return '<button class="numbubble" data-i="'+i+'" style="background:'+o.col+';animation-delay:'+(i*.3)+'s" aria-label="'+esc(o.name)+'">'+esc(o.d)+"</button>"}).join("")+"</div></div>"+
+      return '<button class="numbubble" data-i="'+i+'" style="--ocol:'+o.col+';animation-delay:'+(i*.3)+'s" aria-label="'+esc(o.name)+'">'+esc(o.d)+"</button>"}).join("")+"</div></div>"+
     '<div class="feedback" role="status" aria-live="polite"></div><div id="nextSlot"></div>';
     var done=false;
     stage.querySelectorAll(".numbubble").forEach(function(btn){
@@ -4184,9 +4617,9 @@ GAMES.missingnum=function(stage,items){
       ' <span style="color:var(--muted);font-size:.75em">★ '+score+"</span></h3>"+
     '<div class="numscene"><div class="seqrow" dir="ltr">'+seq.map(function(o,i){
       return i===miss?'<div class="seqcard mystery">؟</div>'
-        :'<div class="seqcard" style="color:'+o.col+'">'+esc(o.d)+"</div>"}).join("")+"</div>"+
+        :'<div class="seqcard" style="--ocol:'+o.col+';color:'+o.col+'">'+esc(o.d)+"</div>"}).join("")+"</div>"+
     '<div class="bubblefield">'+opts.map(function(o,i){
-      return '<button class="numbubble" data-i="'+i+'" style="background:'+o.col+';animation-delay:'+(i*.3)+'s" aria-label="'+esc(o.name)+'">'+esc(o.d)+"</button>"}).join("")+"</div></div>"+
+      return '<button class="numbubble" data-i="'+i+'" style="--ocol:'+o.col+';animation-delay:'+(i*.3)+'s" aria-label="'+esc(o.name)+'">'+esc(o.d)+"</button>"}).join("")+"</div></div>"+
     '<div class="feedback" role="status" aria-live="polite"></div><div id="nextSlot"></div>';
     var done=false;
     stage.querySelectorAll(".numbubble").forEach(function(btn){
