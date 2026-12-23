@@ -453,13 +453,12 @@
         .pay-hist-row.student>.btn{align-self:flex-start}
         main h2{font-size:23px}
       }
-      /* Fun runaway button on login screen (extra only — Log in never moves) */
-      .catch-arena{position:relative;height:96px;margin-top:16px;border:1.5px dashed var(--line,#d8dee6);border-radius:14px;overflow:hidden;background:rgba(255,193,7,.06)}
-      .catch-btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transition:left .22s ease,top .22s ease;white-space:nowrap;cursor:pointer}
-      .catch-status{margin:8px 0 0;text-align:center;font-size:13px;color:var(--muted)}
-      .catch-confetti{position:absolute;width:8px;height:12px;border-radius:2px;pointer-events:none;animation:catchFall 1.1s ease-in forwards}
-      @keyframes catchFall{to{transform:translateY(110px) rotate(540deg);opacity:0}}
-      @media (prefers-reduced-motion: reduce){.catch-btn{transition:none}.catch-confetti{display:none}}
+      /* Login button playful movement: small dodge, then settles clickable */
+      #liBtn{transition:transform .28s cubic-bezier(.34,1.56,.64,1)}
+      #liBtn.dodge-left{transform:translateX(-22px) rotate(-1.5deg)}
+      #liBtn.dodge-right{transform:translateX(22px) rotate(1.5deg)}
+      #liBtn.dodge-up{transform:translateY(-10px) scale(1.02)}
+      @media (prefers-reduced-motion: reduce){#liBtn{transition:none;transform:none!important}}
 
     </style>
   </head>
@@ -496,10 +495,6 @@
           <button class="btn block" type="submit" id="liBtn">Log in</button>
           <p class="meta" style="margin:12px 0 0;text-align:center"><a href="#" id="forgotLink">Forgot password?</a></p>
         </form>
-        <div class="catch-arena" id="catchArena">
-          <button type="button" class="btn gold catch-btn" id="catchBtn">আমাকে ধরো! 😄</button>
-        </div>
-        <p class="catch-status" id="catchStatus" aria-live="polite">মাউস নিলেই পালাবে — ধরতে পারো কিনা দেখো!</p>
 
         <form id="signupForm" class="hidden" autocomplete="on">
           <label class="f"><span>Full name</span><input type="text" id="suName" required autocomplete="name" placeholder="Your full name" /></label>
@@ -3694,45 +3689,25 @@ function openAttendance(sessionId){
     toast("Attendance saved.");
   };
 }
-/* Fun runaway button (login screen extra; real Log in button untouched) */
+/* Login button movement: dodges mouse 3 times max, then settles and stays clickable.
+   Touch/keyboard unaffected; reduced-motion disables it. */
 (function(){
-  const arena=document.getElementById("catchArena"),btn=document.getElementById("catchBtn"),status=document.getElementById("catchStatus");
-  if(!arena||!btn)return;
-  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const taunts=["হে হে! 😜","আরেকটু! 🏃","ধরতে পারলে না! 😄","এই তো কাছাকাছি! 👀","ক্লান্ত হয়ে গেছি… এবার ধরো! 😅"];
-  let dodges=0,caught=false;
-  const showCatch=show=>{arena.style.display=show?"":"none";status.style.display=show?"":"none";};
-  document.getElementById("tabSignup")?.addEventListener("click",()=>showCatch(false));
-  document.getElementById("tabLogin")?.addEventListener("click",()=>showCatch(true));
+  const btn=document.getElementById("liBtn");
+  if(!btn)return;
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const moves=["dodge-left","dodge-right","dodge-up"];
+  let dodges=0,timer=null;
   btn.addEventListener("pointerenter",e=>{
-    if(caught||reduced||dodges>=5)return;
     if(e.pointerType!=="mouse"&&e.pointerType!=="pen")return;
-    const a=arena.getBoundingClientRect(),b=btn.getBoundingClientRect();
-    const maxX=Math.max(0,a.width-b.width-8),maxY=Math.max(0,a.height-b.height-8);
-    btn.style.left=(4+Math.random()*maxX)+"px";
-    btn.style.top=(4+Math.random()*maxY)+"px";
-    btn.style.transform="none";
-    status.textContent=taunts[dodges]+" ("+(dodges+1)+" বার পালালো"+(dodges<4?" — আর "+(4-dodges)+" বার!)":")");
+    if(dodges>=3||btn.disabled)return;
+    btn.classList.remove(...moves);
+    void btn.offsetWidth;
+    btn.classList.add(moves[dodges]);
     dodges++;
+    clearTimeout(timer);
+    timer=setTimeout(()=>btn.classList.remove(...moves),650);
   });
-  btn.addEventListener("click",e=>{
-    if(caught)return;
-    if(e.detail!==0&&!reduced&&dodges<5&&window.matchMedia("(hover:hover) and (pointer:fine)").matches){
-      status.textContent="আগে পালানো শেষ হোক! মাউস নিয়ে তাড়া করো 😄";return;
-    }
-    caught=true;btn.textContent="ধরেছো! 🎉";
-    status.textContent="মাশাআল্লাহ! এবার উপরে Log in করে ক্লাসে যাও 📚";
-    if(!reduced){
-      const colors=["#f5b301","#0e7c66","#e4572e","#3a86ff","#8338ec"];
-      for(let i=0;i<28;i++){
-        const c=document.createElement("span");c.className="catch-confetti";
-        c.style.left=(Math.random()*96)+"%";c.style.top="-14px";
-        c.style.background=colors[i%colors.length];
-        c.style.animationDelay=(Math.random()*.35)+"s";
-        arena.appendChild(c);setTimeout(()=>c.remove(),1800);
-      }
-    }
-  });
+  btn.addEventListener("focus",()=>btn.classList.remove(...moves));
 })();
     </script>
   </body>
