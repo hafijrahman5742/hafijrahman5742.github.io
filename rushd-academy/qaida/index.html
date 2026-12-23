@@ -1619,6 +1619,47 @@ input[type=color].swatchpick{width:44px;height:44px;border-radius:50%;border:3px
   .hang-lantern{transition:none}
   .lantern-swing,.hang-lantern.swinging .lantern-swing,.lantern-halo{animation:none!important}
 }
+
+/* ===== round 3 (2026-12-23): easy scrolling + highlighted Home at
+   the bottom of every page. On phones the app's own bottom tab bar
+   sits over the page, so fixed bottom bars and the last bit of page
+   content need real clearance above it — otherwise the last row of
+   buttons is cut off and no amount of scrolling can reach it. ===== */
+:root{--clear-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+@media(max-width:860px){
+  :root{--clear-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 68px)}
+}
+button,a,input,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{padding-bottom:calc(var(--clear-bottom) + 22px)}
+body[data-view="chapter"],body[data-view="game"],body[data-view="write"]{
+  padding-bottom:calc(var(--clear-bottom) + 116px)}
+.bottomnav{bottom:calc(10px + var(--clear-bottom))}
+.bottomnav button{min-height:58px}
+.bottomnav .bn-home{flex:1.12;background:linear-gradient(140deg,#FFC21F,#F59E0B);
+  color:#4A3200;font-size:clamp(1.14rem,4vw,1.32rem);
+  border:2.5px solid #FFE9A8;
+  box-shadow:0 5px 0 #B45309,0 12px 26px rgba(245,158,11,.5)}
+.bottomnav .bn-home:active{transform:translateY(3px);box-shadow:0 2px 0 #B45309}
+.teach-controls{bottom:calc(10px + var(--clear-bottom))}
+.teach-controls button.thome{background:linear-gradient(140deg,#FFC21F,#F59E0B);
+  color:#4A3200;box-shadow:0 4px 0 #B45309}
+.teach-stage.focus-on .teach-controls{opacity:.92}
+/* a slim strip under a drawing board that always scrolls the page,
+   so a finger starting on the board is never trapped there */
+.scrollgrip{display:flex;align-items:center;justify-content:center;gap:.5rem;
+  min-height:34px;margin-top:.45rem;border-radius:999px;background:#FFF3D6;
+  color:#7A5200;font-weight:800;font-size:.95rem;touch-action:pan-y;user-select:none}
+@media(max-width:640px){
+  .board-wrap{height:min(44dvh,540px);min-height:290px}
+}
+@media (max-aspect-ratio:3/4){
+  .teach-controls{gap:.4rem;padding:.5rem;bottom:calc(8px + var(--clear-bottom))}
+  .teach-controls button{font-size:14px;padding:.5rem .35rem;min-height:48px;
+    flex:1 1 17%;white-space:nowrap}
+  .teach-controls button.tstep{flex:1 1 42%;font-size:17px}
+  .teach-main{padding-bottom:calc(192px + var(--clear-bottom))}
+  .teach-carrier{bottom:calc(192px + var(--clear-bottom))}
+}
 </style>
 </head>
 <body data-view="home">
@@ -1698,6 +1739,7 @@ input[type=color].swatchpick{width:44px;height:44px;border-radius:50%;border:3px
       <button id="tWrite">✍ লেখো</button>
       <button id="tBlank" aria-pressed="false" aria-label="Hide the letter / হরফ লুকাও">🙈 লুকাও</button>
       <button id="tFull" aria-label="Fullscreen">⛶</button>
+      <button id="tHome" class="thome" aria-label="Home / হোম">⌂ হোম</button>
       <button id="tExit" class="exit">✕ বের হও</button>
     </div>
     <div class="teach-blank" id="teachBlank">
@@ -2898,7 +2940,7 @@ function bnNum(n){return String(n).replace(/[0-9]/g,function(d){return "০১�
    always one tap away, no scrolling back to the top */
 function bottomNavHTML(backLabel,showHome,nextLabel){
   return '<nav class="bottomnav" aria-label="'+T("পেজ বদলাও","Page navigation")+'">'+
-  '<button class="bn-back" id="bnBack">← '+esc(backLabel)+"</button>"+
+  (backLabel?'<button class="bn-back" id="bnBack">← '+esc(backLabel)+"</button>":"")+
   (showHome?'<button class="bn-home" id="bnHome">⌂ '+T("হোম","Home")+"</button>":"")+
   (nextLabel?'<button class="bn-next" id="bnNext">'+esc(nextLabel)+" →</button>":"")+
   "</nav>";
@@ -2954,7 +2996,7 @@ function renderChapter(){
   '<span class="gdesc" style="display:block">'+T("রঙিন কলম, ক্যালিগ্রাফি, মুছনি, undo/redo — যেকোনো হরফ নিজে লিখে শেখাও।","Colour pens, calligraphy, eraser, undo/redo — write any letter yourself.")+"</span></span></button></div>"+
   '<h2 class="section-title">'+T("সবগুলো একসাথে","All of them")+" · "+items.length+"</h2>"+
   '<div class="lettergrid">'+chips+"</div>"+
-  bottomNavHTML(T("ফিরে যাও","Back"),false,
+  bottomNavHTML(T("ফিরে যাও","Back"),true,
     CHAPTERS[CHAPTERS.indexOf(c)+1]?T("পরের অধ্যায়","Next chapter"):null);
   $("#backHome").addEventListener("click",function(){
     var btn=this;
@@ -3722,6 +3764,7 @@ GAMES.writing=function(stage,items,startIndex){
       '<div class="navrow" style="margin-top:.5rem"><button class="bigbtn" id="replayBtn">↻ '+T("আবার দেখাও","Show again")+"</button>"+hearBtn(it.say)+"</div></div>"+
     '<div class="writebox"><h4 class="bn">'+T("নিজে লেখো","Trace it yourself")+"</h4>"+
       '<canvas class="trace" id="traceCanvas" width="640" height="560"></canvas>'+
+      '<div class="scrollgrip" aria-hidden="true">⌄ '+T("এখানে ধরে স্ক্রল করো","Drag here to scroll")+" ⌄</div>"+
       '<div class="navrow" style="margin-top:.5rem"><button class="colorbtn" id="clearBtn">'+T("মুছে ফেলো","Clear")+"</button>"+
       '<button class="bigbtn" id="doneBtn">'+T("হয়ে গেছে ★","Done ★")+"</button></div></div></div>"+
     '<div class="feedback" role="status" aria-live="polite"></div>'+
@@ -4210,6 +4253,7 @@ function renderWrite(guideText){
     '<div class="board-guide" id="boardGuide" lang="ar">'+esc(guide)+"</div>"+
     '<canvas id="writeCanvas" role="img" aria-label="'+T("লেখার বোর্ড — আঙুল বা মাউস দিয়ে লেখো","Writing board — draw with finger or mouse")+'"></canvas>'+
   "</div>"+
+  '<div class="scrollgrip" aria-hidden="true">⌄ '+T("নিচে টুলগুলো — এখানে ধরে স্ক্রল করো","Tools below — drag here to scroll")+" ⌄</div>"+
   '<div class="write-tools">'+
     '<div class="tool-row"><span class="rowlabel">'+T("কলম","Brush")+"</span>"+
       STYLES.map(function(st){
@@ -4253,7 +4297,7 @@ function renderWrite(guideText){
     '<span class="sizewrap"><input type="range" id="guideSize" min="90" max="440" value="250" aria-label="'+
     T("গাইড হরফের আকার","Guide letter size")+'"></span></div>'+
   "</section>"+
-  bottomNavHTML(T("হোমে ফিরো","Back home"),false,null);
+  bottomNavHTML(null,true,null);
   wireBottomNav(renderHome,null);
   $("#writeBack").addEventListener("click",function(){
     navigateWithLoader(renderHome,T("সব অধ্যায় লোড হচ্ছে…","Loading chapters…"),this);
@@ -4532,6 +4576,7 @@ function teachLabels(){
   $("#tSound").textContent="♪ "+T("শোনো","Listen");
   $("#tName").textContent=T("নাম","Name");
   $("#tExit").textContent="✕ "+T("বের হও","Exit");
+  $("#tHome").textContent="⌂ "+T("হোম","Home");
   $("#tBlank").textContent=teach.blank?("👁 "+T("দেখাও","Show")):("🙈 "+T("লুকাও","Hide"));
   $("#tFocus").textContent="🎯 "+T("ফোকাস","Focus");
   $("#tWrite").textContent="✍ "+T("লেখো","Write");
@@ -4544,8 +4589,8 @@ function teachLabels(){
 }
 function teachHint(){
   var h=$("#teachHint");
-  h.textContent=T("নিচের বাটনে: ◀ আগের · পরের ▶ · ♪ শোনো · নাম · 🎯 ফোকাস (শুধু শব্দটা জ্বলবে) · ✍ লেখো · 🙈 লুকাও · ✕ বের হও",
-    "Buttons below: ◀ Previous · Next ▶ · ♪ Listen · Name · 🎯 Focus (only the word stays bright) · ✍ Write · 🙈 Hide · ✕ Exit");
+  h.textContent=T("নিচের বাটনে: ◀ আগের · পরের ▶ · ♪ শোনো · নাম · 🎯 ফোকাস (শুধু শব্দটা জ্বলবে) · ✍ লেখো · 🙈 লুকাও · ⌂ হোম · ✕ বের হও",
+    "Buttons below: ◀ Previous · Next ▶ · ♪ Listen · Name · 🎯 Focus (only the word stays bright) · ✍ Write · 🙈 Hide · ⌂ Home · ✕ Exit");
   h.style.display="block";
   clearTimeout(teach.hintTimer);
   teach.hintTimer=setTimeout(function(){h.style.display="none"},5200);
@@ -4701,6 +4746,7 @@ $("#blankClear").addEventListener("click",teachClearBoard);
 })();
 $("#tFull").addEventListener("click",teachFullscreen);
 $("#tExit").addEventListener("click",closeTeach);
+$("#tHome").addEventListener("click",function(){closeTeach();renderHome()});
 $("#teachLetter").addEventListener("click",teachSpeak);
 (function(){
   var stage=$("#teachStage"),ring=$("#teachRing"),spot=$("#teachSpot");
