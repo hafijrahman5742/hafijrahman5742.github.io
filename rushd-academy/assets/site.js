@@ -409,12 +409,29 @@
           b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang')); });
         });
 
+
+        /* ---------- Turnstile verification ---------- */
+        function verifyTurnstile(form){
+          var err=form.querySelector('.ts-error');
+          function fail(m){ if(err){err.textContent=m;err.hidden=false;} if(window.turnstile)try{turnstile.reset(form.querySelector('.cf-turnstile'));}catch(e){} return false; }
+          if(err)err.hidden=true;
+          var token=(form.querySelector('[name="cf-turnstile-response"]')||{}).value;
+          if(!token) return Promise.resolve(fail('Please complete the security check above, then try again. / অনুগ্রহ করে উপরের নিরাপত্তা যাচাইটি সম্পন্ন করে আবার চেষ্টা করুন।'));
+          return fetch('/api/turnstile-verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:token})})
+            .then(function(r){return r.json().catch(function(){return{};}).then(function(d){return r.ok&&d.success===true?true:fail('Security check failed. Please try again, or message us directly on WhatsApp. / নিরাপত্তা যাচাই ব্যর্থ হয়েছে। আবার চেষ্টা করুন, অথবা সরাসরি WhatsApp-এ মেসেজ করুন।');});})
+            .catch(function(){return fail('Could not verify right now. Please check your connection and try again. / এখন যাচাই করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।');});
+        }
+
         /* ---------- Contact form → WhatsApp ---------- */
         var cf = document.getElementById('contactForm');
         if(cf) cf.addEventListener('submit', function (e) {
           e.preventDefault();
           var msg = 'Assalamu alaikum! I am ' + document.getElementById('cfName').value.trim() + '.\nTopic: ' + document.getElementById('cfTopic').value + '\n\n' + document.getElementById('cfMsg').value.trim();
-          window.open(waLink(msg), '_blank', 'noopener');
+          var win = window.open('', '_blank');
+          verifyTurnstile(cf).then(function(ok){
+            if(!ok){ if(win)win.close(); return; }
+            if(win){ win.opener=null; win.location.href=waLink(msg); } else window.open(waLink(msg), '_blank', 'noopener');
+          });
         });
 
         /* ---------- Admission form → WhatsApp ---------- */
@@ -442,6 +459,7 @@
         syncModeCards();
         if(af) af.addEventListener('submit', function (e) {
           e.preventDefault();
+          var win = window.open('', '_blank');
           var lines = [
             'Assalamu alaikum! I want admission at Rushd Academy.',
             'Course: ' + document.getElementById('afCourse').value,
@@ -460,7 +478,11 @@
           var extra = document.getElementById('afMsg').value.trim();
           if (extra) lines.push('Note: ' + extra);
           lines.push('Please book my 3 free trial classes.');
-          window.open(waLink(lines.join('\n')), '_blank', 'noopener');
+          var url = waLink(lines.join('\n'));
+          verifyTurnstile(af).then(function(ok){
+            if(!ok){ if(win)win.close(); return; }
+            if(win){ win.opener=null; win.location.href=url; } else window.open(url, '_blank', 'noopener');
+          });
         });
 
         /* ---------- Trial / admission CTAs ---------- */

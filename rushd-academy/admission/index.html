@@ -175,7 +175,7 @@
                 <label for="afMsg" data-i18n="adm.fMsg">Anything else we should know? (optional)</label>
                 <textarea id="afMsg" style="min-height:70px"></textarea>
               </div>
-              <button class="btn btn-wa" type="submit" style="margin-top:1rem" data-i18n="adm.submit">Send Admission Request on WhatsApp</button>
+              <div class="cf-turnstile" data-sitekey="0x4AAAAAAG9ZTRQE7N51-VV1" style="margin-top:1rem"></div><p class="ts-error" role="alert" hidden style="margin:.6rem 0 0;color:#b3261e;font-size:.92rem"></p><button class="btn btn-wa" type="submit" style="margin-top:1rem" data-i18n="adm.submit">Send Admission Request on WhatsApp</button>
               <p style="margin:.6rem 0 0;color:var(--muted);font-size:.88rem" data-i18n="form.waNote">This opens WhatsApp with your message ready to send — nothing is sent until you tap send there.</p>
             </form>
 
@@ -286,6 +286,6 @@
         <button type="button" id="cookie-decline">Decline</button>
       </div>
     </div>
-<script src="../assets/site.js" defer></script><script src="../assets/cookie.js" defer></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script><script src="../assets/site.js" defer></script><script src="../assets/cookie.js" defer></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){});});}</script>
 </body></html>
