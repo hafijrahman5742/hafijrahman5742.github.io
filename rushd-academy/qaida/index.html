@@ -3386,11 +3386,11 @@ function renderHome(){
   function byId(id){return CHAPTERS.filter(function(c){return c.id===id})[0]}
   app.innerHTML=
   '<section class="hero">'+
-  "<h1>"+T("খেলতে খেলতে কুরআনের হরফ শেখো!","Play & Learn Quran Letters!")+"</h1>"+
+  "<h1>"+T("মাদানী কায়দা — সব ৩৩ অধ্যায়","Madani Qaida — All 33 Chapters")+"</h1>"+
   '<p class="hero-sub">'+T("মাদানী কায়দা বইয়ের সব পাঠ — হরফের রূপ, হারাকাত, সুকূন, তানউইন, শাদ্দাহ, মাদ্দ, শব্দ ও সংখ্যা। টানো, ঘোরাও, বেলুন ফাটাও, লেখো আর তারা জেতো!",
     "Every lesson of the Madani Qaida book — letter shapes, Harakat, Sukoon, Tanwin, Shaddah, Madd, words & numbers. Drag, spin, pop balloons, trace & earn stars!")+"</p>"+
   '<div class="hero-btns"><button class="continuebtn" id="playBtn">'+T("চালিয়ে যাও: ","Continue: ")+esc(T(currentMeta.bn,currentMeta.en))+' <span aria-hidden="true">→</span></button>'+
-  '<button class="writebtn" id="writeBtn">✍ '+T("লেখার বোর্ড","Writing board")+"</button></div>"+
+  '<button class="writebtn" id="allChBtn">📖 '+T("সব ৩৩ অধ্যায় দেখো","See All 33 Chapters")+' ↓</button></div>'+
   '<div><span class="progresspill">'+progNum+'/'+CHAPTERS.length+' '+T("অধ্যায়","chapters")+
   '<span class="ptrack"><span class="pfill" style="width:'+progPct+'%"></span></span></span></div>'+
   '<span class="hero-spark" style="left:6%;top:12%;font-size:1.5rem" aria-hidden="true">✦</span>'+
@@ -3403,11 +3403,21 @@ function renderHome(){
   '<span class="hero-circle"><span id="heroLetter">أ</span></span></div>'+
   '<div><span class="hero-namepill" id="heroName">আলিফ · Alif</span></div>'+
   "</section>"+
+  '<div class="sechead" id="allChapters"><h2>📖 '+T("সব ৩৩ অধ্যায় — এখান থেকে পড়াও","All 33 Chapters — Teach From Here")+'</h2><span class="secnote">'+
+  T("মাদানী কায়দার সব পাঠ · বইয়ের ধারায় · অধ্যায়ে টিপ দিলেই হরফ, শব্দ ও অডিও","Every Madani Qaida lesson · book order · tap a chapter for letters, words & audio")+"</span></div>"+
+  '<div class="moregrid">'+moreIds.map(function(id){return moreCard(byId(id))}).join("")+"</div>"+
+  '<div class="sechead"><h2>👨‍🏫 '+T("পড়ানোর অস্ত্র — শিক্ষকের টুল","Teaching Tools — For the Teacher")+'</h2><span class="secnote">'+
+  T("শিক্ষক প্যানেল, পদ্ধতি, বই ও লেখার বোর্ড","Teacher Panel, method, book & writing board")+"</span></div>"+
+  '<div class="hubgrid">'+
+  hubCardHTML("teach","👨‍🏫","#1565C0","#E3F2FD","শিক্ষক প্যানেল","Teacher Panel","বই, অধ্যায়ের টুল, লেখা ও ছাত্রের অগ্রগতি","Books, chapter tools, writing & student progress",false)+
+  hubCardHTML("method","📚","#7C3AED","#F0E9FF","শিক্ষাদান পদ্ধতি","Teaching Method","রুশদ একাডেমিতে যেভাবে পড়ানো হয়","How Rushd Academy teaches",false)+
+  hubCardHTML("hub","📖","#0E8A6D","#D8F4EE","লার্নিং হাব — বই","Learning Hub — Book","মাদানী কায়দা বই, লেভেল অনুযায়ী পাঠ","Madani Qaida book, lessons by level",true)+
+  hubCardHTML("write","✍","#D95D0F","#FFF1E2","লেখার বোর্ড","Writing Board","ক্যালিগ্রাফি কলমে হরফ লেখো","Write letters with a calligraphy pen",true)+
+  "</div>"+
+  '<div class="sechead"><h2>🎮 '+T("গেমস","Games")+'</h2><span class="secnote">'+
+  T("খেলতে খেলতে অনুশীলন","Practice by playing")+"</span></div>"+
   '<div class="hubgrid">'+
   hubCardHTML("games","🎮","#F0513A","#FFEDEA","লার্নিং গেমস","Learning Games","৩৩ অধ্যায়ের খেলা — খেলতে খেলতে শেখো","33 chapters of games — learn by playing",true)+
-  hubCardHTML("hub","📖","#0E8A6D","#D8F4EE","লার্নিং হাব — বই","Learning Hub — Book","মাদানী কায়দা বই, লেভেল অনুযায়ী পাঠ","Madani Qaida book, lessons by level",true)+
-  hubCardHTML("method","📚","#7C3AED","#F0E9FF","শিক্ষাদান পদ্ধতি","Teaching Method","রুশদ একাডেমিতে যেভাবে পড়ানো হয়","How Rushd Academy teaches",false)+
-  hubCardHTML("write","✍","#D95D0F","#FFF1E2","লেখার বোর্ড","Writing Board","ক্যালিগ্রাফি কলমে হরফ লেখো","Write letters with a calligraphy pen",true)+
   hubCardHTML("teach","👨‍🏫","#1565C0","#E3F2FD","শিক্ষক মোড","Teacher Mode","ক্লাসে বড় হরফে পড়াও (fullscreen)","Teach with huge letters in class (fullscreen)",false)+
   hubCardHTML("login","🔐","#B45309","#FFF6D8","শিক্ষক/অভিভাবক লগইন","Teacher/Guardian Login","শীঘ্রই আসছে — ফ্রি বনাম পেইড","Coming soon — free vs paid",false)+
   "</div>"+
@@ -3444,8 +3454,8 @@ function renderHome(){
         T("অধ্যায় খুলছে…","Opening chapter…"),b);
     });
   });
-  $("#writeBtn").addEventListener("click",function(){
-    navigateWithLoader(function(){renderWrite()},T("লেখার বোর্ড খুলছে…","Opening writing board…"),this);
+  var acb=$("#allChBtn");if(acb)acb.addEventListener("click",function(){
+    var el=$("#allChapters");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
   });
   wireHubNav();
   app.querySelectorAll("[data-hubcard]").forEach(function(b){
