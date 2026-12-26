@@ -390,9 +390,18 @@ function saveProgress(){
 }
 /* ---------- page content ---------- */
 function pageSrc(n){return `pages/p-${pad(n)}.jpg`}
+const qaidaCache=new Map();
+async function qaidaURL(n){
+ if(qaidaCache.has(n))return qaidaCache.get(n);
+ // live pages are stored as base64 text (.jpg.b64); local preview has real .jpg
+ try{const r=await fetch(`pages/p-${pad(n)}.jpg.b64`);if(r.ok){const t=(await r.text()).trim();
+   const url=t.startsWith('data:')?t:'data:image/jpeg;base64,'+t;qaidaCache.set(n,url);return url}}catch(e){}
+ const url=pageSrc(n);qaidaCache.set(n,url);return url;
+}
+async function loadQaidaImg(im,n){im.src=await qaidaURL(n)}
 async function setContent(imgEl,txtEl,n){
  if(n<1||n>cur.total){imgEl.style.display='none';txtEl.style.display='block';txtEl.innerHTML='';return}
- if(cur.type==='qaida'){txtEl.style.display='none';imgEl.style.display='block';imgEl.src=pageSrc(n);return}
+ if(cur.type==='qaida'){txtEl.style.display='none';imgEl.style.display='block';const token='q'+n;imgEl.dataset.token=token;qaidaURL(n).then(url=>{if(imgEl.dataset.token===token)imgEl.src=url});return}
  if(cur.type==='pdf'){
   txtEl.style.display='none';imgEl.style.display='block';
   if(pdfCache.has(n)){imgEl.src=pdfCache.get(n);return}
@@ -508,7 +517,7 @@ function enterScroll(){scrolling=true;$('scrollBtn').classList.add('on');$('stag
   else d.innerHTML=`<img loading="lazy" data-page="${i}" alt=""><div class="cap">Page ${i} / ${cur.total}</div>`;
   sm.appendChild(d);
  }
- if(cur.type==='qaida')sm.querySelectorAll('img').forEach(im=>im.src=pageSrc(+im.dataset.page));
+ if(cur.type==='qaida'){const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){loadQaidaImg(en.target,+en.target.dataset.page);io.unobserve(en.target)}}),{root:sm,rootMargin:'600px'});sm.querySelectorAll('img').forEach(im=>io.observe(im))}
  if(cur.type==='pdf'){const io=new IntersectionObserver(es=>es.forEach(async en=>{if(en.isIntersecting){const im=en.target,n=+im.dataset.page;
    if(pdfCache.has(n))im.src=pdfCache.get(n);else{const url=await renderPdfPage(pdfDoc,n,760);pdfCache.set(n,url);im.src=url}io.unobserve(im)}}),{root:sm,rootMargin:'600px'});
   sm.querySelectorAll('img').forEach(im=>io.observe(im))}
@@ -533,11 +542,12 @@ function toggleBookmark(){const p=spreadStart;bookmarks=bookmarks.includes(p)?bo
 let gridFor='';
 function buildGrid(){if(gridFor===cur.id)return;gridFor=cur.id;let h='';
  for(let i=1;i<=cur.total;i++){
-  if(cur.type==='qaida')h+=`<button onclick="goPage(${i})"><img loading="lazy" src="${pageSrc(i)}" alt="">${i}</button>`;
+  if(cur.type==='qaida')h+=`<button onclick="goPage(${i})"><img loading="lazy" data-qpage="${i}" alt="">${i}</button>`;
   else if(cur.type==='pdf')h+=`<button onclick="goPage(${i})"><img loading="lazy" data-gpage="${i}" alt="">${i}</button>`;
   else h+=`<button onclick="goPage(${i})"><div class="gridtext">${escapeHtml((cur.pagesText[i-1]||'').slice(0,140))}</div>${i}</button>`;
  }
  $('pageGrid').innerHTML=h;
+ if(cur.type==='qaida')$('pageGrid').querySelectorAll('img[data-qpage]').forEach(im=>loadQaidaImg(im,+im.dataset.qpage));
  if(cur.type==='pdf')$('pageGrid').querySelectorAll('img').forEach(async im=>{const n=+im.dataset.gpage;
   if(pdfCache.has(n))im.src=pdfCache.get(n);else if(n<=60||n%5===1){try{const url=await renderPdfPage(pdfDoc,n,220);im.src=url}catch(e){}}});
 }
