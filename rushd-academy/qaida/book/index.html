@@ -67,10 +67,10 @@ body.reading #coverScene{opacity:0;visibility:hidden;pointer-events:none;transfo
 .openBtn{margin-top:16px;border:0;cursor:pointer;border-radius:999px;padding:14px 30px;font:700 16px Georgia,serif;color:#2a1a05;background:linear-gradient(180deg,#f0d38a,#c49a3f);box-shadow:0 14px 34px rgba(0,0,0,.65),inset 0 1px 0 #fff8;transition:.2s}
 .openBtn:hover{transform:translateY(-2px);filter:brightness(1.07)}
 /* ---------- READER ---------- */
-#reader{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:74px 14px 64px}
+#reader{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:70px 14px 62px}
 body.reading #reader{display:flex}
 #zoomWrap{transition:transform .25s;transform-origin:center}
-.book{position:relative;width:min(1040px,94vw,calc((100vh - 168px)*1.4167));aspect-ratio:34/24;perspective:4200px;filter:drop-shadow(0 46px 46px rgba(0,0,0,.78))}
+.book{position:relative;width:min(920px,92vw,calc((100dvh - 196px)*1.4167));touch-action:pan-y;cursor:grab;aspect-ratio:34/24;perspective:4200px;filter:drop-shadow(0 46px 46px rgba(0,0,0,.78))}
 .boards{position:absolute;inset:-1.6% -1.1%;border-radius:10px 16px 16px 10px;background:linear-gradient(100deg,#0d3b22,#14532d 48%,#0a2f1b);box-shadow:inset 0 0 0 2px rgba(216,178,92,.35),inset 0 0 44px rgba(0,0,0,.65)}
 .stack{position:absolute;inset:0;border-radius:5px 12px 12px 5px;background:repeating-linear-gradient(0deg,#efe3c6 0 2px,#d8c69e 2px 3px);box-shadow:0 3px 0 #cbb98f,0 6px 0 #b7a279,0 9px 14px rgba(0,0,0,.45)}
 .page{position:absolute;top:0;width:50%;height:100%;overflow:hidden;background:#f7efdb}
@@ -97,7 +97,7 @@ body.reading #reader{display:flex}
 .leaf.prev .front:after{background:linear-gradient(90deg,rgba(70,45,15,.45),transparent 26%),var(--bend,transparent)}
 .leaf.prev .back:after{background:linear-gradient(270deg,rgba(70,45,15,.45),transparent 26%),var(--bend,transparent)}
 .leafShadow{position:absolute;top:2%;width:50%;height:96%;z-index:8;pointer-events:none;display:none;background:linear-gradient(90deg,transparent,rgba(0,0,0,.42));filter:blur(10px)}
-.corner{position:absolute;bottom:0;width:16%;height:22%;z-index:12;cursor:grab;touch-action:none}
+.corner{position:absolute;bottom:0;width:34%;height:34%;z-index:12;cursor:grab;touch-action:none;pointer-events:none}
 .corner:active{cursor:grabbing}
 .corner.nextC{left:0}.corner.prevC{right:0}
 .corner i{position:absolute;bottom:0;width:0;height:0;transition:.25s;filter:drop-shadow(-4px -4px 6px rgba(0,0,0,.35))}
@@ -146,6 +146,30 @@ body.reading .bottomBar{display:flex}
  .topbar{padding:10px}
  .book3d{width:min(270px,66vw)}
 }
+
+/* scroll reading mode */
+#scrollReader{position:absolute;inset:0;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:84px 12px 90px;scroll-behavior:smooth}
+body.scrollmode #scrollReader{display:block}
+body.scrollmode #reader{display:none}
+body.scrollmode .navBtn{display:none!important}
+.scrollPage{aspect-ratio:17/24.9;max-width:640px;margin:0 auto 26px;background:#f7efdb;border-radius:8px;overflow:hidden;box-shadow:0 24px 50px rgba(0,0,0,.7)}
+.scrollPage img{width:100%;height:calc(100% - 34px);object-fit:cover;display:block;background:#f7efdb}
+.scrollPage figcaption{padding:8px 14px;color:#5b4a2c;font-size:13px;text-align:center;background:#efe3c6}
+#modeBtn.on{background:linear-gradient(180deg,#e8c877,#b98c34);color:#241708}
+.hintBar{position:fixed;left:50%;bottom:62px;transform:translateX(-50%);z-index:29;color:#e8d9b4;font-size:12.5px;text-shadow:0 2px 8px #000;display:none;white-space:normal;width:min(94vw,640px);text-align:center}
+body.reading .hintBar{display:block}
+body.scrollmode .hintBar{display:none}
+body.scrollmode .topbar{background:linear-gradient(180deg,rgba(8,5,3,.94),rgba(8,5,3,.72) 78%,transparent)}
+@media(max-width:760px){
+ .book{width:min(92vw,calc((100dvh - 238px)*.7083))!important}
+ #reader{padding:118px 8px 58px}
+ .topbar{flex-direction:column;align-items:stretch;gap:6px}
+ .brand{justify-content:center}.brand img{width:30px;height:30px}
+ #readerBar{flex-wrap:nowrap;overflow-x:auto;max-width:100%;justify-content:flex-start;padding-bottom:2px;scrollbar-width:none}
+ #readerBar::-webkit-scrollbar{display:none}
+ .tbtn{white-space:nowrap}
+ #scrollReader{padding-top:128px}
+}
 </style></head>
 <body>
 <div class="room"><div class="wall"></div>
@@ -164,6 +188,7 @@ body.reading .bottomBar{display:flex}
   <button class="tbtn" id="bookmarkBtn">🔖 Bookmark</button>
   <button class="tbtn" id="zoomOut">−</button><button class="tbtn" id="zoomPct">100%</button><button class="tbtn" id="zoomIn">+</button>
   <button class="tbtn" id="loupeBtn">🔍 Loupe</button>
+  <button class="tbtn" id="modeBtn">↕ Scroll mode</button>
   <button class="tbtn" id="closeBtn">✕ Close book</button>
  </div>
 </header>
@@ -195,10 +220,12 @@ body.reading .bottomBar{display:flex}
    <div class="corner prevC" id="cornerPrev" title="Drag to turn back"><i></i></div>
   </div></div>
  </section>
+<section id="scrollReader" aria-label="Scroll reading"></section>
 </main>
 
 <button class="navBtn" id="nextBtn" title="Next page">‹</button>
 <button class="navBtn" id="prevBtn" title="Previous page">›</button>
+<div class="hintBar">👉 পাতা টানুন / Tap left side = next page · ডান দিকে ট্যাপ = আগের পাতা</div>
 <div class="bottomBar"><span id="pageLabel">Pages 3–4 / 104</span><span>· go to</span><input id="goto" type="number" min="1" max="104"><span>↵</span></div>
 
 <aside class="drawer" id="drawer"><h2>Contents</h2><p>Al-Qā‘idah Al-Madaniyyah</p><div id="toc"></div></aside>
@@ -221,7 +248,7 @@ async function pageURL(n){
  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
  cache[n]=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'})); return cache[n];
 }
-async function setImg(el,n){ if(n<1||n>TOTAL){el.removeAttribute('src');return;} el.src=await pageURL(n); }
+async function setImg(el,n){ if(n<1||n>TOTAL){el.removeAttribute('src');return;} el.src=await pageURL(n); try{await el.decode();}catch(e){} }
 function spreadStart(p){ p=Math.max(1,Math.min(TOTAL,p)); return p%2? p : p-1; }
 async function render(){
  page=spreadStart(page);
@@ -257,34 +284,79 @@ $('nextBtn').onclick=()=>flip(1); $('prevBtn').onclick=()=>flip(-1);
 $('book3d').onclick=openBook; $('closeBtn').onclick=closeBook;
 addEventListener('keydown',e=>{if(!document.body.classList.contains('reading'))return;
  if(e.key==='ArrowLeft')flip(1); if(e.key==='ArrowRight')flip(-1); if(e.key==='Escape')closeBook();});
-/* drag the corner */
-function dragCorner(el,dir){
- let sx=null,angle=0;
- el.addEventListener('pointerdown',e=>{if(flipping||zoom>1)return;sx=e.clientX;el.setPointerCapture(e.pointerId);prep(dir);});
- el.addEventListener('pointermove',async e=>{if(sx===null)return;
-   const w=$('book').clientWidth/ (single()?1:2), dx=(e.clientX-sx);
-   const prog=Math.max(0,Math.min(1,(dir>0?dx:-dx)/w));
-   angle=prog*180*(dir>0?1:-1);
-   const leaf=$('leaf'); leaf.style.transform=`rotateY(${angle}deg)`;
-   const bend=Math.sin(Math.abs(angle)*Math.PI/180);
-   leaf.style.setProperty('--bend',`linear-gradient(${dir>0?90:270}deg,rgba(60,38,12,${.34*bend}),transparent 55%,rgba(255,240,200,${.20*bend}))`);
-   $('leafShadow').style.opacity=bend*.45;});
- el.addEventListener('pointerup',async e=>{if(sx===null)return;const moved=Math.abs(e.clientX-sx);sx=null;
-   if(moved<8){cancelPrep();flip(dir);return;}
-   if(Math.abs(angle)>62){flipping=false;await flip(dir,angle);}
-   else{const leaf=$('leaf');leaf.style.transition='transform .35s';leaf.style.transform='rotateY(0deg)';
-     setTimeout(()=>{cancelPrep();leaf.style.transition='';render();},360);} angle=0;});
-}
+/* drag / tap anywhere on the book: swipe or tap left = next (RTL), right = previous */
 let prepped=false;
 async function prep(dir){
- const target=page+dir*2; if(target<1||target>TOTAL)return;
+ const target=page+dir*2; if(target<1||target>TOTAL)return false;
  const leaf=$('leaf'); leaf.className='leaf '+(dir>0?'next':'prev'); leaf.style.display='block';
  $('leafShadow').style.display='block'; $('leafShadow').style.left=dir>0?'50%':'0'; prepped=true;
  if(dir>0){await Promise.all([setImg($('leafFront'),page+1),setImg($('leafBack'),target),setImg($('leftImg'),target+1)]);}
  else{await Promise.all([setImg($('leafFront'),page),setImg($('leafBack'),target+1),setImg($('rightImg'),target)]);}
+ return true;
 }
 function cancelPrep(){$('leaf').style.display='none';$('leafShadow').style.display='none';prepped=false;}
-dragCorner($('cornerNext'),1); dragCorner($('cornerPrev'),-1);
+(function bookGestures(){
+ const book=$('book'); let sx=null,sy=null,dir=0,angle=0,dragging=false,prepDone=false;
+ book.style.touchAction='pan-y';
+ book.addEventListener('pointerdown',e=>{
+   if(flipping||zoom>1||loupeOn||document.body.classList.contains('scrollmode'))return;
+   sx=e.clientX;sy=e.clientY;dragging=false;prepDone=false;angle=0;
+   const r=book.getBoundingClientRect();
+   dir=(e.clientX-r.left)<r.width/2?1:-1; /* left half next, right half prev (RTL) */
+   try{book.setPointerCapture(e.pointerId)}catch(_){}
+ });
+ book.addEventListener('pointermove',async e=>{
+   if(sx===null)return;
+   const dx=e.clientX-sx, dy=e.clientY-sy;
+   if(!dragging && Math.abs(dx)>10 && Math.abs(dx)>Math.abs(dy)){dragging=true;prepDone=await prep(dir);}
+   if(!dragging||!prepDone)return;
+   e.preventDefault();
+   const w=book.clientWidth/(single()?1:2);
+   /* accept drag either direction: amount of horizontal movement drives the leaf */
+   const prog=Math.max(0,Math.min(1,Math.abs(dx)/w));
+   angle=prog*180*(dir>0?1:-1);
+   const leaf=$('leaf'); leaf.style.transform=`rotateY(${angle}deg)`;
+   const bend=Math.sin(Math.abs(angle)*Math.PI/180);
+   leaf.style.setProperty('--bend',`linear-gradient(${dir>0?90:270}deg,rgba(60,38,12,${.34*bend}),transparent 55%,rgba(255,240,200,${.20*bend}))`);
+   $('leafShadow').style.opacity=bend*.45;
+ });
+ async function end(e){
+   if(sx===null)return;
+   const dx=e.clientX-sx; sx=null;
+   if(!dragging){cancelPrep();flip(dir);return;} /* tap */
+   dragging=false;
+   if(Math.abs(dx)>42||Math.abs(angle)>48){flipping=false;await flip(dir,angle);}
+   else{const leaf=$('leaf');leaf.style.transition='transform .35s';leaf.style.transform='rotateY(0deg)';
+     setTimeout(()=>{cancelPrep();leaf.style.transition='';render();},360);}
+   angle=0;
+ }
+ book.addEventListener('pointerup',end);
+ book.addEventListener('pointercancel',()=>{sx=null;dragging=false;cancelPrep();render();});
+})();
+/* scroll reading mode */
+let scrollBuilt=false, scrollObs=null;
+async function buildScroll(){
+ if(scrollBuilt)return; scrollBuilt=true;
+ const box=$('scrollReader'); let h='';
+ for(let n=1;n<=TOTAL;n++)h+=`<figure class="scrollPage" data-p="${n}"><img loading="lazy" data-src="${n}" alt="Page ${n}"><figcaption>Page ${n} / ${TOTAL}</figcaption></figure>`;
+ box.innerHTML=h;
+ const io=new IntersectionObserver(async es=>{for(const en of es){if(en.isIntersecting){const img=en.target.querySelector('img');if(img&&!img.src)img.src=await pageURL(+img.dataset.src);}}},{root:box,rootMargin:'900px'});
+ box.querySelectorAll('.scrollPage').forEach(f=>io.observe(f));
+ scrollObs=new IntersectionObserver(es=>{for(const en of es){if(en.isIntersecting&&document.body.classList.contains('scrollmode')){page=+en.target.dataset.p;$('pageLabel').textContent=`Page ${page} / ${TOTAL}`;}}},{root:box,threshold:.55});
+ box.querySelectorAll('.scrollPage').forEach(f=>scrollObs.observe(f));
+}
+$('modeBtn').onclick=async()=>{
+ const on=document.body.classList.toggle('scrollmode');
+ $('modeBtn').textContent=on?'📖 Flip mode':'↕ Scroll mode';
+ $('modeBtn').classList.toggle('on',on);
+ if(on){await buildScroll();
+   const el=document.querySelector(`.scrollPage[data-p="${page}"]`);
+   if(el){const img=el.querySelector('img');if(img&&!img.src)img.src=await pageURL(page);
+     setTimeout(()=>el.scrollIntoView({block:'start'}),60);}
+   $('pageLabel').textContent=`Page ${page} / ${TOTAL}`;
+   toast('↕ Scroll mode — নিচে স্ক্রল করে পড়ুন');
+ }else{page=spreadStart(page);await render();toast('📖 Flip mode — পাতা টানুন');}
+};
 /* contents */
 const TOC=[[1,'Cover'],[3,'Title page'],[15,'Chapter 1 · The Alphabet'],[23,'Chapter 2 · Ḥarakāt and Sukūn'],[37,'Chapter 3 · Tanwīn'],[45,'Chapter 4 · Shaddah and Ḥarakāt'],[53,'Chapter 5 · Shaddah and Tanwīn'],[63,'Chapter 6 · Hamzat Al-Qaṭ‘ and Al-Waṣl'],[67,'Chapter 7 · Al-Madd Aṭ-Ṭabī‘ī'],[71,'Chapter 8 · Alif after Wāw Al-Jamā‘ah'],[75,'Chapter 9 · At-Tā’ Al-Marbūṭah'],[79,'Chapter 10 · Al-Lām Al-Qamariyyah / Ash-Shamsiyyah'],[83,'Chapter 11 · Reading Words'],[91,'Chapter 12 · Terms of the Qur’ānic Script'],[99,'Chapter 13 · Numbers'],[102,'Table of Contents']];
 $('toc').innerHTML=TOC.map(([p,t])=>`<a href="#" data-p="${p}">${t}<span>p. ${p}</span></a>`).join('');
@@ -306,7 +378,7 @@ $('results').onclick=e=>{const b=e.target.closest('button[data-p]');if(!b)return
 $('bookmarkBtn').onclick=()=>{localStorage.setItem('qaida-bookmark',page);render();toast('🔖 Bookmarked page '+page);};
 function setZoom(z){zoom=Math.max(.7,Math.min(2.2,z));$('zoomWrap').style.transform=`scale(${zoom})`;$('zoomPct').textContent=Math.round(zoom*100)+'%';}
 $('zoomIn').onclick=()=>setZoom(zoom+.15);$('zoomOut').onclick=()=>setZoom(zoom-.15);$('zoomPct').onclick=()=>setZoom(1);
-$('goto').onkeydown=e=>{if(e.key==='Enter'){page=+$('goto').value||page;render();}};
+$('goto').onkeydown=async e=>{if(e.key==='Enter'){page=+$('goto').value||page;if(document.body.classList.contains('scrollmode')){await buildScroll();document.querySelector(`.scrollPage[data-p="${page}"]`)?.scrollIntoView();$('pageLabel').textContent=`Page ${page} / ${TOTAL}`;}else render();}};
 /* loupe */
 $('loupeBtn').onclick=()=>{loupeOn=!loupeOn;$('loupeBtn').classList.toggle('on',loupeOn);if(!loupeOn)$('loupe').style.display='none';toast(loupeOn?'Loupe on — move over the page':'Loupe off');};
 $('book').addEventListener('pointermove',async e=>{
