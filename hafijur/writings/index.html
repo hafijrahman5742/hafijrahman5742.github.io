@@ -1,0 +1,51 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>লেখা — হাফিজুর রহমান</title><meta name="description" content="হাফিজুর রহমানের বড় লেখা সংগ্রহ">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FAF6EE;--ink:#16241D;--muted:#68796E;--emerald:#0E4D43;--gold:#B8923A;--line:#E7DFCE}
+@media(prefers-color-scheme:dark){:root{--bg:#0B1611;--ink:#EDF4EC;--muted:#93A898;--line:#22382B}}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 15% -5%,#F1E5C8,transparent),radial-gradient(800px 500px at 90% 0,#DCEDE1,transparent),var(--bg);color:var(--ink);font-family:"Hind Siliguri",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+a{color:var(--emerald)}h1{font-family:"Noto Serif Bengali",serif;font-size:clamp(2.2rem,6vw,3.6rem);text-align:center;margin:.2em 0}
+.sub{text-align:center;color:var(--muted);max-width:640px;margin:auto}
+.search{display:block;width:min(560px,100%);margin:22px auto;padding:14px 18px;border-radius:999px;border:2px solid var(--gold);font:inherit;font-size:1.05rem;background:#fff;color:#16241D}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:10px}
+.card{border:0;text-align:left;cursor:pointer;border-radius:20px;padding:20px;color:#fff;font:inherit;box-shadow:0 16px 34px -16px rgba(0,0,0,.45);transition:transform .18s}
+.card:hover{transform:translateY(-4px)}
+.card .d{opacity:.85;font-size:.9rem}.card h2{font-family:"Noto Serif Bengali",serif;font-size:1.35rem;line-height:1.35;margin:.35em 0}
+.card p{opacity:.92;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.g0{background:linear-gradient(135deg,#0E4D43,#15705F 55%,#B8923A)}.g1{background:linear-gradient(135deg,#5B2A86,#9B4D8F 55%,#E08A4C)}
+.g2{background:linear-gradient(135deg,#7A1F2B,#C0392B 55%,#E8A13A)}.g3{background:linear-gradient(135deg,#123A6D,#1B7A8C 55%,#3FB68B)}
+.g4{background:linear-gradient(135deg,#3E2723,#8A5A2B 55%,#D3AC55)}.g5{background:linear-gradient(135deg,#1B4332,#40916C 55%,#95D5B2);color:#0B2418}
+.g6{background:linear-gradient(135deg,#4A1942,#893168 55%,#E56B6F)}.g7{background:linear-gradient(135deg,#0F2027,#2C5364 55%,#B8923A)}
+.reader{max-width:760px;margin:auto;background:color-mix(in srgb,var(--bg) 55%,#fff);border:1px solid var(--line);border-radius:24px;padding:clamp(20px,5vw,44px);box-shadow:0 20px 50px -24px rgba(0,0,0,.35)}
+.reader h1{font-size:clamp(1.8rem,5vw,2.8rem)}
+.reader .meta{text-align:center;color:var(--muted)}
+.reader .body{font-size:1.13rem;line-height:1.95;white-space:pre-wrap;word-break:break-word}
+.back{display:inline-block;margin:14px 0;padding:10px 18px;border-radius:999px;background:var(--emerald);color:#fff!important;font-weight:700}
+.orig{display:inline-block;margin-top:22px;padding:10px 18px;border-radius:999px;border:2px solid var(--gold);font-weight:700}
+.hidden{display:none}
+</style></head><body><div class="wrap">
+<p><a href="../#writings">← হাফিজুর রহমান</a></p>
+<div id="list"><h1>আমার লেখা</h1><p class="sub">ফেসবুক থেকে সংগৃহীত বড় লেখাগুলো — শিরোনামে চাপ দিলেই পুরো লেখা খুলবে।</p>
+<input id="q" class="search" type="search" placeholder="🔍 লেখা খুঁজুন… (শিরোনাম বা শব্দ)">
+<p class="sub" id="count"></p><div class="grid" id="grid"></div></div>
+<article id="reader" class="reader hidden"></article>
+</div><script src="data.js"></script><script>
+const W=window.HAFIJUR_WRITINGS||[];
+const grid=document.getElementById('grid'),reader=document.getElementById('reader'),list=document.getElementById('list'),q=document.getElementById('q');
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function bnDate(d){try{return new Date(d+'T00:00:00').toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}}
+function render(filter=''){grid.innerHTML='';let c=0;W.forEach((w,i)=>{if(filter&&!(w.title+w.text).includes(filter))return;c++;
+ const b=document.createElement('button');b.className='card g'+(i%8);
+ b.innerHTML='<div class="d">'+esc(bnDate(w.date))+'</div><h2>'+esc(w.title)+'</h2><p>'+esc(w.text.replace(/\s+/g,' ').slice(0,180))+'…</p>';
+ b.onclick=()=>{location.hash='w'+w.n};grid.appendChild(b)});
+ document.getElementById('count').textContent=c+'টি লেখা';}
+function route(){const m=location.hash.match(/^#w(\d+)$/);
+ if(m){const w=W.find(x=>x.n==m[1]);if(w){list.classList.add('hidden');reader.classList.remove('hidden');
+  reader.innerHTML='<a class="back" href="#">← সব লেখা</a><h1>'+esc(w.title)+'</h1><p class="meta">'+esc(bnDate(w.date))+' · হাফিজুর রহমান</p><div class="body">'+esc(w.text)+'</div>'+(w.link?'<a class="orig" target="_blank" rel="noopener" href="'+esc(w.link)+'">মূল ফেসবুক পোস্ট ↗</a>':'');
+  window.scrollTo(0,0);return}}
+ reader.classList.add('hidden');list.classList.remove('hidden');}
+q.addEventListener('input',()=>render(q.value.trim()));
+window.addEventListener('hashchange',route);render();route();
+</script></body></html>
