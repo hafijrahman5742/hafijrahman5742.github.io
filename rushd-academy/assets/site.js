@@ -422,15 +422,32 @@
             .catch(function(){return fail('Could not verify right now. Please check your connection and try again. / এখন যাচাই করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।');});
         }
 
+        /* Open WhatsApp in the SAME tab (no pre-opened about:blank tab, which
+           stayed blank in in-app webviews when verification failed/blocked).
+           A visible fallback button is shown first, so if the redirect is
+           blocked the user can still tap through manually. */
+        function openWhatsApp(form, url){
+          var box=form.querySelector('.wa-fallback');
+          if(!box){
+            box=document.createElement('div');box.className='wa-fallback';
+            box.style.cssText='margin:1rem 0 190px;padding:1rem;border:2px solid #25d366;border-radius:12px;text-align:center;background:#e9fbeef0';
+            box.innerHTML='<p style="margin:0 0 .7rem;font-weight:700">✅ Verified! Opening WhatsApp… / যাচাই সম্পন্ন! WhatsApp খুলছে…<br><span style="font-weight:400">If WhatsApp does not open, tap the button below. / WhatsApp না খুললে নিচের বোতামে চাপ দিন।</span></p><a class="wa-fallback-btn" style="display:inline-block;padding:.8rem 1.4rem;border-radius:999px;background:#25d366;color:#fff;font-weight:800;text-decoration:none;font-size:1.05rem">💬 Open WhatsApp</a>';
+            form.appendChild(box);
+          }
+          box.querySelector('.wa-fallback-btn').href=url;
+          box.hidden=false;var cb=document.getElementById('cookie-banner');if(cb)cb.style.display='none';
+          box.scrollIntoView({block:'center'});
+          setTimeout(function(){ window.location.href=url; }, 600);
+        }
+
         /* ---------- Contact form → WhatsApp ---------- */
         var cf = document.getElementById('contactForm');
         if(cf) cf.addEventListener('submit', function (e) {
           e.preventDefault();
           var msg = 'Assalamu alaikum! I am ' + document.getElementById('cfName').value.trim() + '.\nTopic: ' + document.getElementById('cfTopic').value + '\n\n' + document.getElementById('cfMsg').value.trim();
-          var win = window.open('', '_blank');
           verifyTurnstile(cf).then(function(ok){
-            if(!ok){ if(win)win.close(); return; }
-            if(win){ win.opener=null; win.location.href=waLink(msg); } else window.open(waLink(msg), '_blank', 'noopener');
+            if(!ok) return;
+            openWhatsApp(cf, waLink(msg));
           });
         });
 
@@ -459,7 +476,6 @@
         syncModeCards();
         if(af) af.addEventListener('submit', function (e) {
           e.preventDefault();
-          var win = window.open('', '_blank');
           var lines = [
             'Assalamu alaikum! I want to book the 3 free trial classes at Rushd Academy.',
             'Guardian: ' + document.getElementById('afParent').value.trim(),
@@ -471,8 +487,8 @@
           ];
           var url = waLink(lines.join('\n'));
           verifyTurnstile(af).then(function(ok){
-            if(!ok){ if(win)win.close(); return; }
-            if(win){ win.opener=null; win.location.href=url; } else window.open(url, '_blank', 'noopener');
+            if(!ok) return;
+            openWhatsApp(af, url);
           });
         });
 
