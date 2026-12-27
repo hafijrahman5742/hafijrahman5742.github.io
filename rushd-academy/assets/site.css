@@ -735,22 +735,18 @@ body.cookie-open{padding-bottom:76px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(min-width:900px){.hero-in{padding:1rem 0 1.2rem}.hero h1{font-size:clamp(2.15rem,4.6vw,3.1rem)}#cookie-banner{padding:8px 16px}#cookie-banner p{font-size:13px}}
 
-/* ===== Rushd hanging-lantern navigation (2026-12-23) ===== */
-.rushd-lantern{position:absolute;left:0;top:0;width:26px;height:40px;margin-left:-13px;pointer-events:none;z-index:5;opacity:0;transition:transform .85s cubic-bezier(.22,1.35,.36,1),opacity .3s ease;will-change:transform;filter:drop-shadow(0 0 7px rgba(255,183,64,.85))}
-.rushd-lantern.show{opacity:1}
-.rushd-lantern .rl-swing{transform-origin:50% 0;display:block}
-.rushd-lantern.swing .rl-swing{animation:rl-swing 1.15s cubic-bezier(.3,.7,.4,1)}
-@keyframes rl-swing{0%{transform:rotate(0)}18%{transform:rotate(13deg)}42%{transform:rotate(-9deg)}64%{transform:rotate(5deg)}82%{transform:rotate(-2.5deg)}100%{transform:rotate(0)}}
-.rushd-lantern .rl-glow{position:absolute;left:50%;top:58%;width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;background:radial-gradient(circle,rgba(255,196,80,.5) 0%,rgba(255,180,60,.22) 42%,rgba(255,180,60,0) 70%);animation:rl-flicker 2.6s ease-in-out infinite}
-@keyframes rl-flicker{0%,100%{opacity:.85;transform:scale(1)}45%{opacity:1;transform:scale(1.06)}70%{opacity:.78;transform:scale(.97)}}
-.rushd-lantern svg{position:relative;display:block;width:26px;height:40px}
-.lantern-lit{position:relative}
-nav.main a.lantern-lit{color:var(--green-deep,#0b5d3b);text-shadow:0 0 12px rgba(255,190,70,.75)}
-nav.main a.active.lantern-lit{color:#fff}
-.mobile-nav a.lantern-lit{color:var(--green-deep,#0b5d3b);text-shadow:0 0 12px rgba(255,190,70,.8)}
-nav.tabsbar button.lantern-lit{box-shadow:0 0 0 1px rgba(255,190,70,.65),0 4px 16px rgba(255,180,60,.4)}
-@media (prefers-reduced-motion:reduce){
-  .rushd-lantern{transition:none}
-  .rushd-lantern.swing .rl-swing{animation:none}
-  .rushd-lantern .rl-glow{animation:none}
+/* ===== PREVIEW 2026-12-27: sticky mobile trial bar + short form ===== */
+.trial-bar{display:none}
+@media(max-width:760px){
+ .wa-float{display:none!important}
+ .trial-bar{display:flex;gap:10px;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:80;padding:10px;border-radius:20px;background:linear-gradient(135deg,#101418,#1d242c);border:1px solid rgba(212,175,55,.65);box-shadow:0 18px 40px -12px rgba(0,0,0,.55)}
+ .trial-bar a{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;border-radius:14px;font-family:Sora,sans-serif;font-weight:800;font-size:1rem;text-decoration:none}
+ .trial-bar .tb-trial{background:linear-gradient(135deg,#f3d27a,#d4af37);color:#1a1405}
+ .trial-bar .tb-wa{background:linear-gradient(135deg,#25d366,#128c4a);color:#fff}
+ body{padding-bottom:92px}
+ #cookie-banner{bottom:96px!important}
 }
+.short-form{border:2px solid rgba(212,175,55,.7);box-shadow:0 20px 45px -20px rgba(16,20,24,.45)}
+.short-form .sf-badge{display:inline-block;background:linear-gradient(135deg,#f3d27a,#d4af37);color:#1a1405;font-weight:800;border-radius:999px;padding:.3rem .8rem;font-size:.85rem;margin-bottom:.6rem}
+.short-form h3{font-size:1.45rem!important;line-height:1.25}
+.short-form .sf-sub{color:var(--muted);margin:.35rem 0 1rem}

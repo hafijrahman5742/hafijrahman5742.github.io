@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,700;8..60,800&family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700&family=Hind+Siliguri:wght@400;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../assets/site.css"/>
-<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "zxmjd37o9g");</script></head>
+</head>
 <body data-page="admission" data-base="../" data-course="">
     <div class="topbar">
       <span data-i18n="topbar">Your first 3 classes are completely free — no card, no payment, no obligation.</span>
@@ -117,66 +117,27 @@
               <div class="adm-step"><span class="num">5</span><h3 data-i18n="adm.s5h">Free Trial Classes</h3><p data-i18n="adm.s5p">Attend 3 free live classes, including a level check in the first one. Then decide.</p></div>
             </div>
 
-            <form class="form-card" id="admissionForm" style="margin-top:1.2rem">
-              <h3 style="font-size:1.15rem;margin-bottom:.9rem" data-i18n="adm.formH">Start Your Admission on WhatsApp</h3>
+            <form class="form-card short-form" id="admissionForm" style="margin-top:1.2rem">
+              <span class="sf-badge">🎁 প্রথম ৩টি ক্লাস সম্পূর্ণ ফ্রি</span>
+              <h3>Book Your 3 Free Trial Classes</h3>
+              <p class="sf-sub">Only 5 quick details — we reply on WhatsApp with class times in your time zone. No payment, no card.</p>
               <div class="form-grid two">
-                <div class="field">
-                  <label for="afCourse" data-i18n="adm.fCourse">Course</label>
-                  <select id="afCourse" required>
+                <div class="field"><label for="afParent">Guardian's name *</label><input id="afParent" type="text" required maxlength="80" autocomplete="name" placeholder="e.g. Fatima Rahman" /></div>
+                <div class="field"><label for="afAge">Student's age *</label><input id="afAge" type="number" min="4" max="100" required inputmode="numeric" placeholder="e.g. 8" /></div>
+                <div class="field"><label for="afTz">Country &amp; time zone *</label><input id="afTz" type="text" required maxlength="60" placeholder="e.g. London, UK" /></div>
+                <div class="field"><label for="afPhone">WhatsApp number *</label><input id="afPhone" type="tel" required maxlength="20" inputmode="tel" pattern="[+0-9 ()-]{6,20}" title="Please enter a valid WhatsApp number with country code" autocomplete="tel" placeholder="+44 ..." /></div>
+                <div class="field"><label for="afCourse">Course *</label><select id="afCourse" required>
+                    <option value="Not sure yet">Not sure — please advise me</option>
                     <option value="Noorani Qaida">Noorani Qaida</option>
                     <option value="Quran Reading">Quran Reading</option>
                     <option value="Quran Hifz">Quran Hifz</option>
                     <option value="Arabic Beginner">Arabic Beginner</option>
                     <option value="Basic Islam">Basic Islam</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="afMode" data-i18n="adm.fMode">Learning mode</label>
-                  <select id="afMode" required>
-                    <option value="One-to-One">One-to-One</option>
-                    <option value="Group Batch">Group Batch</option>
-                  </select>
-                </div>
-                <div class="field" id="afBatchField" hidden>
-                  <label for="afBatch" data-i18n="adm.fBatch">Preferred batch time</label>
-                  <select id="afBatch">
-                    <option value="Weekday evenings">Weekday evenings</option>
-                    <option value="Weekend mornings">Weekend mornings</option>
-                    <option value="Weekend evenings">Weekend evenings</option>
-                    <option value="Not sure yet">Not sure yet</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="afStudent" data-i18n="adm.fStudent">Student's name</label>
-                  <input id="afStudent" type="text" required maxlength="80" autocomplete="off" />
-                </div>
-                <div class="field">
-                  <label for="afAge" data-i18n="adm.fAge">Student's age</label>
-                  <input id="afAge" type="number" min="4" max="100" required />
-                </div>
-                <div class="field">
-                  <label for="afParent" data-i18n="adm.fParent">Parent's name (for child students)</label>
-                  <input id="afParent" type="text" maxlength="80" autocomplete="off" />
-                </div>
-                <div class="field">
-                  <label for="afPhone" data-i18n="adm.fPhone">Parent / contact WhatsApp number</label>
-                  <input id="afPhone" type="tel" maxlength="20" inputmode="tel" pattern="[+0-9 ()-]{6,20}" title="Please enter a valid phone / WhatsApp number" autocomplete="tel" />
-                </div>
-                <div class="field">
-                  <label for="afTz" data-i18n="adm.fTz">Country &amp; time zone</label>
-                  <input id="afTz" type="text" maxlength="60" placeholder="e.g. London, UK" />
-                </div>
-                <div class="field">
-                  <label for="afTime" data-i18n="adm.fTime">Preferred class time</label>
-                  <input id="afTime" type="text" maxlength="80" placeholder="e.g. Weekdays after 5 pm" />
-                </div>
+                  </select></div>
               </div>
-              <div class="field" style="margin-top:.9rem">
-                <label for="afMsg" data-i18n="adm.fMsg">Anything else we should know? (optional)</label>
-                <textarea id="afMsg" style="min-height:70px"></textarea>
-              </div>
-              <div class="cf-turnstile" data-sitekey="0x4AAAAAAG9ZTRQE7N51-VV1" style="margin-top:1rem"></div><p class="ts-error" role="alert" hidden style="margin:.6rem 0 0;color:#b3261e;font-size:.92rem"></p><button class="btn btn-wa" type="submit" style="margin-top:1rem" data-i18n="adm.submit">Send Admission Request on WhatsApp</button>
-              <p style="margin:.6rem 0 0;color:var(--muted);font-size:.88rem" data-i18n="form.waNote">This opens WhatsApp with your message ready to send — nothing is sent until you tap send there.</p>
+              <div class="cf-turnstile" data-sitekey="0x4AAAAAAG9ZTRQE7N51-VV1" style="margin-top:1rem"></div><p class="ts-error" role="alert" hidden style="margin:.6rem 0 0;color:#b3261e;font-size:.92rem"></p>
+              <button class="btn btn-wa" type="submit" style="margin-top:1rem;width:100%;font-size:1.05rem">Send &amp; Book My Free Classes</button>
+              <p style="margin:.6rem 0 0;color:var(--muted);font-size:.88rem">This opens WhatsApp with your message ready to send — nothing is sent until you tap send there.</p>
             </form>
 
             <div class="mode-cards">
@@ -288,4 +249,4 @@
     </div>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script><script src="../assets/site.js" defer></script><script src="../assets/cookie.js" defer></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){});});}</script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6e86efc3c32aa7d',t:'MTc5ODA0MDA5OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6e86efc3c32aa7d',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body></html>
+</body></html>
