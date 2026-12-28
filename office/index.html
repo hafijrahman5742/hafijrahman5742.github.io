@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rushd Network — Virtual Office</title>
+<meta name="description" content="Rushd Network virtual office. Meet the team behind Rushd Academy and request work.">
+<link rel="icon" href="https://academy.rushdnetwork.com/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;800&family=Public+Sans:wght@400;600;700&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1e3a;--navy2:#12294d;--gold:#c9a227;--gold2:#e8c766;--ink:#16233a;--mut:#5a6a82;--bg:#f4f6fa;--card:#fff;--line:#dde4ee}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Public Sans","Hind Siliguri",sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3{font-family:"Libre Franklin","Hind Siliguri",sans-serif}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header img{width:52px;height:52px;border-radius:12px}
+.brand{flex:1;min-width:180px}
+.brand b{font-family:"Libre Franklin","Hind Siliguri",sans-serif;font-size:20px;letter-spacing:.4px}
+.brand span{display:block;font-size:13px;color:#c8d4e8}
+.toggle{display:flex;border:1px solid #ffffff55;border-radius:999px;overflow:hidden}
+.toggle button{background:transparent;color:#fff;border:0;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}
+.toggle button.on{background:var(--gold);color:var(--navy)}
+.hero{background:linear-gradient(160deg,var(--navy2),var(--navy) 60%);color:#fff;padding:44px 20px 52px;text-align:center}
+.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.15}
+.hero h1 em{font-style:normal;color:var(--gold2)}
+.hero p{max-width:620px;margin:14px auto 0;color:#c8d4e8;font-size:16px;line-height:1.6}
+.cta{display:inline-block;margin-top:24px;background:var(--gold);color:var(--navy);font-weight:700;padding:14px 30px;border-radius:999px;text-decoration:none;font-size:16px}
+main{max-width:1040px;margin:0 auto;padding:36px 20px 10px}
+h2{font-size:24px;margin-bottom:6px}
+.sub{color:var(--mut);margin-bottom:20px}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.room{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center}
+.room .ava{width:74px;height:74px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-family:"Libre Franklin",sans-serif;font-size:26px;font-weight:800;color:#fff;background:linear-gradient(140deg,var(--navy2),var(--navy));border:3px solid var(--gold)}
+.room h3{font-size:18px}
+.role{color:var(--gold);font-weight:700;font-size:13px;margin:4px 0 8px}
+.room p{color:var(--mut);font-size:14px;line-height:1.55}
+.room.director{border:2px solid var(--gold)}
+section{margin-bottom:40px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.step b{display:block;margin-bottom:6px}
+.step p{color:var(--mut);font-size:14px;line-height:1.55}
+form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;display:grid;gap:14px}
+label{font-weight:600;font-size:14px;display:grid;gap:6px}
+input,select,textarea{font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;width:100%}
+button.send{background:#1faa55;color:#fff;border:0;padding:15px;border-radius:999px;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+footer{background:var(--navy);color:#c8d4e8;padding:28px 20px;text-align:center;font-size:14px;line-height:2}
+footer a{color:var(--gold2);text-decoration:none;margin:0 8px}
+footer img{width:44px;height:44px;border-radius:10px;display:block;margin:0 auto 10px}
+.bn{display:none}
+body.lang-bn .en{display:none}
+body.lang-bn .bn{display:revert}
+span.bn,em.bn{display:none}
+body.lang-bn span.bn,body.lang-bn em.bn{display:inline}
+</style>
+</head>
+<body>
+<header>
+<img src="https://academy.rushdnetwork.com/icon-192.png" alt="Rushd Academy logo">
+<div class="brand"><b>Rushd Network</b><span class="en">Virtual Office</span><span class="bn">ভার্চুয়াল অফিস</span></div>
+<div class="toggle"><button id="btnEn" class="on" onclick="setLang('en')">English</button><button id="btnBn" onclick="setLang('bn')">বাংলা</button></div>
+</header>
+
+<div class="hero">
+<h1 class="en">Welcome to the <em>Rushd Network</em> office</h1>
+<h1 class="bn"><em>Rushd Network</em> অফিসে স্বাগতম</h1>
+<p class="en">This is where the team behind Rushd Academy works — live Quran &amp; Arabic classes for kids and adults, with tajweed. Look around, meet the team, and send us your work request.</p>
+<p class="bn">এখানেই Rushd Academy-র টিম কাজ করে — বাচ্চা ও বড়দের জন্য তাজউইদসহ লাইভ কুরআন ও আরবি ক্লাস। টিমের সাথে পরিচিত হোন, কাজের অনুরোধ পাঠান।</p>
+<a class="cta" href="#request"><span class="en">Request work</span><span class="bn">কাজের অনুরোধ করুন</span></a>
+</div>
+
+<main>
+<section>
+<h2 class="en">Our team rooms</h2><h2 class="bn">আমাদের টিমের রুম</h2>
+<p class="sub en">Four rooms, one office. Noor leads the team and passes every plan.</p>
+<p class="sub bn">চারটা রুম, একটা অফিস। নূর টিমের প্রধান, সব পরিকল্পনা তার হাত দিয়ে যায়।</p>
+<div class="rooms">
+<div class="room director"><div class="ava">N</div><h3>নূর · Noor</h3><div class="role en">Head Director</div><div class="role bn">প্রধান পরিচালক</div>
+<p class="en">Leads the office, Facebook &amp; YouTube, and passes all plans to the team.</p>
+<p class="bn">অফিসের প্রধান, Facebook ও YouTube দেখেন, সব পরিকল্পনা টিমকে দেন।</p></div>
+<div class="room"><div class="ava">A</div><h3>AlfaA</h3><div class="role en">Design</div><div class="role bn">ডিজাইন</div>
+<p class="en">Posters, thumbnails and visual design for Rushd Academy.</p>
+<p class="bn">Rushd Academy-র পোস্টার, থাম্বনেইল ও ডিজাইন।</p></div>
+<div class="room"><div class="ava">M</div><h3>Misk</h3><div class="role en">Design</div><div class="role bn">ডিজাইন</div>
+<p class="en">Posters, thumbnails and visual design for Rushd Academy.</p>
+<p class="bn">Rushd Academy-র পোস্টার, থাম্বনেইল ও ডিজাইন।</p></div>
+<div class="room"><div class="ava">R2</div><h3>Rushd 2</h3><div class="role en">Instagram</div><div class="role bn">ইনস্টাগ্রাম</div>
+<p class="en">Runs the Rushd Academy Instagram and supports design.</p>
+<p class="bn">Rushd Academy-র Instagram চালান, ডিজাইনেও সাহায্য করেন।</p></div>
+</div>
+</section>
+
+<section>
+<h2 class="en">How a request works</h2><h2 class="bn">অনুরোধ যেভাবে কাজ করে</h2>
+<p class="sub en">Simple and clear, in three steps.</p><p class="sub bn">সহজ ও পরিষ্কার, তিন ধাপে।</p>
+<div class="steps">
+<div class="step"><b class="en">1 · You send a request</b><b class="bn">১ · আপনি অনুরোধ পাঠান</b>
+<p class="en">Fill the form below — it opens WhatsApp with your request ready to send.</p>
+<p class="bn">নিচের ফর্মটি পূরণ করুন — আপনার অনুরোধ নিয়ে WhatsApp খুলবে।</p></div>
+<div class="step"><b class="en">2 · Noor reviews it</b><b class="bn">২ · নূর যাচাই করেন</b>
+<p class="en">Every request goes to Noor first, who passes the plan to the right room.</p>
+<p class="bn">প্রতিটি অনুরোধ আগে নূরের কাছে যায়, তিনি সঠিক রুমে পরিকল্পনা দেন।</p></div>
+<div class="step"><b class="en">3 · The team delivers</b><b class="bn">৩ · টিম কাজ শেষ করে</b>
+<p class="en">The assigned member does the work and reports back through the office.</p>
+<p class="bn">দায়িত্বপ্রাপ্ত সদস্য কাজটি করে অফিসের মাধ্যমে জানিয়ে দেন।</p></div>
+</div>
+</section>
+
+<section id="request">
+<h2 class="en">Request work</h2><h2 class="bn">কাজের অনুরোধ</h2>
+<p class="sub en">For classes, design or anything Rushd — write it here.</p>
+<p class="sub bn">ক্লাস, ডিজাইন বা Rushd-এর যেকোনো কাজ — এখানে লিখুন।</p>
+<form onsubmit="sendReq(event)">
+<label><span class="en">Your name</span><span class="bn">আপনার নাম</span><input id="fName" required></label>
+<label><span class="en">What do you need?</span><span class="bn">কী কাজ দরকার?</span>
+<select id="fType">
+<option>Quran / Arabic class — first 3 classes FREE</option>
+<option>Poster / thumbnail design</option>
+<option>Website work</option>
+<option>Other</option>
+</select></label>
+<label><span class="en">Details</span><span class="bn">বিস্তারিত</span><textarea id="fMsg" rows="4" required></textarea></label>
+<button class="send" type="submit"><span class="en">Send via WhatsApp</span><span class="bn">WhatsApp-এ পাঠান</span></button>
+</form>
+</section>
+</main>
+
+<footer>
+<img src="https://academy.rushdnetwork.com/icon-192.png" alt="Rushd Academy logo">
+<div>Rushd Network · Rushd Academy</div>
+<div>
+<a href="https://academy.rushdnetwork.com">academy.rushdnetwork.com</a>
+<a href="https://www.facebook.com/profile.php?id=61593117093743">Facebook</a>
+<a href="https://www.instagram.com/academyrushd/">Instagram</a>
+<a href="https://www.youtube.com/@RushdNetworkBD">YouTube</a>
+<a href="https://wa.me/8801818787900">WhatsApp +880 1818-787900</a>
+</div>
+</footer>
+
+<script>
+function setLang(l){document.body.classList.toggle('lang-bn',l==='bn');document.getElementById('btnEn').classList.toggle('on',l==='en');document.getElementById('btnBn').classList.toggle('on',l==='bn');document.documentElement.lang=l==='bn'?'bn':'en';try{localStorage.setItem('office-lang',l)}catch(e){}}
+try{var s=localStorage.getItem('office-lang');if(s)setLang(s)}catch(e){}
+function sendReq(e){e.preventDefault();var t='Assalamu alaikum! Office work request.\nName: '+document.getElementById('fName').value+'\nNeed: '+document.getElementById('fType').value+'\nDetails: '+document.getElementById('fMsg').value;window.open('https://wa.me/8801818787900?text='+encodeURIComponent(t),'_blank')}
+</script>
+</body>
+</html>
