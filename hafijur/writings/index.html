@@ -10,7 +10,7 @@ a{color:var(--emerald)}h1{font-family:"Noto Serif Bengali",serif;font-size:clamp
 .sub{text-align:center;color:var(--muted);max-width:640px;margin:auto}
 .search{display:block;width:min(560px,100%);margin:22px auto;padding:14px 18px;border-radius:999px;border:2px solid var(--gold);font:inherit;font-size:1.05rem;background:#fff;color:#16241D}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:10px}
-.card{border:0;text-align:left;cursor:pointer;border-radius:20px;padding:20px;color:#fff;font:inherit;box-shadow:0 16px 34px -16px rgba(0,0,0,.45);transition:transform .18s}
+.card{display:block;text-decoration:none;border:0;text-align:left;cursor:pointer;border-radius:20px;padding:20px;color:#fff;font:inherit;box-shadow:0 16px 34px -16px rgba(0,0,0,.45);transition:transform .18s}
 .card:hover{transform:translateY(-4px)}
 .card .d{opacity:.85;font-size:.9rem}.card h2{font-family:"Noto Serif Bengali",serif;font-size:1.35rem;line-height:1.35;margin:.35em 0}
 .card p{opacity:.92;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
@@ -31,16 +31,18 @@ a{color:var(--emerald)}h1{font-family:"Noto Serif Bengali",serif;font-size:clamp
 <input id="q" class="search" type="search" placeholder="🔍 লেখা খুঁজুন… (শিরোনাম বা শব্দ)">
 <p class="sub" id="count"></p><div class="grid" id="grid"></div></div>
 <article id="reader" class="reader hidden"></article>
-</div><script src="data.js"></script><script>
+</div><script src="data.js?v=20261228"></script><script>
 const W=window.HAFIJUR_WRITINGS||[];
 const grid=document.getElementById('grid'),reader=document.getElementById('reader'),list=document.getElementById('list'),q=document.getElementById('q');
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function bnDate(d){try{return new Date(d+'T00:00:00').toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}}
-function render(filter=''){grid.innerHTML='';let c=0;W.forEach((w,i)=>{if(filter&&!(w.title+w.text).includes(filter))return;c++;
- const b=document.createElement('button');b.className='card g'+(i%8);
- b.innerHTML='<div class="d">'+esc(bnDate(w.date))+'</div><h2>'+esc(w.title)+'</h2><p>'+esc(w.text.replace(/\s+/g,' ').slice(0,180))+'…</p>';
- b.onclick=()=>{location.hash='w'+w.n};grid.appendChild(b)});
- document.getElementById('count').textContent=c+'টি লেখা';}
+function render(filter=''){grid.innerHTML='';let c=0;
+ if(!W.length){grid.innerHTML='<p class="sub">লেখা লোড হয়নি। <a href="">আবার চেষ্টা করুন ↻</a></p>';document.getElementById('count').textContent='';return}
+ W.forEach((w,i)=>{if(filter&&!(w.title+w.text).includes(filter))return;c++;
+ const b=document.createElement('a');b.className='card g'+(i%8);b.href='#w'+w.n;
+ b.innerHTML='<div class="d">'+esc(bnDate(w.date))+'</div><h2>'+esc(w.title)+'</h2><p>'+esc(w.text.replace(/\s+/g,' ').slice(0,180))+'…</p><div style="margin-top:12px;font-weight:700">পুরো লেখা পড়ুন →</div>';
+ grid.appendChild(b)});
+ document.getElementById('count').textContent=c+'টি লেখা — যেকোনো লেখায় চাপ দিলেই পুরোটা খুলবে';}
 function route(){const m=location.hash.match(/^#w(\d+)$/);
  if(m){const w=W.find(x=>x.n==m[1]);if(w){list.classList.add('hidden');reader.classList.remove('hidden');
   reader.innerHTML='<a class="back" href="#">← সব লেখা</a><h1>'+esc(w.title)+'</h1><p class="meta">'+esc(bnDate(w.date))+' · হাফিজুর রহমান</p><div class="body">'+esc(w.text)+'</div>'+(w.link?'<a class="orig" target="_blank" rel="noopener" href="'+esc(w.link)+'">মূল ফেসবুক পোস্ট ↗</a>':'');
