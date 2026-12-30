@@ -150,7 +150,8 @@
   .pc-amount{font-size:36px;font-weight:800;color:var(--navy);line-height:1}
   .pc-amount .taka{font-size:22px;font-weight:700}
   .pc-was{font-size:16px;color:#A97A52;text-decoration:line-through;font-weight:600}
-  .pc-save{background:rgba(223,244,239,.95);color:var(--teal-dark);font-weight:700;font-size:12px;padding:3px 10px;border-radius:999px}
+  .pc-save{background:rgba(223,244,239,.95);color:var(--teal-dark);font-weight:700;font-size:12px;padding:3px 10px;border-radius:999px;white-space:nowrap}
+  .pc-save.off{background:rgba(255,231,222,.95);color:var(--coral-dark);font-weight:800}
   .sold-badge{
     display:inline-flex;align-items:center;gap:6px;background:rgba(11,150,132,.14);
     border:1px solid rgba(11,150,132,.4);color:var(--teal-dark);
@@ -367,7 +368,7 @@
         </div>
         <p class="pc-desc" data-en-html='Your own Muse Account — with <span class="free">1 Billion Token completely FREE!</span> The best pack to start.' data-bn-html='নিজের Muse অ্যাকাউন্ট — সাথে <span class="free">১ বিলিয়ন টোকেন একদম ফ্রি!</span> শুরু করার জন্য সেরা প্যাকেজ।'>Your own Muse Account — with <span class="free">1 Billion Token completely FREE!</span> The best pack to start.</p>
         <div class="pc-price">
-          <div class="price-left"><span class="pc-amount"><span class="taka">৳</span>50</span></div>
+          <div class="price-left"><span class="pc-amount"><span class="taka">৳</span>50</span><span class="pc-was">৳100</span><span class="pc-save off" data-en="50% OFF — Save ৳50" data-bn="50% ছাড় — ৳50 সাশ্রয়">50% OFF — Save ৳50</span></div>
           <span class="sold-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-en="40 accounts sold" data-bn="৪০টি অ্যাকাউন্ট বিক্রি হয়েছে">40 accounts sold</span></span>
         </div>
         <div class="pc-unit" data-en="Account + 1 Billion Token FREE" data-bn="অ্যাকাউন্ট + ১ বিলিয়ন টোকেন ফ্রি">Account + 1 Billion Token FREE</div>
@@ -388,7 +389,7 @@
         </div>
         <p class="pc-desc" data-en-html="Account with a full <b>4 Billion Token</b> — the best deal if you use Muse a lot." data-bn-html="অ্যাকাউন্টের সাথে পুরো <b>৪ বিলিয়ন টোকেন</b> — যারা বেশি ব্যবহার করবেন, তাদের জন্য সবচেয়ে লাভজনক।">Account with a full <b>4 Billion Token</b> — the best deal if you use Muse a lot.</p>
         <div class="pc-price">
-          <div class="price-left"><span class="pc-amount"><span class="taka">৳</span>80</span></div>
+          <div class="price-left"><span class="pc-amount"><span class="taka">৳</span>80</span><span class="pc-was">৳120</span><span class="pc-save" data-en="Save ৳40" data-bn="৳40 সাশ্রয়">Save ৳40</span></div>
           <span class="sold-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-en="25 sold" data-bn="২৫টি বিক্রি হয়েছে">25 sold</span></span>
         </div>
         <div class="pc-unit" data-en="Account + 4 Billion Token together" data-bn="অ্যাকাউন্ট + ৪ বিলিয়ন টোকেন একসাথে">Account + 4 Billion Token together</div>
@@ -408,7 +409,7 @@
         </div>
         <p class="pc-desc" data-en="Only need tokens? Account ready but tokens finished? Take this pack." data-bn="শুধু টোকেন দরকার? অ্যাকাউন্ট আছে, টোকেন শেষ? তাহলে এই প্যাকেজটাই নিন।">Only need tokens? Account ready but tokens finished? Take this pack.</p>
         <div class="pc-price">
-          <div class="price-left"><span class="pc-amount"><span class="taka">৳</span>10</span></div>
+          <div class="price-left"><span class="pc-amount"><span class="taka">৳</span>10</span><span class="pc-was">৳15</span><span class="pc-save" data-en="Save ৳5" data-bn="৳5 সাশ্রয়">Save ৳5</span></div>
           <span class="sold-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-en="30 Billion sold" data-bn="৩০ বিলিয়ন বিক্রি হয়েছে">30 Billion sold</span></span>
         </div>
         <div class="pc-unit" data-en="1 Billion Muse Token only" data-bn="শুধু ১ বিলিয়ন Muse টোকেন">1 Billion Muse Token only</div>
@@ -422,17 +423,17 @@
 
       <!-- 3B Token 25 -->
       <article class="price-card glass">
-        <span class="badge gold" data-en="Save ৳5!" data-bn="৳5 ছাড়!">Save ৳5!</span>
+        <span class="badge gold" data-en="Save ৳20!" data-bn="৳20 ছাড়!">Save ৳20!</span>
         <div class="pc-head">
           <div class="pc-icon si-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.3 5.5.7-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.7z"/></svg></div>
           <h3 class="pc-name" data-en="3 Billion Token" data-bn="৩ বিলিয়ন টোকেন">3 Billion Token</h3>
         </div>
-        <p class="pc-desc" data-en-html="Buy 3 Billion together and save — only <b>৳25</b> instead of ৳30. More tokens, lower price." data-bn-html="একসাথে ৩ বিলিয়ন নিলে ছাড় — ৳30-এর জায়গায় মাত্র <b>৳25</b>। বেশি টোকেন, কম দাম।">Buy 3 Billion together and save — only <b>৳25</b> instead of ৳30. More tokens, lower price.</p>
+        <p class="pc-desc" data-en-html="Buy 3 Billion together and save — only <b>৳25</b> instead of ৳45, you save ৳20. More tokens, lower price." data-bn-html="একসাথে ৩ বিলিয়ন নিলে ছাড় — ৳45-এর জায়গায় মাত্র <b>৳25</b>, ৳20 সাশ্রয়। বেশি টোকেন, কম দাম।">Buy 3 Billion together and save — only <b>৳25</b> instead of ৳45, you save ৳20. More tokens, lower price.</p>
         <div class="pc-price">
           <div class="price-left">
             <span class="pc-amount"><span class="taka">৳</span>25</span>
-            <span class="pc-was">৳30</span>
-            <span class="pc-save" data-en="Save ৳5" data-bn="৳5 সাশ্রয়">Save ৳5</span>
+            <span class="pc-was">৳45</span>
+            <span class="pc-save" data-en="Save ৳20" data-bn="৳20 সাশ্রয়">Save ৳20</span>
           </div>
           <span class="sold-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-en="50 Billion sold" data-bn="৫০ বিলিয়ন বিক্রি হয়েছে">50 Billion sold</span></span>
         </div>
